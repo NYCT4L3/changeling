@@ -1,0 +1,41 @@
+__pycache__/
+*.pyc
+venv/
+.env
+.pytest_cache/
+
+# generated artifacts — keep folder structure, ignore contents
+data/pcaps/*
+!data/pcaps/.gitkeep
+data/audit_logs/*
+!data/audit_logs/.gitkeep
+data/datasets/*
+!data/datasets/.gitkeep
+reports/graphs/*
+!reports/graphs/.gitkeep
+reports/generated_reports/*
+!reports/generated_reports/.gitkeep
+
+# our results database and anything holding TLS session secrets
+data/results.db
+*.keylog
+sslkeys*.log
+out/gui/
+reports/generated_reports/*_graphs/
+
+# private data: the author's own captures, key logs, tools and scratch output never ship
+captures/
+tools/
+project.zip
+out/
+data/live/
+/capture.pcap
+/*.pcap.gz
+/*.pcapng
+
+# build output
+dist/
+build/
+*.egg-info/
+.superpowers/
+.claude/

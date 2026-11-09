@@ -1,0 +1,3882 @@
+{
+ "source": "https://github.com/FoxIO-LLC/ja4 (rust/ja4/src/snapshots/*.snap)",
+ "commit": "c6469a7b0dbf8fe963810162429fbfd9d1acc4d5",
+ "cases": [
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.94",
+   "src_port": 50112,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.94",
+   "src_port": 50112,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 1,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.147",
+   "src_port": 50113,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 1,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.147",
+   "src_port": 50113,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 2,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.84",
+   "src_port": 50114,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 2,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.84",
+   "src_port": 50114,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 3,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.95",
+   "src_port": 50115,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 3,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.95",
+   "src_port": 50115,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 4,
+   "src": "192.168.1.168",
+   "dst": "104.112.30.74",
+   "src_port": 50116,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 4,
+   "src": "192.168.1.168",
+   "dst": "104.112.30.74",
+   "src_port": 50116,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 5,
+   "src": "192.168.1.168",
+   "dst": "192.241.241.147",
+   "src_port": 50122,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h1_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 5,
+   "src": "192.168.1.168",
+   "dst": "192.241.241.147",
+   "src_port": 50122,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120300_c030_bec8bdbaef8a"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 5,
+   "src": "192.168.1.168",
+   "dst": "192.241.241.147",
+   "src_port": 50122,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_5a6862e71bea",
+    "0b479b1b5763_a373a9f83c6b_2fbee3f04f3b"
+   ]
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 6,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.188",
+   "src_port": 50123,
+   "dst_port": 5228,
+   "field": "ja4",
+   "expected": "t13d151400_8daaf6152771_de4a06bb82e3"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 6,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.188",
+   "src_port": 50123,
+   "dst_port": 5228,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 7,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.94",
+   "src_port": 50126,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 7,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.94",
+   "src_port": 50126,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 8,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.100",
+   "src_port": 50127,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 8,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.100",
+   "src_port": 50127,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 9,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 50128,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 9,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 50128,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 10,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50130,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 10,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50130,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 11,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.35",
+   "src_port": 50131,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 11,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.35",
+   "src_port": 50131,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 12,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50134,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 12,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50134,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 13,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50132,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 13,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50132,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 14,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50135,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 14,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50135,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 15,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50133,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 15,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50133,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 16,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50136,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 16,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50136,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 17,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50137,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 17,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50137,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 18,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50139,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 18,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50139,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 19,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.2",
+   "src_port": 50140,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h1_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 19,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.2",
+   "src_port": 50140,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 20,
+   "src": "192.168.1.168",
+   "dst": "157.240.241.1",
+   "src_port": 50142,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 20,
+   "src": "192.168.1.168",
+   "dst": "157.240.241.1",
+   "src_port": 50142,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 21,
+   "src": "192.168.1.168",
+   "dst": "157.240.14.19",
+   "src_port": 50141,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 21,
+   "src": "192.168.1.168",
+   "dst": "157.240.14.19",
+   "src_port": 50141,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 22,
+   "src": "192.168.1.168",
+   "dst": "208.255.115.145",
+   "src_port": 50143,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 22,
+   "src": "192.168.1.168",
+   "dst": "208.255.115.145",
+   "src_port": 50143,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 23,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50145,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 23,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50145,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 24,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50146,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 24,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50146,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 25,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50144,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 25,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50144,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 26,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50147,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 26,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50147,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 27,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50148,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 27,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50148,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 28,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50149,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 28,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50149,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 29,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50151,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 29,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50151,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 30,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.17",
+   "src_port": 50152,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h1_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 30,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.17",
+   "src_port": 50152,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 31,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.17",
+   "src_port": 50153,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1517h1_8daaf6152771_6cdcb247c39b"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 31,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.17",
+   "src_port": 50153,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130300_1301_0ee26285a86f"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 32,
+   "src": "192.168.1.168",
+   "dst": "23.50.125.163",
+   "src_port": 50155,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 32,
+   "src": "192.168.1.168",
+   "dst": "23.50.125.163",
+   "src_port": 50155,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 33,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.147",
+   "src_port": 50157,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 33,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.147",
+   "src_port": 50157,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1206h1_c02b_9bd66850b8f2"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 33,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.147",
+   "src_port": 50157,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_a83ffcd6e6c2"
+   ]
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 34,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.171",
+   "src_port": 50158,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 34,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.171",
+   "src_port": 50158,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1206h2_c02b_9bd66850b8f2"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 34,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.171",
+   "src_port": 50158,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_a83ffcd6e6c2"
+   ]
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 35,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50160,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 35,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50160,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 36,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50162,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 36,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50162,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 37,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50161,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 37,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50161,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 38,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50159,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 38,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50159,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 39,
+   "src": "192.168.1.168",
+   "dst": "18.67.65.105",
+   "src_port": 50163,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 39,
+   "src": "192.168.1.168",
+   "dst": "18.67.65.105",
+   "src_port": 50163,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 40,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50164,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 40,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50164,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1206h2_c02f_46cf7c3c6b8f"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 40,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50164,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_a83ffcd6e6c2",
+    "7d5dbb3783b4_7d5dbb3783b4_f269f029c206"
+   ]
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 41,
+   "src": "192.168.1.168",
+   "dst": "13.107.238.40",
+   "src_port": 50165,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 41,
+   "src": "192.168.1.168",
+   "dst": "13.107.238.40",
+   "src_port": 50165,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 42,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50166,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 42,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50166,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 43,
+   "src": "192.168.1.168",
+   "dst": "40.126.24.84",
+   "src_port": 50167,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 43,
+   "src": "192.168.1.168",
+   "dst": "40.126.24.84",
+   "src_port": 50167,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120400_c030_4e8089b08790"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 43,
+   "src": "192.168.1.168",
+   "dst": "40.126.24.84",
+   "src_port": 50167,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_44440d41940c"
+   ]
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 44,
+   "src": "192.168.1.168",
+   "dst": "13.107.238.40",
+   "src_port": 50168,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 44,
+   "src": "192.168.1.168",
+   "dst": "13.107.238.40",
+   "src_port": 50168,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 45,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50169,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 45,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50169,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 46,
+   "src": "192.168.1.168",
+   "dst": "3.223.179.120",
+   "src_port": 50170,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 46,
+   "src": "192.168.1.168",
+   "dst": "3.223.179.120",
+   "src_port": 50170,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1204h2_c02f_1428ce7b4018"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 46,
+   "src": "192.168.1.168",
+   "dst": "3.223.179.120",
+   "src_port": 50170,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_a83ffcd6e6c2",
+    "7d5dbb3783b4_7d5dbb3783b4_f269f029c206"
+   ]
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 47,
+   "src": "192.168.1.168",
+   "dst": "23.55.200.211",
+   "src_port": 50172,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 47,
+   "src": "192.168.1.168",
+   "dst": "23.55.200.211",
+   "src_port": 50172,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 48,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50175,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 48,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50175,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 49,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50174,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 49,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50174,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 50,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50177,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 50,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50177,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 51,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50176,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 51,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50176,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 52,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50178,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 52,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50178,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 53,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50180,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 53,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50180,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 54,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50182,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 54,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50182,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 55,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50181,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 55,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50181,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 56,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50179,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 56,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50179,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 57,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50183,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 57,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50183,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 58,
+   "src": "192.168.1.168",
+   "dst": "172.253.63.95",
+   "src_port": 50184,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 58,
+   "src": "192.168.1.168",
+   "dst": "172.253.63.95",
+   "src_port": 50184,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.147",
+   "src_port": 59102,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.147",
+   "src_port": 59102,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 1,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.84",
+   "src_port": 57816,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 1,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.84",
+   "src_port": 57816,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 2,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.95",
+   "src_port": 55945,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 2,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.95",
+   "src_port": 55945,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 3,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.94",
+   "src_port": 49333,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 3,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.94",
+   "src_port": 49333,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 4,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.102",
+   "src_port": 57662,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 4,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.102",
+   "src_port": 57662,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 5,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 60486,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 5,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 60486,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 6,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.94",
+   "src_port": 60845,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 6,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.94",
+   "src_port": 60845,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 7,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.100",
+   "src_port": 55906,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 7,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.100",
+   "src_port": 55906,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 8,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 61836,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 8,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 61836,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 9,
+   "src": "192.168.1.168",
+   "dst": "172.253.63.95",
+   "src_port": 59221,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 9,
+   "src": "192.168.1.168",
+   "dst": "172.253.63.95",
+   "src_port": 59221,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 10,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.138",
+   "src_port": 51905,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 10,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.138",
+   "src_port": 51905,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 11,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 51782,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 11,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 51782,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 12,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 61730,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 12,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 61730,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 13,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 54980,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 13,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 54980,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 14,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.35",
+   "src_port": 52166,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 14,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.35",
+   "src_port": 52166,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 15,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 59444,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 15,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 59444,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 16,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 60374,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 16,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 60374,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_a56c5b993250"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 17,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 55309,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 17,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 55309,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 18,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50053,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 18,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50053,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 19,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.132",
+   "src_port": 57188,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-handshake.pcapng",
+   "stream": 19,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.132",
+   "src_port": 57188,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 1,
+   "src": "172.16.225.48",
+   "dst": "34.212.93.65",
+   "src_port": 52936,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 1,
+   "src": "172.16.225.48",
+   "dst": "34.212.93.65",
+   "src_port": 52936,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1206h2_c02f_3603f09c43ba"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 1,
+   "src": "172.16.225.48",
+   "dst": "34.212.93.65",
+   "src_port": 52936,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 1,
+   "src": "172.16.225.48",
+   "dst": "34.212.93.65",
+   "src_port": 52936,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_a83ffcd6e6c2"
+   ]
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 3,
+   "src": "172.16.225.48",
+   "dst": "13.33.165.101",
+   "src_port": 52937,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t12d190800_d83cc789557e_7af1ed941c26"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 3,
+   "src": "172.16.225.48",
+   "dst": "13.33.165.101",
+   "src_port": 52937,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120600_c02f_51ad275821ba"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 3,
+   "src": "172.16.225.48",
+   "dst": "13.33.165.101",
+   "src_port": 52937,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 3,
+   "src": "172.16.225.48",
+   "dst": "13.33.165.101",
+   "src_port": 52937,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_a83ffcd6e6c2"
+   ]
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 5,
+   "src": "172.16.225.48",
+   "dst": "34.205.195.66",
+   "src_port": 52938,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_9b887d9acb53"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 5,
+   "src": "172.16.225.48",
+   "dst": "34.205.195.66",
+   "src_port": 52938,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130300_1301_6bbbaf601ed8"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 5,
+   "src": "172.16.225.48",
+   "dst": "34.205.195.66",
+   "src_port": 52938,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 6,
+   "src": "172.16.225.48",
+   "dst": "23.43.242.57",
+   "src_port": 52939,
+   "dst_port": 80,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 6,
+   "src": "172.16.225.48",
+   "dst": "23.43.242.57",
+   "src_port": 52939,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11nn07enus_3e3b55d61660_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 9,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52940,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 9,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52940,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120300_c030_09f674154ab3"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 9,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52940,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 9,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52940,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_0f2217ba412e",
+    "7d5dbb3783b4_a373a9f83c6b_c34b04c10969"
+   ]
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 10,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52941,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 10,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52941,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120300_c030_09f674154ab3"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 10,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52941,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "latest.pcapng",
+   "stream": 10,
+   "src": "172.16.225.48",
+   "dst": "52.249.29.248",
+   "src_port": 52941,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_0f2217ba412e",
+    "7d5dbb3783b4_a373a9f83c6b_c34b04c10969"
+   ]
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.94",
+   "src_port": 50112,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 1,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.147",
+   "src_port": 50113,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 2,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.84",
+   "src_port": 50114,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 3,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.95",
+   "src_port": 50115,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 4,
+   "src": "192.168.1.168",
+   "dst": "104.112.30.74",
+   "src_port": 50116,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 5,
+   "src": "192.168.1.168",
+   "dst": "192.241.241.147",
+   "src_port": 50122,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h1_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 6,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.188",
+   "src_port": 50123,
+   "dst_port": 5228,
+   "field": "ja4",
+   "expected": "t13d151400_8daaf6152771_de4a06bb82e3"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 7,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.94",
+   "src_port": 50126,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 8,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.100",
+   "src_port": 50127,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 9,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 50128,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 10,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50130,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 11,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.35",
+   "src_port": 50131,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 12,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50134,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 13,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50132,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 14,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50135,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 15,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50133,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 16,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50136,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 17,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50137,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 18,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 50139,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 19,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.2",
+   "src_port": 50140,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h1_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 20,
+   "src": "192.168.1.168",
+   "dst": "157.240.241.1",
+   "src_port": 50142,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 21,
+   "src": "192.168.1.168",
+   "dst": "157.240.14.19",
+   "src_port": 50141,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 22,
+   "src": "192.168.1.168",
+   "dst": "208.255.115.145",
+   "src_port": 50143,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 23,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50145,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 24,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50146,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 25,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50144,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 26,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50147,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 27,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50148,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 28,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 50149,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 29,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50151,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 30,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.17",
+   "src_port": 50152,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h1_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 31,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.17",
+   "src_port": 50153,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1517h1_8daaf6152771_6cdcb247c39b"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 32,
+   "src": "192.168.1.168",
+   "dst": "23.50.125.163",
+   "src_port": 50155,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 33,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.147",
+   "src_port": 50157,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 34,
+   "src": "192.168.1.168",
+   "dst": "23.218.218.171",
+   "src_port": 50158,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 35,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50160,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 36,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50162,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 37,
+   "src": "192.168.1.168",
+   "dst": "23.212.251.12",
+   "src_port": 50161,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 38,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50159,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 39,
+   "src": "192.168.1.168",
+   "dst": "18.67.65.105",
+   "src_port": 50163,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 40,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50164,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 41,
+   "src": "192.168.1.168",
+   "dst": "13.107.238.40",
+   "src_port": 50165,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 42,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50166,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 43,
+   "src": "192.168.1.168",
+   "dst": "40.126.24.84",
+   "src_port": 50167,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 44,
+   "src": "192.168.1.168",
+   "dst": "13.107.238.40",
+   "src_port": 50168,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 45,
+   "src": "192.168.1.168",
+   "dst": "13.107.237.40",
+   "src_port": 50169,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 46,
+   "src": "192.168.1.168",
+   "dst": "3.223.179.120",
+   "src_port": 50170,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 47,
+   "src": "192.168.1.168",
+   "dst": "23.55.200.211",
+   "src_port": 50172,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 48,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50175,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 49,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50174,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 50,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50177,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 51,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50176,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 52,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50178,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 53,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50180,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 54,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50182,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 55,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50181,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 56,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50179,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 57,
+   "src": "192.168.1.168",
+   "dst": "23.62.168.26",
+   "src_port": 50183,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 58,
+   "src": "192.168.1.168",
+   "dst": "172.253.63.95",
+   "src_port": 50184,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.147",
+   "src_port": 59102,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 1,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.84",
+   "src_port": 57816,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 2,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.95",
+   "src_port": 55945,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 3,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.94",
+   "src_port": 49333,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 4,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.102",
+   "src_port": 57662,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 5,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 60486,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 6,
+   "src": "192.168.1.168",
+   "dst": "172.253.122.94",
+   "src_port": 60845,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 7,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.100",
+   "src_port": 55906,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 8,
+   "src": "192.168.1.168",
+   "dst": "142.251.111.101",
+   "src_port": 61836,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 9,
+   "src": "192.168.1.168",
+   "dst": "172.253.63.95",
+   "src_port": 59221,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 10,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.138",
+   "src_port": 51905,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 11,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 51782,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 12,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 61730,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 13,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 54980,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 14,
+   "src": "192.168.1.168",
+   "dst": "31.13.66.35",
+   "src_port": 52166,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 15,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.1",
+   "src_port": 59444,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 16,
+   "src": "192.168.1.168",
+   "dst": "157.240.229.2",
+   "src_port": 60374,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 17,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 55309,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 18,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.95",
+   "src_port": 50053,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls-sni.pcapng",
+   "stream": 19,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.132",
+   "src_port": 57188,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 0,
+   "src": "172.27.7.31",
+   "dst": "13.107.21.239",
+   "src_port": 54524,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 0,
+   "src": "172.27.7.31",
+   "dst": "13.107.21.239",
+   "src_port": 54524,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1206h2_c030_044dc9b3196d"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 0,
+   "src": "172.27.7.31",
+   "dst": "13.107.21.239",
+   "src_port": 54524,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 0,
+   "src": "172.27.7.31",
+   "dst": "13.107.21.239",
+   "src_port": 54524,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_0f2217ba412e",
+    "7d5dbb3783b4_a373a9f83c6b_c34b04c10969"
+   ]
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 1,
+   "src": "172.27.7.31",
+   "dst": "68.67.160.117",
+   "src_port": 54525,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 1,
+   "src": "172.27.7.31",
+   "dst": "68.67.160.117",
+   "src_port": 54525,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1207h2_c02b_cf25e267ce22"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 1,
+   "src": "172.27.7.31",
+   "dst": "68.67.160.117",
+   "src_port": 54525,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 1,
+   "src": "172.27.7.31",
+   "dst": "68.67.160.117",
+   "src_port": 54525,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "7d5dbb3783b4_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_7d5dbb3783b4_44440d41940c"
+   ]
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 2,
+   "src": "172.27.7.31",
+   "dst": "103.42.133.15",
+   "src_port": 54603,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 2,
+   "src": "172.27.7.31",
+   "dst": "103.42.133.15",
+   "src_port": 54603,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1205h2_c02f_845f7282a956"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 2,
+   "src": "172.27.7.31",
+   "dst": "103.42.133.15",
+   "src_port": 54603,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "browsers-x509.pcapng",
+   "stream": 2,
+   "src": "172.27.7.31",
+   "dst": "103.42.133.15",
+   "src_port": 54603,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "2bab15409345_2e9214a636bc_b891c0ad6f32",
+    "2bab15409345_2bab15409345_2367ce7fbc5b",
+    "2bab15409345_2bab15409345_2030e37f3421"
+   ]
+  },
+  {
+   "pcap": "chrome-cloudflare-quic-with-secrets.pcapng",
+   "stream": 0,
+   "src": "2001:db8:1::1",
+   "dst": "2606:4700:10::6816:826",
+   "src_port": 57098,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "chrome-cloudflare-quic-with-secrets.pcapng",
+   "stream": 0,
+   "src": "2001:db8:1::1",
+   "dst": "2606:4700:10::6816:826",
+   "src_port": 57098,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "chrome-cloudflare-quic-with-secrets.pcapng",
+   "stream": 0,
+   "src": "2001:db8:1::1",
+   "dst": "2606:4700:10::6816:826",
+   "src_port": 57098,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1440_6"
+  },
+  {
+   "pcap": "chrome-cloudflare-quic-with-secrets.pcapng",
+   "stream": 0,
+   "src": "2001:db8:1::1",
+   "dst": "2606:4700:10::6816:826",
+   "src_port": 57098,
+   "dst_port": 443,
+   "field": "ja4h",
+   "expected": [
+    "ge20nn12enus_60f823d07c94_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "chrome-cloudflare-quic-with-secrets.pcapng",
+   "stream": 0,
+   "src": "2001:db8:1::1",
+   "dst": "2606:4700:10::6816:826",
+   "src_port": 50280,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "chrome-cloudflare-quic-with-secrets.pcapng",
+   "stream": 0,
+   "src": "2001:db8:1::1",
+   "dst": "2606:4700:10::6816:826",
+   "src_port": 50280,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 0,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53554,
+   "dst_port": 1080,
+   "field": "ja4",
+   "expected": "t10d230100_6a57a6f57151_000000000000"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 0,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53554,
+   "dst_port": 1080,
+   "field": "ja4s",
+   "expected": "t100100_0005_bc98f8e001b5"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 0,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53554,
+   "dst_port": 1080,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1460_4"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 0,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53554,
+   "dst_port": 1080,
+   "field": "ja4x",
+   "expected": [
+    "7d5dbb3783b4_2bab15409345_5e17a2514980",
+    "7d5dbb3783b4_7d5dbb3783b4_c519788dcb01"
+   ]
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 2,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53555,
+   "dst_port": 1080,
+   "field": "ja4",
+   "expected": "t10d230100_6a57a6f57151_000000000000"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 2,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53555,
+   "dst_port": 1080,
+   "field": "ja4s",
+   "expected": "t100100_0005_bc98f8e001b5"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 2,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53555,
+   "dst_port": 1080,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1460_4"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 2,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53555,
+   "dst_port": 1080,
+   "field": "ja4x",
+   "expected": [
+    "7d5dbb3783b4_2bab15409345_5e17a2514980",
+    "7d5dbb3783b4_7d5dbb3783b4_c519788dcb01"
+   ]
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 4,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53556,
+   "dst_port": 1080,
+   "field": "ja4",
+   "expected": "t10d230100_6a57a6f57151_000000000000"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 4,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53556,
+   "dst_port": 1080,
+   "field": "ja4s",
+   "expected": "t100100_0005_bc98f8e001b5"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 4,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53556,
+   "dst_port": 1080,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1460_4"
+  },
+  {
+   "pcap": "socks-https-example.pcap",
+   "stream": 4,
+   "src": "10.180.156.185",
+   "dst": "10.180.156.249",
+   "src_port": 53556,
+   "dst_port": 1080,
+   "field": "ja4x",
+   "expected": [
+    "7d5dbb3783b4_2bab15409345_5e17a2514980",
+    "7d5dbb3783b4_7d5dbb3783b4_c519788dcb01"
+   ]
+  },
+  {
+   "pcap": "sshv1.pcap",
+   "stream": 0,
+   "src": "3ffe:507:0:1:200:86ff:fe05:80da",
+   "dst": "3ffe:501:410:0:2c0:dfff:fe47:33e",
+   "src_port": 1022,
+   "dst_port": 22,
+   "field": "ja4t",
+   "expected": "8192_2-1-3-1-1-8_1440_00"
+  },
+  {
+   "pcap": "sigalg-grease.pcapng",
+   "stream": 0,
+   "src": "192.168.0.1",
+   "dst": "10.10.10.1",
+   "src_port": 56544,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1517h2_8daaf6152771_cb7bf5808d99"
+  },
+  {
+   "pcap": "sigalg-grease.pcapng",
+   "stream": 0,
+   "src": "192.168.0.1",
+   "dst": "10.10.10.1",
+   "src_port": 56544,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1302_234ea6891581"
+  },
+  {
+   "pcap": "sigalg-grease.pcapng",
+   "stream": 0,
+   "src": "192.168.0.1",
+   "dst": "10.10.10.1",
+   "src_port": 56544,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1460_6"
+  },
+  {
+   "pcap": "macos_tcp_flags.pcap",
+   "stream": 0,
+   "src": "172.16.5.16",
+   "dst": "172.67.24.71",
+   "src_port": 61311,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d2613h2_2802a3db6c62_845d286b0d67"
+  },
+  {
+   "pcap": "macos_tcp_flags.pcap",
+   "stream": 0,
+   "src": "172.16.5.16",
+   "dst": "172.67.24.71",
+   "src_port": 61311,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "macos_tcp_flags.pcap",
+   "stream": 0,
+   "src": "172.16.5.16",
+   "dst": "172.67.24.71",
+   "src_port": 61311,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1460_6"
+  },
+  {
+   "pcap": "socks4-https.pcap",
+   "stream": 0,
+   "src": "10.0.0.1",
+   "dst": "10.0.0.2",
+   "src_port": 50606,
+   "dst_port": 9901,
+   "field": "ja4t",
+   "expected": "8192_2-1-3-1-1-4_1360_2"
+  },
+  {
+   "pcap": "https3-301-get.pcap",
+   "stream": 0,
+   "src": "10.180.156.141",
+   "dst": "192.30.252.130",
+   "src_port": 62599,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t10d230100_6a57a6f57151_000000000000"
+  },
+  {
+   "pcap": "https3-301-get.pcap",
+   "stream": 0,
+   "src": "10.180.156.141",
+   "dst": "192.30.252.130",
+   "src_port": 62599,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t100200_0005_696072bc484d"
+  },
+  {
+   "pcap": "https3-301-get.pcap",
+   "stream": 0,
+   "src": "10.180.156.141",
+   "dst": "192.30.252.130",
+   "src_port": 62599,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1460_4"
+  },
+  {
+   "pcap": "https3-301-get.pcap",
+   "stream": 0,
+   "src": "10.180.156.141",
+   "dst": "192.30.252.130",
+   "src_port": 62599,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "7d5dbb3783b4_59b7510e6266_5e17a2514980",
+    "7d5dbb3783b4_7d5dbb3783b4_897f3043ab93"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 0,
+   "src": "192.168.25.150",
+   "dst": "74.125.24.149",
+   "src_port": 49677,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11cr06enus_8c2f9ef95269_2a79f5d9f8b3_7b4d78c057bc"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 1,
+   "src": "192.168.25.150",
+   "dst": "118.215.80.242",
+   "src_port": 49654,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11cr07enus_45c71a3fb6ea_a25bf252eb59_43a9e3e95c85"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 2,
+   "src": "192.168.25.150",
+   "dst": "13.115.50.210",
+   "src_port": 49683,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11nr06enus_8c2f9ef95269_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 3,
+   "src": "192.168.25.150",
+   "dst": "104.89.119.175",
+   "src_port": 49708,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "po11cr09enus_130d8cd1913c_f81c0e5c6793_90689f748de6"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 4,
+   "src": "192.168.25.150",
+   "dst": "193.242.192.43",
+   "src_port": 49735,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11cr07enus_45c71a3fb6ea_9ee64e91aa30_109254663367"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 5,
+   "src": "192.168.25.150",
+   "dst": "74.125.24.100",
+   "src_port": 49733,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11nr06enus_8c2f9ef95269_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 6,
+   "src": "192.168.25.150",
+   "dst": "74.125.24.95",
+   "src_port": 49743,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11nr06enus_8c2f9ef95269_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "single-packets.pcap",
+   "stream": 7,
+   "src": "192.168.25.150",
+   "dst": "35.174.150.168",
+   "src_port": 49738,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11cr06enus_8c2f9ef95269_d23bf79698dc_69e42fa741fe"
+   ]
+  },
+  {
+   "pcap": "https-connect.pcap",
+   "stream": 0,
+   "src": "10.11.12.13",
+   "dst": "10.9.8.7",
+   "src_port": 54723,
+   "dst_port": 8080,
+   "field": "ja4",
+   "expected": "t12i860500_e18388e7f3a3_a1e935682795"
+  },
+  {
+   "pcap": "https-connect.pcap",
+   "stream": 0,
+   "src": "10.11.12.13",
+   "dst": "10.9.8.7",
+   "src_port": 54723,
+   "dst_port": 8080,
+   "field": "ja4s",
+   "expected": "t120200_c030_5fbb12310400"
+  },
+  {
+   "pcap": "https-connect.pcap",
+   "stream": 0,
+   "src": "10.11.12.13",
+   "dst": "10.9.8.7",
+   "src_port": 54723,
+   "dst_port": 8080,
+   "field": "ja4t",
+   "expected": "29200_2-1-1-4-1-3_1460_7"
+  },
+  {
+   "pcap": "https-connect.pcap",
+   "stream": 0,
+   "src": "10.11.12.13",
+   "dst": "10.9.8.7",
+   "src_port": 54723,
+   "dst_port": 8080,
+   "field": "ja4h",
+   "expected": [
+    "co10nn010000_b8bcd45ac095_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "https-connect.pcap",
+   "stream": 0,
+   "src": "10.11.12.13",
+   "dst": "10.9.8.7",
+   "src_port": 54723,
+   "dst_port": 8080,
+   "field": "ja4x",
+   "expected": [
+    "7d5dbb3783b4_2bab15409345_5e17a2514980",
+    "7d5dbb3783b4_7d5dbb3783b4_9c5875a5c227"
+   ]
+  },
+  {
+   "pcap": "badcurveball.pcap",
+   "stream": 0,
+   "src": "172.130.128.76",
+   "dst": "54.226.182.138",
+   "src_port": 55318,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1615h2_46e7e9700bed_45f260be83e2"
+  },
+  {
+   "pcap": "badcurveball.pcap",
+   "stream": 0,
+   "src": "172.130.128.76",
+   "dst": "54.226.182.138",
+   "src_port": 55318,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1205h1_c02b_845f7282a956"
+  },
+  {
+   "pcap": "badcurveball.pcap",
+   "stream": 0,
+   "src": "172.130.128.76",
+   "dst": "54.226.182.138",
+   "src_port": 55318,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_1386_6"
+  },
+  {
+   "pcap": "badcurveball.pcap",
+   "stream": 0,
+   "src": "172.130.128.76",
+   "dst": "54.226.182.138",
+   "src_port": 55318,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "2e9214a636bc_a373a9f83c6b_0e17604154c5",
+    "2e9214a636bc_2e9214a636bc_795797892f9c"
+   ]
+  },
+  {
+   "pcap": "http1-with-cookies.pcapng",
+   "stream": 0,
+   "src": "127.0.0.1",
+   "dst": "127.0.0.1",
+   "src_port": 61256,
+   "dst_port": 8000,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-8-4-0-0_16344_6"
+  },
+  {
+   "pcap": "http1-with-cookies.pcapng",
+   "stream": 0,
+   "src": "127.0.0.1",
+   "dst": "127.0.0.1",
+   "src_port": 61256,
+   "dst_port": 8000,
+   "field": "ja4h",
+   "expected": [
+    "ge11cr04da00_8ddaef5d77af_280f366eaa04_c2fb0fe53442"
+   ]
+  },
+  {
+   "pcap": "tls-non-ascii-alpn.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.94",
+   "src_port": 50112,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d151699_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "tls-non-ascii-alpn.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.94",
+   "src_port": 50112,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "quic-tls-handshake.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.163.147",
+   "src_port": 59102,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "quic-with-several-tls-frames.pcapng",
+   "stream": 0,
+   "src": "192.168.1.168",
+   "dst": "142.251.16.100",
+   "src_port": 55906,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0310h3_55b375c5d22e_cd85d2d88918"
+  },
+  {
+   "pcap": "tls12.pcap",
+   "stream": 0,
+   "src": "192.168.133.129",
+   "dst": "34.117.237.239",
+   "src_port": 36372,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1715h2_5b57614c22b0_3d5424432f57"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 1,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57361,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 2,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57362,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 3,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57363,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 5,
+   "src": "172.16.225.48",
+   "dst": "146.112.255.155",
+   "src_port": 57368,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t12d190800_d83cc789557e_7af1ed941c26"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 5,
+   "src": "172.16.225.48",
+   "dst": "146.112.255.155",
+   "src_port": 57368,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120400_c02f_4993ccf7354b"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 5,
+   "src": "172.16.225.48",
+   "dst": "146.112.255.155",
+   "src_port": 57368,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 5,
+   "src": "172.16.225.48",
+   "dst": "146.112.255.155",
+   "src_port": 57368,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_7bf9a7bf7029",
+    "7d5dbb3783b4_a373a9f83c6b_a83ffcd6e6c2"
+   ]
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 6,
+   "src": "172.16.225.48",
+   "dst": "146.112.255.155",
+   "src_port": 57369,
+   "dst_port": 1,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 8,
+   "src": "172.16.225.48",
+   "dst": "34.248.242.11",
+   "src_port": 57371,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t12d1909h2_d83cc789557e_7af1ed941c26"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 8,
+   "src": "172.16.225.48",
+   "dst": "34.248.242.11",
+   "src_port": 57371,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120500_c02f_6471ab80eb72"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 8,
+   "src": "172.16.225.48",
+   "dst": "34.248.242.11",
+   "src_port": 57371,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 8,
+   "src": "172.16.225.48",
+   "dst": "34.248.242.11",
+   "src_port": 57371,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "f7a0b866a27b_30b9c68c9fc8_8f2dd91f85ae",
+    "f7a0b866a27b_f7a0b866a27b_b189698ac141"
+   ]
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 10,
+   "src": "172.16.225.48",
+   "dst": "192.168.1.13",
+   "src_port": 57360,
+   "dst_port": 80,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 11,
+   "src": "172.16.225.48",
+   "dst": "52.178.17.3",
+   "src_port": 57374,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t12d190800_d83cc789557e_7af1ed941c26"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 11,
+   "src": "172.16.225.48",
+   "dst": "52.178.17.3",
+   "src_port": 57374,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120300_c030_09f674154ab3"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 11,
+   "src": "172.16.225.48",
+   "dst": "52.178.17.3",
+   "src_port": 57374,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "65535_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 11,
+   "src": "172.16.225.48",
+   "dst": "52.178.17.3",
+   "src_port": 57374,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_2bab15409345_0f2217ba412e",
+    "7d5dbb3783b4_a373a9f83c6b_c34b04c10969"
+   ]
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 12,
+   "src": "172.16.225.48",
+   "dst": "204.79.197.220",
+   "src_port": 57375,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 12,
+   "src": "172.16.225.48",
+   "dst": "204.79.197.220",
+   "src_port": 57375,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t1205h2_c030_015e35fdd027"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 12,
+   "src": "172.16.225.48",
+   "dst": "204.79.197.220",
+   "src_port": 57375,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 12,
+   "src": "172.16.225.48",
+   "dst": "204.79.197.220",
+   "src_port": 57375,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_7022c563de38_0ce9ea683d50",
+    "7d5dbb3783b4_a373a9f83c6b_44440d41940c"
+   ]
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 13,
+   "src": "172.16.225.48",
+   "dst": "52.86.25.233",
+   "src_port": 57376,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t12d1909h2_d83cc789557e_7af1ed941c26"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 13,
+   "src": "172.16.225.48",
+   "dst": "52.86.25.233",
+   "src_port": 57376,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t120200_c02f_344b4dce5a52"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 13,
+   "src": "172.16.225.48",
+   "dst": "52.86.25.233",
+   "src_port": 57376,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 13,
+   "src": "172.16.225.48",
+   "dst": "52.86.25.233",
+   "src_port": 57376,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_7022c563de38_7bf9a7bf7029",
+    "a373a9f83c6b_a373a9f83c6b_3684c5172069",
+    "2bab15409345_a373a9f83c6b_44ce05048d28",
+    "e7bc7ebc3d9e_2bab15409345_44ce05048d28"
+   ]
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 14,
+   "src": "172.16.225.48",
+   "dst": "54.160.114.75",
+   "src_port": 57377,
+   "dst_port": 22,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 15,
+   "src": "172.16.225.48",
+   "dst": "184.150.157.177",
+   "src_port": 57380,
+   "dst_port": 80,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 15,
+   "src": "172.16.225.48",
+   "dst": "184.150.157.177",
+   "src_port": 57380,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11nn030000_9ab90a797ba7_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 18,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57388,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 19,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57389,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 20,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57390,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 22,
+   "src": "172.16.225.48",
+   "dst": "184.150.157.177",
+   "src_port": 57396,
+   "dst_port": 80,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 22,
+   "src": "172.16.225.48",
+   "dst": "184.150.157.177",
+   "src_port": 57396,
+   "dst_port": 80,
+   "field": "ja4h",
+   "expected": [
+    "ge11nn030000_9ab90a797ba7_000000000000_000000000000"
+   ]
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 24,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57402,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 25,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57403,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 26,
+   "src": "172.16.225.48",
+   "dst": "10.244.39.47",
+   "src_port": 57404,
+   "dst_port": 5000,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 33,
+   "src": "172.16.225.48",
+   "dst": "142.251.32.74",
+   "src_port": 51810,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0312h3_55b375c5d22e_73e2d9e6cde6"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 33,
+   "src": "172.16.225.48",
+   "dst": "142.251.32.74",
+   "src_port": 51810,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130300_1301_6bbbaf601ed8"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 36,
+   "src": "172.16.225.48",
+   "dst": "142.251.41.46",
+   "src_port": 61861,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "q13d0312h3_55b375c5d22e_73e2d9e6cde6"
+  },
+  {
+   "pcap": "ssh2.pcapng",
+   "stream": 36,
+   "src": "172.16.225.48",
+   "dst": "142.251.41.46",
+   "src_port": 61861,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "q130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "http2-with-cookies-stream0.pcap",
+   "stream": 0,
+   "src": "192.168.2.200",
+   "dst": "142.250.187.206",
+   "src_port": 58847,
+   "dst_port": 443,
+   "field": "ja4",
+   "expected": "t13d1516h2_8daaf6152771_e5627efa2ab1"
+  },
+  {
+   "pcap": "http2-with-cookies-stream0.pcap",
+   "stream": 0,
+   "src": "192.168.2.200",
+   "dst": "142.250.187.206",
+   "src_port": 58847,
+   "dst_port": 443,
+   "field": "ja4s",
+   "expected": "t130200_1301_234ea6891581"
+  },
+  {
+   "pcap": "http2-with-cookies-stream0.pcap",
+   "stream": 0,
+   "src": "192.168.2.200",
+   "dst": "142.250.187.206",
+   "src_port": 58847,
+   "dst_port": 443,
+   "field": "ja4t",
+   "expected": "64240_2-1-3-1-1-4_1460_8"
+  },
+  {
+   "pcap": "http2-with-cookies-stream0.pcap",
+   "stream": 0,
+   "src": "192.168.2.200",
+   "dst": "142.250.187.206",
+   "src_port": 58847,
+   "dst_port": 443,
+   "field": "ja4h",
+   "expected": [
+    "ge20cn19enus_cb83bf27b7a9_c7713052b7e4_348cad68b6fb",
+    "ge20cn13enus_8e33b43baae9_e43af2e8abfe_015bb0ca5596",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7",
+    "ge20cr18enus_40430d236f7c_10ff48fdaa11_ac323afc21f7"
+   ]
+  },
+  {
+   "pcap": "http2-with-cookies-stream0.pcap",
+   "stream": 0,
+   "src": "192.168.2.200",
+   "dst": "142.250.187.206",
+   "src_port": 58847,
+   "dst_port": 443,
+   "field": "ja4x",
+   "expected": [
+    "a373a9f83c6b_7022c563de38_2e3757343cb0",
+    "a373a9f83c6b_a373a9f83c6b_5d71497f7704",
+    "7d5dbb3783b4_a373a9f83c6b_2fbee3f04f3b"
+   ]
+  }
+ ],
+ "notes": "http2-with-cookies-stream0.pcap = first 30 packets of FoxIO's http2-with-cookies.pcapng stream 0, with that connection's embedded secrets saved as a .keys.log sidecar"
+}
