@@ -208,10 +208,13 @@ pre.line { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--fo
 /* ---------- Cyberpunk decorations (spec section 2; no glitch effects, no borrowed assets) ---------- */
 :root[data-theme="cyberpunk"] body {
   background:
-    radial-gradient(ellipse 80% 40% at 50% -10%, color-mix(in srgb, var(--glow) 35%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% -10%, color-mix(in srgb, var(--glow) 35%, transparent), transparent 70%) no-repeat,
     linear-gradient(transparent 0 calc(100% - 1px), color-mix(in srgb, var(--bad) 10%, transparent) 0) 0 0 / 100% 48px,
     linear-gradient(90deg, transparent 0 calc(100% - 1px), color-mix(in srgb, var(--ok) 8%, transparent) 0) 0 0 / 48px 100%,
     var(--bg);
+  /* html/body are one window tall: without this the layers are sized to the window,
+     scroll with the page and start again partway down a long screen. */
+  background-attachment: fixed;
 }
 :root[data-theme="cyberpunk"] .app > header { position: relative; text-transform: uppercase; letter-spacing: .08em; }
 :root[data-theme="cyberpunk"] .app > header::after {
@@ -237,6 +240,7 @@ pre.line { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--fo
 /* ---------- Matrix decorations ---------- */
 :root[data-theme="matrix"] body {
   background-image: repeating-linear-gradient(0deg, rgba(0, 255, 70, .035) 0 1px, transparent 1px 3px);
+  background-attachment: fixed;
 }
 :root[data-theme="matrix"] .headline::before { content: "> "; color: var(--muted); }
 :root[data-theme="matrix"] .brand { text-transform: uppercase; text-shadow: 0 0 6px rgba(0, 255, 70, .5); }

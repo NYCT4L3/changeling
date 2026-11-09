@@ -277,3 +277,20 @@ def test_run_screen_shows_the_live_capture_panel(tmp_path, monkeypatch):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def _body_rule(theme):
+    css = THEME_CSS.read_text(encoding="utf-8")
+    start = css.index(f':root[data-theme="{theme}"] body {{')
+    return css[start:css.index("}", start)]
+
+
+def test_decorated_theme_backgrounds_are_fixed_to_the_viewport():
+    """html/body are one window tall, so a body background is sized to the
+    window and, left to repeat and scroll, starts again partway down a long
+    page (the Cyberpunk glow showed a seam). Pinned to the viewport, with the
+    glow drawn once, it stays whole while the content scrolls."""
+    for theme in ("cyberpunk", "matrix"):
+        assert "background-attachment: fixed" in _body_rule(theme), theme
+    glow = next(line for line in _body_rule("cyberpunk").splitlines() if "radial-gradient" in line)
+    assert "no-repeat" in glow
