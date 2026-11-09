@@ -568,7 +568,7 @@ def eval_server(tmp_path):
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     labels = tmp_path / "labels.yaml"
-    labels.write_text(f"captures:\n  - name: real-chrome\n    pcap: {root / 'capture.pcap'}\n"
+    labels.write_text(f"captures:\n  - name: real-chrome\n    pcap: {root / 'tests' / 'data' / 'foxio_ja4' / 'pcap' / 'browsers-x509.pcapng'}\n"
                       "    category: benign\n    targets: ['*']\n", encoding="utf-8")
     db_path = tmp_path / "eval.db"
     srv = create_server(tmp_path / "gui", port=0, results_db_path=db_path, labels_path=labels)
@@ -604,7 +604,7 @@ def test_real_evaluation_job(eval_server):
     status, ev = _get_json(base, "/api/evaluation?kind=real")
     assert ev["kind"] == "real" and ev["lenient"]["tn"] == 1 and ev["lenient"]["fp"] == 0
     cap = ev["captures"][0]
-    assert cap["name"] == "real-chrome" and cap["flows"] == 7 and cap["error"] is None
+    assert cap["name"] == "real-chrome" and cap["flows"] == 3 and cap["error"] is None
     assert cap["verdicts"] and all(v[1] in ("CONSISTENT", "UNCERTAIN") for v in cap["verdicts"])
     assert ev["caveat"].startswith("All real captures come from one Linux laptop")
     assert ev["finished_at"]
@@ -1010,7 +1010,7 @@ FAKE_DUMPCAP = [sys.executable, str(Path(__file__).resolve().parent / "fake_dump
 def live_server(tmp_path, monkeypatch):
     from scapy.all import rdpcap, wrpcap
 
-    packets = rdpcap(str(Path(__file__).resolve().parent.parent / "capture.pcap"))
+    packets = rdpcap(str(Path(__file__).resolve().parent / "data" / "foxio_ja4" / "pcap" / "tls-handshake.pcapng"))
     half = len(packets) // 2
     srcs = []
     for n, chunk in enumerate((packets[:half], packets[half:])):

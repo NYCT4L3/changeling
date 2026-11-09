@@ -1,0 +1,38 @@
+Cross-layer fingerprint impersonation detector
+Copyright (c) 2026 NYCT4L3. The project's own code is released under the MIT
+License (see LICENSE).
+
+This project implements fingerprinting methods designed by FoxIO, LLC, and
+ships some third-party material. Those parts keep their own licences, whatever
+licence the rest of the project uses.
+
+JA4 and JA4+ (FoxIO, LLC -- https://github.com/FoxIO-LLC/ja4)
+
+  * JA4 (TLS client fingerprinting) is licensed by FoxIO under the BSD 3-Clause
+    licence: licenses/JA4-BSD-3-Clause.txt
+
+  * The JA4+ methods implemented here -- JA4S (TLS server), JA4H (HTTP client),
+    JA4X (X.509 certificate), JA4T (TCP client), and the QUIC variant of JA4 --
+    are licensed by FoxIO under the FoxIO License 1.1:
+    licenses/FoxIO-License-1.1.txt
+    That licence permits non-commercial use (including academic and internal
+    business use) and does not permit monetising the methods without a
+    separate agreement with FoxIO. This project is a free, non-commercial
+    student and research project. If you reuse it, the JA4+ parts remain
+    under the FoxIO License 1.1: the MIT licence of this project's own code
+    does not grant you commercial rights to JA4+.
+
+  * JA4H2 in this project is a project-specific companion value (HTTP/2
+    SETTINGS and pseudo-header order). It is not a FoxIO fingerprint.
+
+  * tests/data/foxio_ja4/ holds sample captures and expected values copied
+    from FoxIO's repository for validation, under the same two licences
+    (see the README in that folder).
+
+Chakra Petch (font, vendored in crosslayer/gui/static/fonts/)
+
+  * Copyright the Chakra Petch Project Authors, SIL Open Font License 1.1:
+    licenses/OFL-Chakra-Petch.txt
+
+"JA4" and "JA4+" are names used by FoxIO, LLC. This project is not affiliated
+with or endorsed by FoxIO.

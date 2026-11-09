@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,6 +9,7 @@ description = "Passive detector of fingerprint impersonation: checks whether a n
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
+license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
 authors = [{ name = "NYCT4L3" }]
 keywords = ["ja4", "tls", "fingerprinting", "network-security", "pcap"]
 classifiers = [

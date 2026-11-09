@@ -34,8 +34,10 @@ comparison to be meaningful.
 ## Project layout
 
 ```
-config/             Runtime config: scoring thresholds and weights
 crosslayer/
+  config/           Default config.yaml: scoring thresholds and weights
+  paths.py          The one place that decides where data and config live
+  setup_check.py    `crosslayer setup`: read-only readiness report
   models/           Flow, FlowFingerprint, Session, packet models (shared types)
   capture/          Traffic capture + flow construction
   packet_analysis/  Per-packet feature extraction
@@ -80,37 +82,74 @@ See `docs/architecture.md` for the full diagram and rules.
 8. Graphs -> Statistics -> Final report
 9. LLM explanation -> Testing -> Optimization
 
-## Setup
+## Install
+
+Requires Python 3.10 or newer.
 
 ```bash
+pipx install git+https://github.com/<your-account>/<repository>.git    # or, from a clone:  pipx install .
+crosslayer setup                                                        # shows what works here and how to fix the rest
+```
+
+`crosslayer setup` only checks and reports; it never changes your system. Analysing capture files needs
+nothing else. Two extras are optional:
+
+- **Live capture** needs Wireshark's `dumpcap` and the one-time capture permission of your system
+  (see [Live capture](#live-capture)).
+- **LLM-written explanations** need a local [Ollama](https://ollama.com) server
+  (see [LLM explanations](#llm-explanations)).
+
+| System | Status |
+|---|---|
+| Arch Linux | developed and tested here (Python 3.14; test suite also run on Python 3.10) |
+| Debian / Ubuntu / Kali, Fedora | written for; install check in a Kali VM pending |
+| Windows 10/11 | written for (per-user folders, Npcap via Wireshark), **not yet tested on a real Windows machine** |
+| macOS | not yet |
+
+### Where your data lives
+
+| | Results database, live captures | Configuration |
+|---|---|---|
+| Installed, Linux | `~/.local/share/crosslayer/` (or `$XDG_DATA_HOME`) | `~/.config/crosslayer/config.yaml` (or `$XDG_CONFIG_HOME`) |
+| Installed, Windows | `%LOCALAPPDATA%\crosslayer\` | `%APPDATA%\crosslayer\config.yaml` |
+| Source checkout | `./data/`, `./out/gui/` | `crosslayer/config/config.yaml` |
+| `CROSSLAYER_HOME` set | `$CROSSLAYER_HOME/data/` | `$CROSSLAYER_HOME/config.yaml` |
+
+The configuration file is created from the built-in default the first time it is needed. `--db`, `--config`,
+`--out-dir` and `--workdir` always override these locations. The results database and live-capture folders
+hold fingerprints and packets of your own traffic; they are created private (mode 700) and are never uploaded
+anywhere.
+
+### Development setup
+
+```bash
+git clone <repository> && cd <repository>
 python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+pip install -e .[dev]
+python -m pytest -q                      # no network or root needed
+node --test tests/js/*.test.mjs          # GUI unit tests (optional, needs Node)
 ```
 
 ## Usage
 
 ```bash
-python -m crosslayer.cli demo [--report R.md] [--llm]                     # 19 synthetic labeled scenarios + metrics
-python -m crosslayer.cli analyze capture.pcap [--keylog keys.log] [--report R.md] [--llm] [--no-db]
-python -m crosslayer.cli verify-log A.jsonl                               # exit 1 = chain broken, 2 = file missing
-python -m crosslayer.cli db-summary                                       # what data/results.db holds
-python -m crosslayer.gui.server                                           # local dashboard on http://localhost:8765
-python -m crosslayer.cli export-csv flows [--run latest] [-o flows.csv]     # spec-15 CSV of a stored run
-python -m crosslayer.cli check-capture [--iface wlo1]                     # can dumpcap capture here? prints the fix
-python -m crosslayer.cli live-capture --iface wlo1 [--window 30] [--horizon 10] [--max-minutes 60] [--keylog keys.log] [--no-db]
+crosslayer demo [--report R.md] [--llm]                     # 19 synthetic labeled scenarios + metrics
+crosslayer analyze capture.pcap [--keylog keys.log] [--report R.md] [--llm] [--no-db]
+crosslayer gui [--port 8765] [--no-browser]                 # local dashboard on http://localhost:8765
+crosslayer setup                                            # what works on this machine
+crosslayer check-capture [--iface wlo1]                     # can dumpcap capture here? prints the fix
+crosslayer live-capture --iface wlo1 [--window 30] [--horizon 10] [--max-minutes 60] [--keylog keys.log] [--no-db]
+crosslayer db-summary                                       # what the results database holds
+crosslayer export-csv flows [--run latest] [-o flows.csv]   # CSV of a stored run
+crosslayer build-dataset [-o reports/dataset]               # train/test dataset from stored, labeled runs
+crosslayer verify-log A.jsonl                               # exit 1 = chain broken, 2 = file missing
 ```
 
-The dashboard (`crosslayer/gui/`) is a local-only web app: a sidebar with Run, Overview, Sessions, Flows, History,
-Evaluation and Audit, four themes (Light, Dark, Cyberpunk, Matrix), and analyses that run in the background
-with their real pipeline stages shown. Sessions/Flows/History/Evaluation/Audit are still being built; until
-then they link to the classic one-page dashboard (`/static/classic.html`).
+From a source checkout, `python -m crosslayer.cli …` and `python -m crosslayer.gui.server` do the same.
 
-```bash
-python -m pytest -q                                                # test suite (no network or root needed)
-```
-
-`scripts/run_detection.py`, `scripts/generate_report.py` and `scripts/run_capture.py`
-are thin wrappers over the same code.
+The dashboard is a local-only web app (it listens on 127.0.0.1): Run, Overview, Sessions, Flows, History,
+Evaluation and Audit screens, a Settings drawer, four themes (Light, Dark, Cyberpunk, Matrix), and analyses
+that run in the background with their real pipeline stages shown.
 
 ### Real (encrypted) traffic
 
@@ -127,7 +166,7 @@ version, User-Agent vs TLS version, TLS 1.3 certificate), capture with a key log
 ```bash
 SSLKEYLOGFILE=~/sslkeys.log google-chrome     # or firefox / curl; then browse
 sudo python scripts/run_capture.py --interface eth0 --seconds 30 --out data/pcaps/mine.pcap
-python -m crosslayer.cli analyze data/pcaps/mine.pcap --keylog ~/sslkeys.log --report reports/generated_reports/mine.md
+crosslayer analyze data/pcaps/mine.pcap --keylog ~/sslkeys.log --report reports/generated_reports/mine.md
 ```
 
 The key log contains session secrets. Keep it private. The GUI deletes an uploaded key log
@@ -138,12 +177,12 @@ right after using it.
 `live-capture` (and the GUI's Run → Live capture panel) records with Wireshark's `dumpcap` in rolling
 windows: every window (30 s by default) the last 10 minutes are re-analyzed as a preview, and Stop (Ctrl-C)
 analyzes the whole capture once and stores it as one ordinary run. Previews are never stored or audited.
-The capture folder (`data/live/<UTC stamp>/` from the CLI, `<workdir>/live/<stamp>/` from the GUI) is kept,
+The capture folder (`<data folder>/live/<UTC stamp>/` from the CLI, `<workdir>/live/<stamp>/` from the GUI) is kept,
 since it holds your traffic. A connection that crosses a window boundary is still whole in the final run;
 in a preview its later half can look like it began mid-connection.
 
 Capture permission is granted **once**, with your system's usual Wireshark step; this program never runs
-sudo or changes your system. `check-capture` tells you what's missing:
+sudo or changes your system. `crosslayer setup` (or `check-capture`) tells you what's missing:
 
 | System | One-time step |
 |---|---|
@@ -166,25 +205,36 @@ used and the report says why.
 
 ### Results database
 
-Every `analyze` run is stored in `data/results.db` (SQLite): fingerprints, check
+Every `analyze` run is stored in the results database (SQLite, `results.db` in the data folder above): fingerprints, check
 results with evidence, verdicts and explanations. It's our own corpus for later
 evaluation and possible future comparison. Detection never reads it.
 
 ### Scoring
 
-Weights and thresholds live in `crosslayer/config/config.yaml`. `null` means the built-in default.
+Weights and thresholds live in your configuration file (see the table above; the GUI's Settings drawer edits it). `null` means the built-in default.
 Per-layer weights scale the points of the checks that compare that layer.
 
 ## Status
 
 Working end to end:
-- capture and pcap loading (with IPv4 defragmentation) and flow construction
-- TCP stream reassembly
-- JA4/JA4T/JA4S/JA4H/JA4H2/JA4Q/JA4X extraction
-- TLS key-log decryption (TLS 1.2 and 1.3 AEAD suites, HTTP/1.1 and HTTP/2)
-- 10 consistency checks, configurable scoring, session grouping and drift
-- hash-chained audit log, SQLite results database
-- evaluation metrics, a Markdown report with charts, LLM-written explanations (local Ollama model)
-- optional reference enrichment, CLI and GUI
+- pcap/pcapng loading (IPv4 and IPv6 defragmentation), flow construction, gap-tolerant TCP reassembly
+- JA4 / JA4S / JA4T / JA4H / JA4H2 / JA4X extraction and the QUIC variant of JA4, validated against FoxIO's
+  reference outputs (`tests/test_foxio_vectors.py`)
+- decryption of your own captures with a TLS key log: TLS 1.2 and 1.3, QUIC, HTTP/1.1, HTTP/2, HTTP/3
+- 13 per-flow consistency checks and 1 cross-flow session check, static configurable scoring, four verdicts
+  (CONSISTENT / UNCERTAIN / SUSPICIOUS / FLAGGED)
+- hash-chained audit log, SQLite results database, labeling, dataset builder
+- evaluation metrics, Markdown report with charts, optional explanations written by a local model
+- live capture in rolling windows, CLI and local web dashboard
 
-See CLAUDE.md for the module map, invariants and known limitations.
+Known limits (details in `CLAUDE.md`, "Known limitations"): an impersonator running on the same operating
+system it claims is not caught; without a key log only the visible-layer checks run; there is no certificate
+chain validation; the labeled real captures all come from one Linux laptop, so the measured numbers show that
+the checks work on real traffic, not a real-world detection rate.
+
+## Licence
+
+The project's own code is MIT-licensed (`LICENSE`). The JA4+ fingerprinting methods it implements belong to
+FoxIO and stay under FoxIO's licences (JA4: BSD 3-Clause; JA4S, JA4H, JA4X, JA4T and the other JA4+ methods:
+FoxIO License 1.1, non-commercial use). See `NOTICE` and `licenses/`. This is a free, non-commercial
+student and research project and is not affiliated with FoxIO.

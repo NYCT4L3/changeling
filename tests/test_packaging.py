@@ -97,3 +97,65 @@ def test_every_third_party_import_is_a_declared_dependency():
 
 def test_requires_python_floor_is_3_10():
     assert re.search(r'^requires-python\s*=\s*">=3\.10"', _pyproject_text(), re.M)
+
+
+# ---------- release files ----------
+
+def test_licence_is_mit_under_the_public_handle():
+    text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "MIT License" in text and "NYCT4L3" in text
+
+
+def test_notice_states_the_ja4_licences_and_points_at_real_files():
+    text = (ROOT / "NOTICE").read_text(encoding="utf-8")
+    for phrase in ("BSD 3-Clause", "FoxIO License 1.1", "non-commercial", "JA4S", "JA4H", "JA4X", "JA4T",
+                   "Chakra Petch"):
+        assert phrase in text, phrase
+    mentioned = re.findall(r"licenses/[\w.+-]+", text)
+    assert len(mentioned) >= 3
+    for relative in mentioned:
+        assert (ROOT / relative).is_file(), relative
+
+
+def test_no_test_depends_on_private_files():
+    """The author's own captures and tools are not in the repository, so a
+    test may only touch them behind an existence check (the labeled-capture
+    tests build their own labels files)."""
+    offenders = []
+    for path in _python_files("tests"):
+        if path.name == "test_packaging.py":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"""parents?\S*\s*/\s*["']capture\.pcap["']|root\s*/\s*["']capture\.pcap["']""", text):
+            offenders.append(path.name)
+    assert offenders == []
+
+
+def test_gitignore_covers_private_data():
+    import shutil
+    import subprocess
+
+    if not shutil.which("git") or not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    private = ["captures/labels.yaml", "tools/curl-impersonate/curl_chrome100", "capture.pcap", "project.zip",
+               "out/gui/audit.jsonl", "data/results.db", "data/live/x/capture.pcap", "keys.keylog",
+               "dist/x.whl"]
+    done = subprocess.run(["git", "check-ignore", "--no-index", *private], cwd=ROOT, capture_output=True, text=True)
+    assert sorted(done.stdout.split()) == sorted(private)
+
+
+def test_wheel_contains_static_and_config():
+    import zipfile
+
+    wheels = sorted((ROOT / "dist").glob("crosslayer_detector-*.whl"))
+    if not wheels:
+        pytest.skip("no wheel built (run `uv build --wheel`)")
+    names = set(zipfile.ZipFile(wheels[-1]).namelist())
+    for needed in ("crosslayer/gui/static/index.html", "crosslayer/gui/static/theme.css",
+                   "crosslayer/gui/static/js/app.js", "crosslayer/gui/static/fonts/ChakraPetch-SemiBold.woff2",
+                   "crosslayer/config/config.yaml", "crosslayer/reference/reference_table.json",
+                   "crosslayer/paths.py"):
+        assert needed in names, needed
+    assert not [n for n in names if n.startswith(("tests/", "captures/", "tools/")) or n.endswith((".pcap", ".pcapng"))]
+    assert any(n.endswith("licenses/LICENSE") for n in names)
+    assert any(n.endswith("licenses/NOTICE") for n in names)

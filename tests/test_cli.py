@@ -167,7 +167,7 @@ def fake_dumpcap(monkeypatch, tmp_path):
 
     import crosslayer.capture.live as live
 
-    packets = rdpcap(str(Path(__file__).resolve().parent.parent / "capture.pcap"))
+    packets = rdpcap(str(Path(__file__).resolve().parent / "data" / "foxio_ja4" / "pcap" / "tls-handshake.pcapng"))
     half = len(packets) // 2
     srcs = []
     for n, chunk in enumerate((packets[:half], packets[half:])):
