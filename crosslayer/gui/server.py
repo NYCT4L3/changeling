@@ -477,7 +477,7 @@ def create_server(workdir: Path, port: int = 8765, results_db_path=None, labels_
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m crosslayer.gui.server")
+    parser = argparse.ArgumentParser(prog="crosslayer gui")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--workdir", default=None,
                         help="folder for uploads, audit logs and reports (default: see `crosslayer setup`)")

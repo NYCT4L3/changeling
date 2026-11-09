@@ -168,6 +168,29 @@ def _cmd_check_capture(args) -> int:
     return 2 if ready.problem == "dumpcap_missing" else 1
 
 
+def _cmd_setup(args) -> int:
+    """What works on this machine and how to fix the rest. Read-only; exit 0."""
+    from crosslayer import setup_check
+
+    print(setup_check.render(setup_check.collect()))
+    print("\nAnalysing capture files works. Lines marked [!!] need the steps shown; [--] are optional extras.")
+    return 0
+
+
+def _cmd_gui(args) -> int:
+    """Start the local dashboard (same as `python -m crosslayer.gui.server`)."""
+    from crosslayer.gui import server
+
+    argv = []
+    if args.port is not None:
+        argv += ["--port", str(args.port)]
+    if args.workdir:
+        argv += ["--workdir", args.workdir]
+    if args.no_browser:
+        argv.append("--no-browser")
+    return server.main(argv)
+
+
 LIVE_LIMITS = {"window": (10, 300), "horizon": (1, 60), "max_minutes": (1, 480)}
 
 
@@ -188,7 +211,7 @@ def _cmd_live_capture(args) -> int:
         return 2
     command = live.dumpcap_command()
     if command is None:
-        print("error: Wireshark's dumpcap was not found; run `python -m crosslayer.cli check-capture`", file=sys.stderr)
+        print("error: Wireshark's dumpcap was not found; run `crosslayer check-capture`", file=sys.stderr)
         return 2
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path(args.out_dir) if args.out_dir else paths.live_dir() / stamp
@@ -434,7 +457,7 @@ DB_HELP = "your results database, see `setup`"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m crosslayer.cli", description="Cross-layer fingerprint impersonation detector")
+    parser = argparse.ArgumentParser(prog="crosslayer", description="Cross-layer fingerprint impersonation detector")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def common(p):
@@ -455,6 +478,15 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--no-db", action="store_true", help="don't store this run (default store: " + DB_HELP + ")")
     a.add_argument("--reference", help="optional reference table JSON; adds labels only, never changes verdicts")
     a.set_defaults(func=_cmd_analyze)
+
+    st = sub.add_parser("setup", help="show what works on this machine (folders, live capture, local LLM) and how to fix the rest")
+    st.set_defaults(func=_cmd_setup)
+
+    g = sub.add_parser("gui", help="start the local dashboard in your browser")
+    g.add_argument("--port", type=int, default=None, help="port on 127.0.0.1 (default 8765)")
+    g.add_argument("--workdir", help="folder for uploads, audit logs and reports")
+    g.add_argument("--no-browser", action="store_true", help="don't open a browser window")
+    g.set_defaults(func=_cmd_gui)
 
     c = sub.add_parser("check-capture", help="check that Wireshark's dumpcap can capture here (prints the fix)")
     c.add_argument("--iface", help="interface to probe (default: the first one dumpcap lists)")

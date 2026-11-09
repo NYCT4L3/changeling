@@ -1,0 +1,130 @@
+"""`crosslayer setup`: a read-only report of what works on this machine."""
+
+import json
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+
+from crosslayer import setup_check
+from crosslayer.capture.live import Readiness
+from crosslayer.cli import main
+
+LABELS = ["Python", "crosslayer", "Data folder", "Config file", "zstd certificates", "Live capture",
+          "Local LLM (Ollama)"]
+
+
+def _not_ready():
+    return Readiness(ok=False, problem="dumpcap_missing", detail="dumpcap was not found",
+                     fix_lines=["install wireshark-cli", "log in again"], platform="Arch Linux")
+
+
+def test_collect_lists_every_line_in_order():
+    lines = setup_check.collect(probe_ollama=lambda: (True, "ready, model qwen2.5:14b pulled"),
+                                readiness=lambda: Readiness(ok=True, problem=None, detail="Ready to capture on lo."))
+    assert [line.label for line in lines] == LABELS
+    by_label = {line.label: line for line in lines}
+    assert by_label["Python"].ok is True
+    assert by_label["Live capture"].ok is True
+    assert by_label["Local LLM (Ollama)"].ok is True
+
+
+def test_everything_optional_missing_is_reported_plainly():
+    lines = setup_check.collect(probe_ollama=lambda: (None, "not reachable at http://127.0.0.1:11434"),
+                                readiness=_not_ready, zstd_available=False)
+    by_label = {line.label: line for line in lines}
+    for label in ("Python", "crosslayer", "Data folder", "Config file"):
+        assert by_label[label].ok is True
+    assert by_label["zstd certificates"].ok is None
+    assert by_label["Live capture"].ok is False
+    assert by_label["Live capture"].fixes == ("install wireshark-cli", "log in again")
+    assert by_label["Local LLM (Ollama)"].ok is None
+    text = setup_check.render(lines)
+    assert "[ok] Python" in text
+    assert "[!!] Live capture" in text
+    assert "[--] Local LLM (Ollama)" in text
+    assert "install wireshark-cli" in text
+    assert "Traceback" not in text
+
+
+def test_a_probe_that_raises_becomes_a_line_not_a_crash():
+    def broken():
+        raise RuntimeError("dumpcap exploded")
+
+    lines = setup_check.collect(probe_ollama=broken, readiness=broken)
+    by_label = {line.label: line for line in lines}
+    assert by_label["Live capture"].ok is False and "dumpcap exploded" in by_label["Live capture"].detail
+    assert by_label["Local LLM (Ollama)"].ok is None
+
+
+def _closed_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def test_ollama_status_unreachable():
+    host = f"http://127.0.0.1:{_closed_port()}"
+    ok, detail = setup_check.ollama_status(host, "qwen2.5:14b", timeout=2.0)
+    assert ok is None
+    assert detail == f"not reachable at {host} (optional: only --llm needs it)"
+
+
+@pytest.fixture
+def fake_ollama():
+    class Handler(BaseHTTPRequestHandler):
+        models = ["llama3.1:latest"]
+
+        def do_GET(self):
+            body = json.dumps({"models": [{"name": name} for name in self.models]}).encode()
+            self.send_response(200 if self.path == "/api/tags" else 404)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield Handler, f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+def test_ollama_status_model_not_pulled(fake_ollama):
+    _, host = fake_ollama
+    ok, detail = setup_check.ollama_status(host, "qwen2.5:14b")
+    assert ok is None
+    assert detail == f"running at {host}, but model qwen2.5:14b is not pulled (ollama pull qwen2.5:14b)"
+
+
+def test_ollama_status_ready(fake_ollama):
+    handler, host = fake_ollama
+    handler.models = ["qwen2.5:14b"]
+    assert setup_check.ollama_status(host, "qwen2.5:14b") == (True, f"running at {host}, model qwen2.5:14b pulled")
+
+
+def test_setup_command_exits_zero_even_when_optional_parts_are_missing(monkeypatch, capsys):
+    monkeypatch.setattr(setup_check, "capture_readiness_here", _not_ready)
+    monkeypatch.setattr(setup_check, "ollama_here", lambda: (None, "not reachable"))
+    assert main(["setup"]) == 0
+    out = capsys.readouterr().out
+    assert "[ok] Python" in out and "[!!] Live capture" in out and "Traceback" not in out
+    assert "Analysing capture files works." in out
+
+
+def test_gui_subcommand_passes_its_arguments_to_the_server(monkeypatch):
+    seen = {}
+
+    def fake_main(argv):
+        seen["argv"] = argv
+        return 0
+
+    monkeypatch.setattr("crosslayer.gui.server.main", fake_main)
+    assert main(["gui", "--port", "9001", "--workdir", "somewhere", "--no-browser"]) == 0
+    assert seen["argv"] == ["--port", "9001", "--workdir", "somewhere", "--no-browser"]
+    assert main(["gui"]) == 0
+    assert seen["argv"] == []
