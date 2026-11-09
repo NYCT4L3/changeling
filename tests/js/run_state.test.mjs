@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { switchRun } = await import("../../crosslayer/gui/static/js/run_state.js");
+const { switchRun } = await import("../../changeling/gui/static/js/run_state.js");
 
 test("failed reopen restores the previously viewed run", async () => {
   const state = { viewedRunId: "good" };

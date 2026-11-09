@@ -9,8 +9,8 @@ import urllib.request
 
 import pytest
 
-import crosslayer.gui.server as server_mod
-from crosslayer.gui.server import create_server
+import changeling.gui.server as server_mod
+from changeling.gui.server import create_server
 
 
 @pytest.fixture
@@ -160,11 +160,11 @@ def test_failed_analyze_cleans_upload(server, monkeypatch):
     from pathlib import Path
     from unittest import mock
 
-    pkg = types.ModuleType("crosslayer.capture"); pkg.__path__ = []
-    tc = types.ModuleType("crosslayer.capture.traffic_capture")
+    pkg = types.ModuleType("changeling.capture"); pkg.__path__ = []
+    tc = types.ModuleType("changeling.capture.traffic_capture")
     tc.load_pcap = mock.Mock(side_effect=ValueError("not a pcap"))
-    fm = types.ModuleType("crosslayer.capture.flow_manager"); fm.create_flows = lambda p: {}
-    for name, mod in (("crosslayer.capture", pkg), ("crosslayer.capture.traffic_capture", tc), ("crosslayer.capture.flow_manager", fm)):
+    fm = types.ModuleType("changeling.capture.flow_manager"); fm.create_flows = lambda p: {}
+    for name, mod in (("changeling.capture", pkg), ("changeling.capture.traffic_capture", tc), ("changeling.capture.flow_manager", fm)):
         monkeypatch.setitem(sys.modules, name, mod)
     before = set(Path(tempfile.gettempdir()).glob("fpd_*"))
     status, body = _post(server, "/api/analyze", body=b"junk")
@@ -201,16 +201,16 @@ def _fake_analyze(monkeypatch, scenario_id="spoof_sni_host_mismatch"):
     import types
     from unittest import mock
 
-    from crosslayer.dataset.scenarios import build_scenarios
+    from changeling.dataset.scenarios import build_scenarios
 
     bundles = list(next(s for s in build_scenarios() if s.scenario_id == scenario_id).bundles)
-    pkg = types.ModuleType("crosslayer.capture"); pkg.__path__ = []
-    tc = types.ModuleType("crosslayer.capture.traffic_capture"); tc.load_pcap = lambda path: ["pkt"] * 5
-    fm = types.ModuleType("crosslayer.capture.flow_manager")
+    pkg = types.ModuleType("changeling.capture"); pkg.__path__ = []
+    tc = types.ModuleType("changeling.capture.traffic_capture"); tc.load_pcap = lambda path: ["pkt"] * 5
+    fm = types.ModuleType("changeling.capture.flow_manager")
     fm.create_flows = lambda packets: {f"id{i}": f"flow{i}" for i in range(len(bundles))}
-    for name, mod in (("crosslayer.capture", pkg), ("crosslayer.capture.traffic_capture", tc), ("crosslayer.capture.flow_manager", fm)):
+    for name, mod in (("changeling.capture", pkg), ("changeling.capture.traffic_capture", tc), ("changeling.capture.flow_manager", fm)):
         monkeypatch.setitem(sys.modules, name, mod)
-    monkeypatch.setattr("crosslayer.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
+    monkeypatch.setattr("changeling.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
 
 
 def test_runs_empty_corpus_does_not_create_db(server_with_db_path):
@@ -410,7 +410,7 @@ def test_internal_keyerror_is_500_not_404(server_with_db_path, monkeypatch):
 
     def boom(db, run_id):
         raise KeyError("drift_points")
-    monkeypatch.setattr("crosslayer.reporting.run_view.build_stored_run_view", boom)
+    monkeypatch.setattr("changeling.reporting.run_view.build_stored_run_view", boom)
     status, body, _ = _get(base, "/api/runs/" + "c" * 32)
     assert status == 500 and b"error" in body
 
@@ -424,7 +424,7 @@ def test_keylog_token_must_be_hex(server, value):
 
 
 def test_model_allows_namespace(server, monkeypatch):
-    from crosslayer.gui.server import MODEL_RE
+    from changeling.gui.server import MODEL_RE
     assert MODEL_RE.match("library/qwen2.5:14b") and MODEL_RE.match("qwen2.5:14b")
     assert _post(server, "/api/demo?llm=1&model=a/../b")[0] == 400
     assert _post(server, "/api/demo?llm=1&model=/abs")[0] == 400
@@ -439,7 +439,7 @@ def test_security_headers_on_every_response(server, path):
 
 
 def test_verify_is_exclusive_with_jobs(server, monkeypatch):
-    from crosslayer.gui.service import Dashboard
+    from changeling.gui.service import Dashboard
     gate = threading.Event()
 
     def slow_demo(self, *a, **kw):
@@ -462,13 +462,13 @@ def _fake_analyze_bundles(monkeypatch, bundles):
     import sys
     import types
     from unittest import mock
-    pkg = types.ModuleType("crosslayer.capture"); pkg.__path__ = []
-    tc = types.ModuleType("crosslayer.capture.traffic_capture"); tc.load_pcap = lambda path: ["pkt"] * 5
-    fm = types.ModuleType("crosslayer.capture.flow_manager")
+    pkg = types.ModuleType("changeling.capture"); pkg.__path__ = []
+    tc = types.ModuleType("changeling.capture.traffic_capture"); tc.load_pcap = lambda path: ["pkt"] * 5
+    fm = types.ModuleType("changeling.capture.flow_manager")
     fm.create_flows = lambda packets: {f"id{i}": f"flow{i}" for i in range(len(bundles))}
-    for name, mod in (("crosslayer.capture", pkg), ("crosslayer.capture.traffic_capture", tc), ("crosslayer.capture.flow_manager", fm)):
+    for name, mod in (("changeling.capture", pkg), ("changeling.capture.traffic_capture", tc), ("changeling.capture.flow_manager", fm)):
         monkeypatch.setitem(sys.modules, name, mod)
-    monkeypatch.setattr("crosslayer.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
+    monkeypatch.setattr("changeling.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
 
 
 def _stored_runs(base, monkeypatch, n=1):
@@ -480,7 +480,7 @@ def _stored_runs(base, monkeypatch, n=1):
 
 
 def test_run_view_carries_why_and_identities(server):
-    from crosslayer.reporting.explanation import WHY_IT_MATTERS
+    from changeling.reporting.explanation import WHY_IT_MATTERS
     wait_job(server, _post(server, "/api/demo")[1]["job_id"])
     view = _get_json(server, "/api/runs/current")[1]
     assert view["why_it_matters"] == WHY_IT_MATTERS
@@ -513,7 +513,7 @@ def test_fingerprint_lookup(server_with_db_path, monkeypatch):
     status, body = _get_json(base, f"/api/fingerprints?layer=ja4&value={quote(flow['ja4'])}")
     assert status == 200 and body["truncated"] is False and len(body["rows"]) >= 2
     assert {"run_id", "verdict", "sni"} <= set(body["rows"][0])
-    monkeypatch.setattr("crosslayer.gui.service.FINGERPRINT_LOOKUP_LIMIT", 1)
+    monkeypatch.setattr("changeling.gui.service.FINGERPRINT_LOOKUP_LIMIT", 1)
     status, body = _get_json(base, f"/api/fingerprints?layer=ja4&value={quote(flow['ja4'])}")
     assert len(body["rows"]) == 1 and body["truncated"] is True
     assert _get(base, "/api/fingerprints?layer=bundle&value=x")[0] == 400
@@ -530,8 +530,8 @@ def test_fingerprint_lookup_missing_db(server_with_db_path):
 
 def test_filtered_csv_only_listed_flows(server, monkeypatch):
     from dataclasses import replace
-    from crosslayer.dataset.scenarios import build_scenarios
-    from crosslayer.reporting.csv_export import FLOW_CSV_COLUMNS
+    from changeling.dataset.scenarios import build_scenarios
+    from changeling.reporting.csv_export import FLOW_CSV_COLUMNS
     bundles = list(next(s for s in build_scenarios() if s.scenario_id == "spoof_sni_host_mismatch").bundles)
     bundles = [replace(bundles[0], sni="=cmd|' /C calc'!A0")] + bundles[1:]
     _fake_analyze_bundles(monkeypatch, bundles)
@@ -622,7 +622,7 @@ def test_real_evaluation_bad_labels_is_400(eval_server):
 
 
 def test_real_evaluation_409_while_busy(eval_server, monkeypatch):
-    from crosslayer.gui.service import Dashboard
+    from changeling.gui.service import Dashboard
     base, _, _ = eval_server
     gate = threading.Event()
     monkeypatch.setattr(Dashboard, "run_demo", lambda self, *a, **kw: gate.wait(10) and {})
@@ -646,10 +646,10 @@ def audit_server(tmp_path):
 
 
 def _write_log(path, n=3):
-    from crosslayer.detection.audit_log import append_result
-    from crosslayer.detection.session_grouping import group_into_sessions
-    from crosslayer.detection.session_scoring import analyze_session
-    from crosslayer.dataset.scenarios import build_scenarios
+    from changeling.detection.audit_log import append_result
+    from changeling.detection.session_grouping import group_into_sessions
+    from changeling.detection.session_scoring import analyze_session
+    from changeling.dataset.scenarios import build_scenarios
     for scenario in build_scenarios()[:n]:
         for session in group_into_sessions(list(scenario.bundles)):
             append_result(path, analyze_session(session))
@@ -747,7 +747,7 @@ def _post_json(base, path, payload, headers=None):
 
 
 def test_config_api_roundtrip(server):
-    import crosslayer.gui.service as service_mod
+    import changeling.gui.service as service_mod
 
     status, view = _get_json(server, "/api/config")
     assert status == 200 and len(view["fields"]) == 13
@@ -793,7 +793,7 @@ def _stored_run(base, monkeypatch):
 
 
 def test_runs_api_includes_label(server_with_db_path, monkeypatch):
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.storage.results_db import ResultsDB
 
     base, db_path = server_with_db_path
     run_id = _stored_run(base, monkeypatch)
@@ -807,7 +807,7 @@ def test_runs_api_includes_label(server_with_db_path, monkeypatch):
 
 
 def test_stored_csv_has_label_columns(server_with_db_path, monkeypatch):
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.storage.results_db import ResultsDB
 
     base, db_path = server_with_db_path
     run_id = _stored_run(base, monkeypatch)
@@ -823,7 +823,7 @@ def test_stored_csv_has_label_columns(server_with_db_path, monkeypatch):
 # ---------- M4: Label run API ----------
 
 def test_label_api(server_with_db_path, monkeypatch):
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.storage.results_db import ResultsDB
 
     base, db_path = server_with_db_path
     run_id = _stored_run(base, monkeypatch)
@@ -897,7 +897,7 @@ def test_import_api_rejects(eval_server, monkeypatch):
 
 def test_corpus_evaluation_api(server_with_db_path, monkeypatch):
     from tests.test_results_db import make_v2_db
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.storage.results_db import ResultsDB
 
     base, db_path = server_with_db_path
     status, body = _get_json(base, "/api/evaluation?kind=corpus")
@@ -928,7 +928,7 @@ def _post_raw(base, path, payload, headers=None):
 
 
 def test_dataset_api(server_with_db_path, monkeypatch):
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.storage.results_db import ResultsDB
 
     base, db_path = server_with_db_path
     status, body, _ = _post_raw(base, "/api/dataset", {})
@@ -1020,7 +1020,7 @@ def live_server(tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_DUMPCAP_SOURCES", os.pathsep.join(srcs * 3))
     monkeypatch.setenv("FAKE_DUMPCAP_TICK", "0.2")
     monkeypatch.delenv("FAKE_DUMPCAP_MODE", raising=False)
-    import crosslayer.gui.service as service_mod
+    import changeling.gui.service as service_mod
     monkeypatch.setattr(service_mod, "LIVE_POLL_SECONDS", 0.05)
     db = tmp_path / "live.db"
     srv = create_server(tmp_path / "gui", port=0, results_db_path=db, dumpcap=FAKE_DUMPCAP)
@@ -1089,7 +1089,7 @@ def test_live_start_preview_stop_stores_one_run(live_server):
     assert job["error"] is None, job["error"]
     _, current = _get_json(base, "/api/runs/current")
     assert current["source"].startswith("live wlo1 ")
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.storage.results_db import ResultsDB
     with ResultsDB(db, read_only=True) as stored:
         assert len(stored.runs()) == 1
     _, live = _get_json(base, "/api/live/status")
@@ -1152,7 +1152,7 @@ def test_two_concurrent_live_starts_leave_one_stoppable_capture(live_server):
 
 
 def test_live_folders_never_collide(tmp_path):
-    from crosslayer.gui.service import Dashboard
+    from changeling.gui.service import Dashboard
 
     dash = Dashboard(tmp_path / "gui", dumpcap=FAKE_DUMPCAP)
     first, second = dash._new_live_folder(), dash._new_live_folder()

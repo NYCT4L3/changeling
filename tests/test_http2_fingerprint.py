@@ -10,13 +10,13 @@ import pytest
 from scapy.layers.inet import IP, TCP
 from scapy.packet import Raw
 
-from crosslayer.capture.flow_manager import create_flows
-from crosslayer.fingerprinting.http2_parser import (
+from changeling.capture.flow_manager import create_flows
+from changeling.fingerprinting.http2_parser import (
     CONNECTION_PREFACE,
     parse_settings_frame,
     strip_connection_preface,
 )
-from crosslayer.fingerprinting.http_fingerprint import (
+from changeling.fingerprinting.http_fingerprint import (
     analyze_http2_settings_frame,
     extract_http2_features,
     extract_ja4h2,

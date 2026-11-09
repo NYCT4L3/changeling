@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from crosslayer.dataset.import_labeled import import_labeled_captures, pcap_sha256
-from crosslayer.dataset.scenarios import build_scenarios
-from crosslayer.detection.scoring import ScoringConfig
-from crosslayer.detection.session_grouping import group_into_sessions
-from crosslayer.evaluation.real_captures import CaptureLabel, LoadedCapture, evaluate_captures, session_in_scope
-from crosslayer.storage.results_db import ResultsDB
+from changeling.dataset.import_labeled import import_labeled_captures, pcap_sha256
+from changeling.dataset.scenarios import build_scenarios
+from changeling.detection.scoring import ScoringConfig
+from changeling.detection.session_grouping import group_into_sessions
+from changeling.evaluation.real_captures import CaptureLabel, LoadedCapture, evaluate_captures, session_in_scope
+from changeling.storage.results_db import ResultsDB
 
 ROOT = Path(__file__).resolve().parent.parent
 FOXIO = ROOT / "tests/data/foxio_ja4/pcap/chrome-cloudflare-quic-with-secrets.pcapng"
@@ -121,7 +121,7 @@ def _labels_file(tmp_path, entries):
 
 
 def test_cli_import_labeled_exit_codes(tmp_path, capsys):
-    from crosslayer.cli import main
+    from changeling.cli import main
 
     db = tmp_path / "r.db"
     assert main(["import-labeled", str(tmp_path / "none.yaml"), "--db", str(db)]) == 2

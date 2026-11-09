@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { renderSettings, collectValues, NOTE, GROUPS } = await import("../../crosslayer/gui/static/js/settings.js");
-const { ApiError } = await import("../../crosslayer/gui/static/js/api.js");
+const { renderSettings, collectValues, NOTE, GROUPS } = await import("../../changeling/gui/static/js/settings.js");
+const { ApiError } = await import("../../changeling/gui/static/js/api.js");
 
 const NAMES = ["min_applicable_checks", "flagged_min_score", "severity_critical", "severity_moderate", "severity_minor",
   "drift_event", "behavior_weight", "tls_weight", "server_tls_weight", "tcp_weight", "http_weight",

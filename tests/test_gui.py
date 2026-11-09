@@ -11,22 +11,22 @@ from unittest import mock
 
 import pytest
 
-from crosslayer.dataset.scenarios import build_scenarios
-from crosslayer.gui.server import create_server
-from crosslayer.gui.service import Dashboard
+from changeling.dataset.scenarios import build_scenarios
+from changeling.gui.server import create_server
+from changeling.gui.service import Dashboard
 from tests.test_gui_server import _get, _post, server, wait_job  # noqa: F401  (fixture)
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def _fake_capture(monkeypatch, bundles):
-    pkg = types.ModuleType("crosslayer.capture"); pkg.__path__ = []
-    tc = types.ModuleType("crosslayer.capture.traffic_capture"); tc.load_pcap = lambda path: ["pkt"] * 5
-    fm = types.ModuleType("crosslayer.capture.flow_manager")
+    pkg = types.ModuleType("changeling.capture"); pkg.__path__ = []
+    tc = types.ModuleType("changeling.capture.traffic_capture"); tc.load_pcap = lambda path: ["pkt"] * 5
+    fm = types.ModuleType("changeling.capture.flow_manager")
     fm.create_flows = lambda packets: {f"id{i}": f"flow{i}" for i in range(len(bundles))}
-    for name, mod in (("crosslayer.capture", pkg), ("crosslayer.capture.traffic_capture", tc), ("crosslayer.capture.flow_manager", fm)):
+    for name, mod in (("changeling.capture", pkg), ("changeling.capture.traffic_capture", tc), ("changeling.capture.flow_manager", fm)):
         monkeypatch.setitem(sys.modules, name, mod)
-    monkeypatch.setattr("crosslayer.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
+    monkeypatch.setattr("changeling.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
 
 
 # ---------- service ----------
@@ -77,8 +77,8 @@ def test_demo_reports_pipeline_stages_and_keeps_live_view(tmp_path):
 
 
 def test_analyze_stores_by_default_and_view_matches_db(monkeypatch, tmp_path):
-    from crosslayer.reporting.run_view import build_stored_run_view
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.reporting.run_view import build_stored_run_view
+    from changeling.storage.results_db import ResultsDB
 
     _fake_capture(monkeypatch, list(build_scenarios()[0].bundles))
     dash = Dashboard(tmp_path, results_db_path=tmp_path / "r.db")
@@ -100,7 +100,7 @@ def test_analyze_store_false_leaves_no_db(monkeypatch, tmp_path):
 def test_analyze_embedded_false_skips_embedded_keys(monkeypatch, tmp_path):
     _fake_capture(monkeypatch, list(build_scenarios()[0].bundles))
     spy = mock.Mock(return_value=None)
-    monkeypatch.setattr("crosslayer.fingerprinting.tls_decrypt.embedded_keylog", spy)
+    monkeypatch.setattr("changeling.fingerprinting.tls_decrypt.embedded_keylog", spy)
     Dashboard(tmp_path).run_analyze(tmp_path / "x.pcap", embedded=False, store=False)
     spy.assert_not_called()
 
@@ -115,7 +115,7 @@ def test_llm_model_is_passed_to_the_explainer(monkeypatch, tmp_path):
         def explain(self, results, bundles):
             raise RuntimeError("stop here")
 
-    monkeypatch.setattr("crosslayer.explanation.llm_explainer.LLMExplainer", FakeExplainer)
+    monkeypatch.setattr("changeling.explanation.llm_explainer.LLMExplainer", FakeExplainer)
     with pytest.raises(RuntimeError):
         Dashboard(tmp_path).run_demo(use_llm=True, redact=True, model="qwen2.5:7b")
     assert seen == {"model": "qwen2.5:7b", "redact": True}
@@ -123,7 +123,7 @@ def test_llm_model_is_passed_to_the_explainer(monkeypatch, tmp_path):
 
 def test_unreadable_db_fails_fast_before_loading_and_keeps_keylog(monkeypatch, tmp_path):
     _fake_capture(monkeypatch, list(build_scenarios()[0].bundles))
-    monkeypatch.setattr(sys.modules["crosslayer.capture.traffic_capture"], "load_pcap",
+    monkeypatch.setattr(sys.modules["changeling.capture.traffic_capture"], "load_pcap",
                         mock.Mock(side_effect=AssertionError("should not load")))
     (tmp_path / "r.db").write_bytes(b"junk, not sqlite" * 20)
     dash = Dashboard(tmp_path, results_db_path=tmp_path / "r.db")
@@ -223,11 +223,11 @@ def test_upload_goes_through_pipeline(server, monkeypatch):
 
 def test_empty_upload_and_loader_errors_are_clean_json(server, monkeypatch):
     assert _post(server, "/api/analyze")[0] == 400
-    pkg = types.ModuleType("crosslayer.capture"); pkg.__path__ = []
-    tc = types.ModuleType("crosslayer.capture.traffic_capture")
+    pkg = types.ModuleType("changeling.capture"); pkg.__path__ = []
+    tc = types.ModuleType("changeling.capture.traffic_capture")
     tc.load_pcap = mock.Mock(side_effect=ValueError("not a pcap"))
-    fm = types.ModuleType("crosslayer.capture.flow_manager"); fm.create_flows = lambda p: {}
-    for name, mod in (("crosslayer.capture", pkg), ("crosslayer.capture.traffic_capture", tc), ("crosslayer.capture.flow_manager", fm)):
+    fm = types.ModuleType("changeling.capture.flow_manager"); fm.create_flows = lambda p: {}
+    for name, mod in (("changeling.capture", pkg), ("changeling.capture.traffic_capture", tc), ("changeling.capture.flow_manager", fm)):
         monkeypatch.setitem(sys.modules, name, mod)
     status, body = _post(server, "/api/analyze", body=b"junk")
     assert status == 202
@@ -240,7 +240,7 @@ def test_unknown_routes_404(server):
 
 
 def test_classic_page_is_gone():
-    static = ROOT / "crosslayer" / "gui" / "static"
+    static = ROOT / "changeling" / "gui" / "static"
     assert not (static / "classic.html").exists() and not (static / "js" / "screens" / "placeholder.js").exists()
     hits = [p.name for p in static.rglob("*") if p.is_file() and p.suffix in (".html", ".js", ".css")
             and "classic" in p.read_text(encoding="utf-8")]

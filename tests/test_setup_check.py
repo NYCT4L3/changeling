@@ -1,4 +1,4 @@
-"""`crosslayer setup`: a read-only report of what works on this machine."""
+"""`changeling setup`: a read-only report of what works on this machine."""
 
 import json
 import socket
@@ -7,11 +7,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from crosslayer import setup_check
-from crosslayer.capture.live import Readiness
-from crosslayer.cli import main
+from changeling import setup_check
+from changeling.capture.live import Readiness
+from changeling.cli import main
 
-LABELS = ["Python", "crosslayer", "Data folder", "Config file", "zstd certificates", "Live capture",
+LABELS = ["Python", "changeling", "Data folder", "Config file", "zstd certificates", "Live capture",
           "Local LLM (Ollama)"]
 
 
@@ -34,7 +34,7 @@ def test_everything_optional_missing_is_reported_plainly():
     lines = setup_check.collect(probe_ollama=lambda: (None, "not reachable at http://127.0.0.1:11434"),
                                 readiness=_not_ready, zstd_available=False)
     by_label = {line.label: line for line in lines}
-    for label in ("Python", "crosslayer", "Data folder", "Config file"):
+    for label in ("Python", "changeling", "Data folder", "Config file"):
         assert by_label[label].ok is True
     assert by_label["zstd certificates"].ok is None
     assert by_label["Live capture"].ok is False
@@ -123,7 +123,7 @@ def test_gui_subcommand_passes_its_arguments_to_the_server(monkeypatch):
         seen["argv"] = argv
         return 0
 
-    monkeypatch.setattr("crosslayer.gui.server.main", fake_main)
+    monkeypatch.setattr("changeling.gui.server.main", fake_main)
     assert main(["gui", "--port", "9001", "--workdir", "somewhere", "--no-browser"]) == 0
     assert seen["argv"] == ["--port", "9001", "--workdir", "somewhere", "--no-browser"]
     assert main(["gui"]) == 0
@@ -132,9 +132,9 @@ def test_gui_subcommand_passes_its_arguments_to_the_server(monkeypatch):
 
 def test_setup_reports_the_config_path_without_creating_it(tmp_path, monkeypatch):
     """`setup` is read-only: it must not seed the per-user configuration."""
-    from crosslayer import paths
+    from changeling import paths
 
-    monkeypatch.setenv("CROSSLAYER_HOME", str(tmp_path / "fresh"))
+    monkeypatch.setenv("CHANGELING_HOME", str(tmp_path / "fresh"))
     lines = setup_check.collect(probe_ollama=lambda: (None, "x"), readiness=_not_ready)
     config = {line.label: line for line in lines}["Config file"]
     assert str(paths.config_file()) in config.detail and "created on first use" in config.detail

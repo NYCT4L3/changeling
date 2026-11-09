@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { LAYER_ORDER, layerGrid, checkList } = await import("../../crosslayer/gui/static/js/layers.js");
+const { LAYER_ORDER, layerGrid, checkList } = await import("../../changeling/gui/static/js/layers.js");
 
 const ck = (name, layers, applicable, passed, detail = "d") => ({ check_name: name, layers, applicable, passed, detail, points: passed ? 0 : 40, severity: "critical" });
 const flow = {

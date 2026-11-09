@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from scapy.all import rdpcap
 
-from crosslayer.capture import live
-from crosslayer.capture.live import (Interface, fix_lines_for, horizon_files, load_packets, parse_interfaces,
+from changeling.capture import live
+from changeling.capture.live import (Interface, fix_lines_for, horizon_files, load_packets, parse_interfaces,
                               ring_files)
-from crosslayer.capture.traffic_capture import load_pcap, prepare_packets, read_packets_tolerant
+from changeling.capture.traffic_capture import load_pcap, prepare_packets, read_packets_tolerant
 
 ROOT = Path(__file__).resolve().parent.parent
 CAPTURE = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"   # public sample; never a private capture
@@ -124,7 +124,7 @@ import time
 
 from scapy.all import wrpcap
 
-from crosslayer.capture.live import LiveCapture, LiveCaptureError, capture_readiness
+from changeling.capture.live import LiveCapture, LiveCaptureError, capture_readiness
 
 FAKE = [sys.executable, str(Path(__file__).resolve().parent / "fake_dumpcap.py")]
 
@@ -221,9 +221,9 @@ def test_argv_is_a_list_with_the_exact_iface(fake_env, tmp_path):
 
 # ---------------------------------------------------------------- the live session loop
 
-from crosslayer.capture.flow_manager import create_flows
-from crosslayer.capture.live import LiveResult, LiveStats, read_keylog_safely, run_live_session
-from crosslayer.pipeline import run_pipeline_from_flows
+from changeling.capture.flow_manager import create_flows
+from changeling.capture.live import LiveResult, LiveStats, read_keylog_safely, run_live_session
+from changeling.pipeline import run_pipeline_from_flows
 
 
 def _start(tmp_path, **kw):

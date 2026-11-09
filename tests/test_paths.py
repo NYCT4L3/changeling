@@ -1,7 +1,7 @@
-"""Where the application keeps its data and configuration (crosslayer.paths).
+"""Where the application keeps its data and configuration (changeling.paths).
 
 `resolve_dirs` is pure, so the Windows rules are tested here on Linux with
-plain arguments. The filesystem cases run under a CROSSLAYER_HOME inside
+plain arguments. The filesystem cases run under a CHANGELING_HOME inside
 tmp_path whose name has a space and a non-ASCII letter, the shape of a
 typical Windows profile folder.
 """
@@ -13,16 +13,16 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
-from crosslayer import paths
-from crosslayer.config_manager.config_loader import load_scoring_config_from_file
-from crosslayer.detection.scoring import ScoringConfig
+from changeling import paths
+from changeling.config_manager.config_loader import load_scoring_config_from_file
+from changeling.detection.scoring import ScoringConfig
 
 REPO = Path(__file__).resolve().parents[1]
 HOME = Path("/home/u")
 
 
-def test_crosslayer_home_wins_over_everything():
-    dirs = paths.resolve_dirs("Linux", {"CROSSLAYER_HOME": "/x", "XDG_DATA_HOME": "/d"}, HOME, Path("/repo"))
+def test_changeling_home_wins_over_everything():
+    dirs = paths.resolve_dirs("Linux", {"CHANGELING_HOME": "/x", "XDG_DATA_HOME": "/d"}, HOME, Path("/repo"))
     assert dirs.data == Path("/x/data")
     assert dirs.config_file == Path("/x/config.yaml")
     assert dirs.gui_workdir == Path("/x/data/gui")
@@ -31,57 +31,57 @@ def test_crosslayer_home_wins_over_everything():
 def test_checkout_keeps_the_project_folders():
     dirs = paths.resolve_dirs("Linux", {"XDG_DATA_HOME": "/d"}, HOME, Path("/repo"))
     assert dirs.data == Path("/repo/data")
-    assert dirs.config_file == Path("/repo/crosslayer/config/config.yaml")
+    assert dirs.config_file == Path("/repo/changeling/config/config.yaml")
     assert dirs.gui_workdir == Path("/repo/out/gui")
 
 
 def test_installed_linux_uses_home_defaults():
     dirs = paths.resolve_dirs("Linux", {}, HOME, None)
-    assert dirs.data == Path("/home/u/.local/share/crosslayer")
-    assert dirs.config_file == Path("/home/u/.config/crosslayer/config.yaml")
-    assert dirs.gui_workdir == Path("/home/u/.local/share/crosslayer/gui")
+    assert dirs.data == Path("/home/u/.local/share/changeling")
+    assert dirs.config_file == Path("/home/u/.config/changeling/config.yaml")
+    assert dirs.gui_workdir == Path("/home/u/.local/share/changeling/gui")
 
 
 def test_installed_linux_honours_xdg():
     dirs = paths.resolve_dirs("Linux", {"XDG_DATA_HOME": "/d", "XDG_CONFIG_HOME": "/c"}, HOME, None)
-    assert dirs.data == Path("/d/crosslayer")
-    assert dirs.config_file == Path("/c/crosslayer/config.yaml")
+    assert dirs.data == Path("/d/changeling")
+    assert dirs.config_file == Path("/c/changeling/config.yaml")
 
 
 def test_relative_xdg_values_are_ignored():
     """The XDG spec says a relative path is invalid and must be ignored."""
     dirs = paths.resolve_dirs("Linux", {"XDG_DATA_HOME": "share", "XDG_CONFIG_HOME": ""}, HOME, None)
-    assert dirs.data == Path("/home/u/.local/share/crosslayer")
-    assert dirs.config_file == Path("/home/u/.config/crosslayer/config.yaml")
+    assert dirs.data == Path("/home/u/.local/share/changeling")
+    assert dirs.config_file == Path("/home/u/.config/changeling/config.yaml")
 
 
 def test_installed_windows_uses_appdata():
     env = {"LOCALAPPDATA": r"C:\Users\Zoë K\AppData\Local", "APPDATA": r"C:\Users\Zoë K\AppData\Roaming"}
     dirs = paths.resolve_dirs("Windows", env, PureWindowsPath(r"C:\Users\Zoë K"), None, flavour=PureWindowsPath)
-    assert dirs.data == PureWindowsPath(r"C:\Users\Zoë K\AppData\Local\crosslayer")
-    assert dirs.config_file == PureWindowsPath(r"C:\Users\Zoë K\AppData\Roaming\crosslayer\config.yaml")
-    assert dirs.gui_workdir == PureWindowsPath(r"C:\Users\Zoë K\AppData\Local\crosslayer\gui")
+    assert dirs.data == PureWindowsPath(r"C:\Users\Zoë K\AppData\Local\changeling")
+    assert dirs.config_file == PureWindowsPath(r"C:\Users\Zoë K\AppData\Roaming\changeling\config.yaml")
+    assert dirs.gui_workdir == PureWindowsPath(r"C:\Users\Zoë K\AppData\Local\changeling\gui")
 
 
 def test_installed_windows_without_the_variables_falls_back_to_the_profile():
     dirs = paths.resolve_dirs("Windows", {}, PureWindowsPath(r"C:\Users\u"), None, flavour=PureWindowsPath)
-    assert dirs.data == PureWindowsPath(r"C:\Users\u\AppData\Local\crosslayer")
-    assert dirs.config_file == PureWindowsPath(r"C:\Users\u\AppData\Roaming\crosslayer\config.yaml")
+    assert dirs.data == PureWindowsPath(r"C:\Users\u\AppData\Local\changeling")
+    assert dirs.config_file == PureWindowsPath(r"C:\Users\u\AppData\Roaming\changeling\config.yaml")
 
 
 def test_is_checkout_true_for_this_repository():
-    assert paths.is_checkout(REPO / "crosslayer")
+    assert paths.is_checkout(REPO / "changeling")
 
 
 def test_is_checkout_false_under_another_projects_pyproject(tmp_path):
     (tmp_path / "pyproject.toml").write_text('[project]\nname = "something-else"\n', encoding="utf-8")
-    package = tmp_path / "crosslayer"
+    package = tmp_path / "changeling"
     package.mkdir()
     assert not paths.is_checkout(package)
 
 
 def test_is_checkout_false_without_a_pyproject(tmp_path):
-    package = tmp_path / "site-packages" / "crosslayer"
+    package = tmp_path / "site-packages" / "changeling"
     package.mkdir(parents=True)
     assert not paths.is_checkout(package)
 
@@ -89,7 +89,7 @@ def test_is_checkout_false_without_a_pyproject(tmp_path):
 @pytest.fixture
 def odd_home(tmp_path, monkeypatch):
     home = tmp_path / "hö me dir"
-    monkeypatch.setenv("CROSSLAYER_HOME", str(home))
+    monkeypatch.setenv("CHANGELING_HOME", str(home))
     return home
 
 
@@ -116,7 +116,7 @@ def test_an_existing_user_config_is_left_alone(odd_home):
 def test_unwritable_config_folder_falls_back_to_the_packaged_default(tmp_path, monkeypatch):
     blocker = tmp_path / "a-file"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("CROSSLAYER_HOME", str(blocker / "below"))
+    monkeypatch.setenv("CHANGELING_HOME", str(blocker / "below"))
     assert paths.ensure_user_config() == paths.PACKAGED_CONFIG
 
 
@@ -126,7 +126,7 @@ def test_ensure_dir_reports_the_folder_and_the_way_out(tmp_path):
     with pytest.raises(paths.PathsError) as error:
         paths.ensure_dir(blocker / "below")
     assert str(blocker / "below") in str(error.value)
-    assert "CROSSLAYER_HOME" in str(error.value)
+    assert "CHANGELING_HOME" in str(error.value)
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits")
@@ -136,7 +136,7 @@ def test_created_folders_are_private(odd_home):
 
 
 def test_results_db_and_live_folder_work_under_an_odd_home(odd_home):
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.storage.results_db import ResultsDB
 
     paths.ensure_dir(paths.results_db().parent)
     db = ResultsDB(paths.results_db())
@@ -161,14 +161,14 @@ def test_a_corrupt_user_config_names_the_file(odd_home):
 
 
 def test_paths_module_is_standard_library_only():
-    tree = ast.parse((REPO / "crosslayer" / "paths.py").read_text(encoding="utf-8"))
+    tree = ast.parse((REPO / "changeling" / "paths.py").read_text(encoding="utf-8"))
     imported = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             imported.update(alias.name.split(".")[0] for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
             imported.add((node.module or "").split(".")[0])
-    assert "crosslayer" not in imported
+    assert "changeling" not in imported
     assert imported <= {"os", "platform", "shutil", "pathlib", "typing", "dataclasses", "re", "__future__"}
 
 
@@ -195,7 +195,7 @@ def test_the_data_folder_is_private_whichever_subfolder_is_created_first(odd_hom
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits")
 def test_starting_the_dashboard_first_leaves_the_data_folder_private(odd_home):
-    from crosslayer.gui.service import Dashboard
+    from changeling.gui.service import Dashboard
 
     Dashboard(paths.gui_workdir())
     assert stat.S_IMODE((odd_home / "data").stat().st_mode) == 0o700
@@ -206,7 +206,7 @@ def test_an_existing_folder_keeps_its_permissions(tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "data").mkdir(parents=True)
     (home / "data").chmod(0o755)
-    monkeypatch.setenv("CROSSLAYER_HOME", str(home))
+    monkeypatch.setenv("CHANGELING_HOME", str(home))
     paths.ensure_dir(home / "data" / "gui")
     assert stat.S_IMODE((home / "data").stat().st_mode) == 0o755
 
@@ -217,7 +217,7 @@ def test_without_a_home_the_error_says_what_to_set(monkeypatch):
 
     # Every variable that could point at a real folder is removed first: this
     # test must fail to create anything, never succeed somewhere real.
-    for variable in ("CROSSLAYER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA", "APPDATA"):
+    for variable in ("CHANGELING_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA", "APPDATA"):
         monkeypatch.delenv(variable, raising=False)
     monkeypatch.setattr(paths, "is_checkout", lambda package_dir: False)
     monkeypatch.setattr(paths.Path, "home", staticmethod(no_home))
@@ -225,7 +225,7 @@ def test_without_a_home_the_error_says_what_to_set(monkeypatch):
     assert "nonexistent-home" in str(target)
     with pytest.raises(paths.PathsError) as error:
         paths.ensure_dir(target)
-    assert "CROSSLAYER_HOME" in str(error.value)
+    assert "CHANGELING_HOME" in str(error.value)
 
 
 def test_an_explicit_folder_error_does_not_suggest_the_home_variable(tmp_path):
@@ -233,19 +233,19 @@ def test_an_explicit_folder_error_does_not_suggest_the_home_variable(tmp_path):
     blocker.write_text("x", encoding="utf-8")
     with pytest.raises(paths.PathsError) as error:
         paths.ensure_dir(blocker / "below", explicit=True)
-    assert "CROSSLAYER_HOME" not in str(error.value) and str(blocker / "below") in str(error.value)
+    assert "CHANGELING_HOME" not in str(error.value) and str(blocker / "below") in str(error.value)
 
 
 def test_settings_never_write_into_the_packaged_default(tmp_path, monkeypatch):
     """When the per-user config cannot be created the packaged default is
     read; in an installed copy a Settings save must refuse rather than edit
     the file inside site-packages (a pipx venv is user-writable)."""
-    from crosslayer.config_manager.config_loader import ConfigError
-    from crosslayer.gui import service
+    from changeling.config_manager.config_loader import ConfigError
+    from changeling.gui import service
 
     blocker = tmp_path / "a-file"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("CROSSLAYER_HOME", str(blocker / "below"))
+    monkeypatch.setenv("CHANGELING_HOME", str(blocker / "below"))
     monkeypatch.setattr(service, "DEFAULT_CONFIG_PATH", None)
     monkeypatch.setattr(paths, "is_checkout", lambda package_dir: False)
     before = paths.PACKAGED_CONFIG.read_bytes()
@@ -253,5 +253,5 @@ def test_settings_never_write_into_the_packaged_default(tmp_path, monkeypatch):
     assert dashboard.config_path == paths.PACKAGED_CONFIG
     with pytest.raises(ConfigError) as error:
         dashboard.save_settings({"flagged_min_score": 45})
-    assert "CROSSLAYER_HOME" in str(error.value)
+    assert "CHANGELING_HOME" in str(error.value)
     assert paths.PACKAGED_CONFIG.read_bytes() == before

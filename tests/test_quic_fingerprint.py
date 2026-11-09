@@ -22,20 +22,20 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from scapy.layers.inet import IP, UDP
 from scapy.packet import Raw
 
-from crosslayer.fingerprinting.quic_crypto import (
+from changeling.fingerprinting.quic_crypto import (
     derive_initial_secrets,
     derive_packet_protection_keys,
     hkdf_expand_label,
     hkdf_extract,
 )
-from crosslayer.fingerprinting.quic_fingerprint import (
+from changeling.fingerprinting.quic_fingerprint import (
     extract_crypto_frame_data,
     extract_ja4q,
     extract_quic_client_hello,
     find_quic_initial_packet,
 )
-from crosslayer.fingerprinting.quic_parser import decode_varint, looks_like_quic_initial, parse_quic_initial_header
-from crosslayer.models.flow import Flow, Protocol
+from changeling.fingerprinting.quic_parser import decode_varint, looks_like_quic_initial, parse_quic_initial_header
+from changeling.models.flow import Flow, Protocol
 
 
 def _make_flow(src_ip: str, src_port: int, dst_ip: str = "93.184.216.34", dst_port: int = 443) -> Flow:
@@ -300,7 +300,7 @@ def _build_fake_client_hello_handshake_bytes(sni: str, cipher_suites: list[int])
 
 
 def test_build_and_decrypt_round_trip_recovers_plaintext():
-    from crosslayer.fingerprinting.quic_fingerprint import decrypt_quic_initial
+    from changeling.fingerprinting.quic_fingerprint import decrypt_quic_initial
 
     dcid = b"\x83\x94\xc8\xf0\x3e\x51\x57\x08"
     crypto_data = _build_fake_client_hello_handshake_bytes("example.com", [0x1301, 0x1302])

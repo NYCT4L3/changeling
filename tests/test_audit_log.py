@@ -3,10 +3,10 @@
 import datetime
 import json
 
-from crosslayer.detection.audit_log import GENESIS_HASH, append_result, read_log, verify_log
-from crosslayer.detection.session_grouping import group_into_sessions
-from crosslayer.detection.session_scoring import analyze_session
-from crosslayer.models.flow_fingerprint import FlowFingerprint
+from changeling.detection.audit_log import GENESIS_HASH, append_result, read_log, verify_log
+from changeling.detection.session_grouping import group_into_sessions
+from changeling.detection.session_scoring import analyze_session
+from changeling.models.flow_fingerprint import FlowFingerprint
 
 BASE = datetime.datetime(2026, 1, 1, 12, 0, 0)
 NOW = datetime.datetime(2026, 6, 1, tzinfo=datetime.timezone.utc)

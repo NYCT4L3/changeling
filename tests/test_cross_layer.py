@@ -1,9 +1,9 @@
-"""Tests for crosslayer/fingerprinting/cross_layer.py."""
+"""Tests for changeling/fingerprinting/cross_layer.py."""
 
 from scapy.layers.inet import IP, TCP
 
-from crosslayer.capture.flow_manager import create_flows
-from crosslayer.fingerprinting.cross_layer import extract_all_fingerprints
+from changeling.capture.flow_manager import create_flows
+from changeling.fingerprinting.cross_layer import extract_all_fingerprints
 
 
 def _tcp(src, sport, dst, dport, flags, t):

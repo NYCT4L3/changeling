@@ -39,3 +39,7 @@ build/
 *.egg-info/
 .superpowers/
 .claude/
+
+# the author's working notes (machine, budget and session details): never published
+CLAUDE.md
+docs/superpowers/

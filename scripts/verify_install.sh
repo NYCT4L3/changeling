@@ -32,34 +32,34 @@ step "install $TARGET"
 # From here on: an empty home and an empty current folder, no override.
 export HOME="$WORK/home"
 mkdir -p "$HOME" "$WORK/empty"
-unset CROSSLAYER_HOME XDG_DATA_HOME XDG_CONFIG_HOME
+unset CHANGELING_HOME XDG_DATA_HOME XDG_CONFIG_HOME
 cd "$WORK/empty" || fail "cd"
-APP="$WORK/venv/bin/crosslayer"
+APP="$WORK/venv/bin/changeling"
 
-step "crosslayer --help"
+step "changeling --help"
 "$APP" --help >"$WORK/last.log" 2>&1 || fail "--help"
 
-step "crosslayer setup"
+step "changeling setup"
 "$APP" setup >"$WORK/last.log" 2>&1 || fail "setup"
 grep -q "\[ok\] Python" "$WORK/last.log" || fail "setup output"
-grep -q "$HOME/.local/share/crosslayer" "$WORK/last.log" || fail "setup does not report the per-user data folder"
+grep -q "$HOME/.local/share/changeling" "$WORK/last.log" || fail "setup does not report the per-user data folder"
 sed 's/^/   /' "$WORK/last.log"
 
-step "crosslayer demo (expects TP=11 FP=0 TN=7 FN=0)"
+step "changeling demo (expects TP=11 FP=0 TN=7 FN=0)"
 "$APP" demo >"$WORK/last.log" 2>&1 || fail "demo"
 grep -q "TP=11 FP=0 TN=7 FN=0" "$WORK/last.log" || fail "demo metrics"
-[ ! -e "$HOME/.local/share/crosslayer/results.db" ] || fail "demo must not store into the results database"
+[ ! -e "$HOME/.local/share/changeling/results.db" ] || fail "demo must not store into the results database"
 
 if [ -n "$SAMPLE" ]; then
-  step "crosslayer analyze $(basename "$SAMPLE") (stores into the per-user database)"
+  step "changeling analyze $(basename "$SAMPLE") (stores into the per-user database)"
   "$APP" analyze "$SAMPLE" >"$WORK/last.log" 2>&1 || fail "analyze"
-  [ -f "$HOME/.local/share/crosslayer/results.db" ] || fail "results.db was not created in the per-user folder"
-  [ -f "$HOME/.config/crosslayer/config.yaml" ] || fail "config.yaml was not created in the per-user folder"
+  [ -f "$HOME/.local/share/changeling/results.db" ] || fail "results.db was not created in the per-user folder"
+  [ -f "$HOME/.config/changeling/config.yaml" ] || fail "config.yaml was not created in the per-user folder"
   "$APP" db-summary >"$WORK/last.log" 2>&1 || fail "db-summary"
   grep -q "1 runs\?" "$WORK/last.log" || fail "db-summary does not show the stored run"
 fi
 
-step "crosslayer gui (static files and API served from the installed package)"
+step "changeling gui (static files and API served from the installed package)"
 PORT="$("$WORK/venv/bin/python" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
 "$APP" gui --no-browser --port "$PORT" >"$WORK/gui.log" 2>&1 &
 GUI_PID=$!

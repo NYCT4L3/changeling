@@ -3,13 +3,13 @@
 import datetime
 import json
 
-from crosslayer.detection.session_grouping import group_into_sessions
-from crosslayer.detection.session_scoring import analyze_session
+from changeling.detection.session_grouping import group_into_sessions
+from changeling.detection.session_scoring import analyze_session
 import pytest
 
-from crosslayer.explanation import llm_explainer
-from crosslayer.explanation.llm_explainer import LLMExplainer, OllamaClient, ollama_host, session_evidence
-from crosslayer.models.flow_fingerprint import FlowFingerprint
+from changeling.explanation import llm_explainer
+from changeling.explanation.llm_explainer import LLMExplainer, OllamaClient, ollama_host, session_evidence
+from changeling.models.flow_fingerprint import FlowFingerprint
 
 
 def _bundle(flow_id, **kw):

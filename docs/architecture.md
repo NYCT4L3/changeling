@@ -5,12 +5,12 @@
 ```
 Network Traffic
       |
-Capture / PCAP  (crosslayer/capture/traffic_capture.py)
+Capture / PCAP  (changeling/capture/traffic_capture.py)
       |
-Flow Generation (crosslayer/capture/flow_manager.py)
+Flow Generation (changeling/capture/flow_manager.py)
       |
 TCP reassembly + TLS records (+ optional key-log decryption,
-crosslayer/fingerprinting/tcp_stream.py, tls_records.py, tls_decrypt.py)
+changeling/fingerprinting/tcp_stream.py, tls_records.py, tls_decrypt.py)
       |
       |-------+-------+-------+-------+
       v       v       v       v       v
@@ -23,9 +23,9 @@ crosslayer/fingerprinting/tcp_stream.py, tls_records.py, tls_decrypt.py)
                     |
       ============================================
       |   CORE PATH — database-free, always runs  |
-      |   crosslayer/detection/consistency.py             |
-      |   crosslayer/detection/scoring.py                  |
-      |   crosslayer/detection/spoofing_detector.py        |
+      |   changeling/detection/consistency.py             |
+      |   changeling/detection/scoring.py                  |
+      |   changeling/detection/spoofing_detector.py        |
       |   -> per-flow Verdict:                      |
       |      CONSISTENT / UNCERTAIN /                |
       |      SUSPICIOUS / FLAGGED                    |
@@ -34,34 +34,34 @@ crosslayer/fingerprinting/tcp_stream.py, tls_records.py, tls_decrypt.py)
       - - - - - - - - - - - - - - - - - - - - - -
       | OPTIONAL — enrichment only, never changes |
       | the verdict above.                         |
-      | crosslayer/detection/reference_enrichment.py      |
-      | (reads crosslayer/reference/, toggle in config)   |
+      | changeling/detection/reference_enrichment.py      |
+      | (reads changeling/reference/, toggle in config)   |
       - - - - - - - - - - - - - - - - - - - - - -
                     |
-      Session Correlation (crosslayer/session/)
+      Session Correlation (changeling/session/)
       groups related flows, may upgrade/downgrade
       an individual flow's verdict on session drift
                     |
               Session Verdict
                     |
-      Audit log, hash-chained JSONL (crosslayer/detection/audit_log.py)
+      Audit log, hash-chained JSONL (changeling/detection/audit_log.py)
                     |
-      LLM Explanation (crosslayer/explanation/) -- explains, never decides
+      LLM Explanation (changeling/explanation/) -- explains, never decides
                     |
-      Results database (crosslayer/storage/) -- remembers, never decides
+      Results database (changeling/storage/) -- remembers, never decides
                     |
-      Dataset (crosslayer/dataset/) --- used ONLY for
+      Dataset (changeling/dataset/) --- used ONLY for
                     |            offline evaluation,
       Ground-Truth Comparison    never fed back into
                     |            live scoring
-      Accuracy / Precision / Recall / F1 (crosslayer/evaluation/)
+      Accuracy / Precision / Recall / F1 (changeling/evaluation/)
                     |
-      Graphical Report (crosslayer/reporting/)
+      Graphical Report (changeling/reporting/)
                     |
               Final Results
 ```
 
-**Live capture (M5, `crosslayer/capture/live.py`).** Live mode only changes *which packets* reach the unchanged
+**Live capture (M5, `changeling/capture/live.py`).** Live mode only changes *which packets* reach the unchanged
 pipeline. Wireshark's `dumpcap` writes a ring buffer (one file per window); each closed file triggers a
 preview pass over the files of the last N minutes through `run_pipeline` with no database, audit log or
 report. At Stop the ring files are merged into one `capture.pcap` and that file goes through the ordinary
@@ -71,19 +71,19 @@ Capture permission is the operating system's one-time Wireshark step; the softwa
 
 ## Design rules (non-negotiable)
 
-1. **Flow identity, not IP identity.** A flow is the 5-tuple + timestamp. `crosslayer/shared_ip/`
+1. **Flow identity, not IP identity.** A flow is the 5-tuple + timestamp. `changeling/shared_ip/`
    stops any code path from collapsing multiple flows into one "trusted" identity because
    they share a source IP — this applies to session correlation too (see
    `link_by_time_window`, which is explicitly a weak secondary signal, never used alone).
 
-2. **Same-flow fingerprints only.** `crosslayer/fingerprinting/cross_layer.py` bundles JA4
+2. **Same-flow fingerprints only.** `changeling/fingerprinting/cross_layer.py` bundles JA4
    family fingerprints per-flow only. Detection never compares fingerprints from
    different flows except deliberately, at the session layer. There are two such
    session-level comparisons, both limited to the same capture and the same session (IP +
    client stack fingerprint), never stored traffic:
    - **Drift** (`session_grouping.detect_session_drift`): the User-Agent or the HTTP/2 fingerprint (JA4H2; per-request JA4H varies legitimately)
      changes mid-session.
-   - **Session checks** (`crosslayer/detection/session_checks.py`), currently one:
+   - **Session checks** (`changeling/detection/session_checks.py`), currently one:
      `certificates_not_minted_on_the_fly` (moderate). A TLS-intercepting proxy mints a leaf per
      host at connect time with a fixed backdate, so 3+ different leaves from one issuer share
      an age (within 1 s) while their notBefores move with the connection times (1.5 s or more
@@ -92,15 +92,15 @@ Capture permission is the operating system's one-time Wireshark step; the softwa
      connections are simultaneous, and the notBefore condition rules that out.
 
 3. **Core detection is database-free — enforced by import boundary, not convention.**
-   `crosslayer/detection/consistency.py`, `scoring.py`, and `spoofing_detector.py` must never
-   import from `crosslayer/reference/`. Only `crosslayer/detection/reference_enrichment.py` may do
+   `changeling/detection/consistency.py`, `scoring.py`, and `spoofing_detector.py` must never
+   import from `changeling/reference/`. Only `changeling/detection/reference_enrichment.py` may do
    so, and it can only add explanatory detail to an already-final verdict — never
    change CONSISTENT/UNCERTAIN/SUSPICIOUS/FLAGGED. This is what makes "we don't use
    a database to detect impersonation" a checkable fact, not just a claim.
    `reference_table.enrichment_enabled: false` in config must not change any verdict,
    by design — this is a testable invariant (see `tests/test_reference_enrichment.py`).
 
-3a. **The one piece of outside knowledge: the OS-vs-stack table** (`crosslayer/detection/os_stack_table.py`,
+3a. **The one piece of outside knowledge: the OS-vs-stack table** (`changeling/detection/os_stack_table.py`,
    used only by the `client_os_consistent_across_layers` check). *Draft reasoning, to be refined.*
    - **Why it's needed.** Comparing a flow's layers with each other can't catch a well-made
      impersonator such as curl-impersonate: it sends a fully coherent browser handshake, so
@@ -131,12 +131,12 @@ Capture permission is the operating system's one-time Wireshark step; the softwa
    internally-coherent client (new browser version, uncommon-but-legitimate stack)
    should never be penalized the same as a genuinely self-contradictory one.
 
-5. **No single-parameter verdicts.** `crosslayer/detection/scoring.py` combines TLS, TCP,
+5. **No single-parameter verdicts.** `changeling/detection/scoring.py` combines TLS, TCP,
    HTTP, certificate, certificate-structure, server-TLS, QUIC, and behavior scores
-   with configurable static weights (`crosslayer/config/config.yaml`).
+   with configurable static weights (`changeling/config/config.yaml`).
 
 6. **Static, rule-based scoring is a deliberate choice, not a placeholder.** The
-   labeled dataset (`crosslayer/dataset/`) exists for offline evaluation (Phase 7 metrics)
+   labeled dataset (`changeling/dataset/`) exists for offline evaluation (Phase 7 metrics)
    only. It is never fed back into live scoring — doing so would reintroduce a
    database dependency into the core decision path.
 

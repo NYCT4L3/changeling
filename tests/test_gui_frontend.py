@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-STATIC = ROOT / "crosslayer" / "gui" / "static"
+STATIC = ROOT / "changeling" / "gui" / "static"
 FORBIDDEN = ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "DOMParser",
              "createContextualFragment", "setHTMLUnsafe", "parseHTMLUnsafe", "srcdoc")
 
@@ -99,7 +99,7 @@ def test_reduced_motion_is_respected():
 
 def test_index_shell_has_seven_screens_and_four_themes():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
-    assert "<title>Fingerprint Impersonation Detector</title>" in html
+    assert "<title>CH4NG3L1NG · Fingerprint Impersonation Detector</title>" in html
     for name in ("Run", "Overview", "Sessions", "Flows", "History", "Evaluation", "Audit"):
         assert f">{name}<" in html, name
     for theme in ("light", "dark", "cyberpunk", "matrix"):
@@ -122,15 +122,15 @@ def live_server_after_hostile_run(tmp_path, monkeypatch):
     import threading
     from http.server import ThreadingHTTPServer
 
-    from crosslayer.gui.jobs import JobRunner
-    from crosslayer.gui.server import make_handler
-    from crosslayer.gui.service import Dashboard
+    from changeling.gui.jobs import JobRunner
+    from changeling.gui.server import make_handler
+    from changeling.gui.service import Dashboard
     from tests.test_gui_server import _fake_analyze
 
     import json
     from dataclasses import replace
 
-    from crosslayer.dataset.scenarios import build_scenarios
+    from changeling.dataset.scenarios import build_scenarios
     from tests.test_gui_server import _fake_analyze_bundles
 
     bundles = list(next(s for s in build_scenarios() if s.scenario_id == "spoof_sni_host_mismatch").bundles)
@@ -178,8 +178,8 @@ def test_run_screen_resumes_a_running_job(tmp_path, monkeypatch):
     """Reloading (or coming back to) the Run screen while a job runs shows its stages and disables the buttons."""
     import threading
 
-    import crosslayer.gui.server as server_mod
-    from crosslayer.gui.server import create_server
+    import changeling.gui.server as server_mod
+    from changeling.gui.server import create_server
     from tests.test_gui_server import _post
 
     gate = threading.Event()
@@ -230,10 +230,10 @@ def test_history_m4_tools_render_hostile_label_as_text(tmp_path, monkeypatch):
     import threading
     from http.server import ThreadingHTTPServer
 
-    from crosslayer.gui.jobs import JobRunner
-    from crosslayer.gui.server import make_handler
-    from crosslayer.gui.service import Dashboard
-    from crosslayer.storage.results_db import ResultsDB
+    from changeling.gui.jobs import JobRunner
+    from changeling.gui.server import make_handler
+    from changeling.gui.service import Dashboard
+    from changeling.storage.results_db import ResultsDB
     from tests.test_gui_server import _fake_analyze
 
     _fake_analyze(monkeypatch)
@@ -261,7 +261,7 @@ def test_run_screen_shows_the_live_capture_panel(tmp_path, monkeypatch):
     import sys
     import threading
 
-    from crosslayer.gui.server import create_server
+    from changeling.gui.server import create_server
 
     monkeypatch.delenv("FAKE_DUMPCAP_MODE", raising=False)
     fake = [sys.executable, str(Path(__file__).resolve().parent / "fake_dumpcap.py")]

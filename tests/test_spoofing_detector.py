@@ -6,7 +6,7 @@ right verdict for a handful of realistic scenarios.
 
 Also includes the architecture-boundary test: a direct, automated check that
 the core detection path (consistency.py, scoring.py, spoofing_detector.py)
-never imports from crosslayer.reference. This is the test that makes "this project
+never imports from changeling.reference. This is the test that makes "this project
 doesn't use a database" a checked fact about the codebase, not just a claim
 in a report -- worth running right before a demo.
 """
@@ -19,8 +19,8 @@ from pathlib import Path
 from scapy.layers.inet import IP, TCP
 from scapy.packet import Raw
 
-from crosslayer.detection.spoofing_detector import analyze_flow
-from crosslayer.models.flow import Flow, Protocol
+from changeling.detection.spoofing_detector import analyze_flow
+from changeling.models.flow import Flow, Protocol
 
 CLIENT_IP, CLIENT_PORT = "10.0.0.5", 51234
 SERVER_IP, SERVER_PORT = "93.184.216.34", 443
@@ -263,20 +263,20 @@ def _imported_module_names(source: str) -> set[str]:
 def test_core_detection_path_never_imports_reference_module():
     """Parses the actual source of the three core-detection files and
     asserts none of them contain a real import statement naming
-    crosslayer.reference (or any submodule of it). This is the literal mechanism
+    changeling.reference (or any submodule of it). This is the literal mechanism
     behind the project's "doesn't use a database to compare" claim -- if
     this test ever fails, that claim has stopped being true, which is
     exactly what you want to know before a demo, not during it."""
     this_dir = Path(__file__).resolve().parent
     project_root = this_dir.parent
     core_files = [
-        project_root / "crosslayer" / "detection" / "consistency.py",
-        project_root / "crosslayer" / "detection" / "scoring.py",
-        project_root / "crosslayer" / "detection" / "spoofing_detector.py",
+        project_root / "changeling" / "detection" / "consistency.py",
+        project_root / "changeling" / "detection" / "scoring.py",
+        project_root / "changeling" / "detection" / "spoofing_detector.py",
     ]
 
     for path in core_files:
         assert path.exists(), f"expected core detection file not found: {path}"
         imported = _imported_module_names(path.read_text())
-        offending = {name for name in imported if name == "crosslayer.reference" or name.startswith("crosslayer.reference.")}
-        assert not offending, f"{path.name} imports from crosslayer.reference ({offending}) -- breaks the no-database boundary"
+        offending = {name for name in imported if name == "changeling.reference" or name.startswith("changeling.reference.")}
+        assert not offending, f"{path.name} imports from changeling.reference ({offending}) -- breaks the no-database boundary"

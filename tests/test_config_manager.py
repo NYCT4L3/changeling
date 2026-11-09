@@ -1,8 +1,8 @@
-"""Tests for crosslayer/config_manager/config_loader.py."""
+"""Tests for changeling/config_manager/config_loader.py."""
 
 import pytest
 
-from crosslayer.config_manager.config_loader import (
+from changeling.config_manager.config_loader import (
     DEFAULT_CONFIG_PATH,
     ConfigError,
     load_configuration,
@@ -14,13 +14,13 @@ from crosslayer.config_manager.config_loader import (
     update_detection_threshold,
     update_parameter_weights,
 )
-from crosslayer.detection.consistency import CheckResult
-from crosslayer.detection.scoring import DEFAULT_SCORING, FLAGGED_MIN_SCORE, SEVERITY_WEIGHTS, compute_score, determine_verdict
+from changeling.detection.consistency import CheckResult
+from changeling.detection.scoring import DEFAULT_SCORING, FLAGGED_MIN_SCORE, SEVERITY_WEIGHTS, compute_score, determine_verdict
 
 
 def test_load_configuration():
     config = load_configuration(DEFAULT_CONFIG_PATH)
-    assert config["reference_table"]["path"] == "crosslayer/reference/reference_table.json"
+    assert config["reference_table"]["path"] == "changeling/reference/reference_table.json"
     assert "thresholds" in config and "weights" in config
 
 
@@ -82,7 +82,7 @@ def test_scoring_config_rejects_nonsense_thresholds():
 def test_behavior_weight_not_a_layer():
     import pytest
 
-    from crosslayer.config_manager.config_loader import ConfigError, load_scoring_config
+    from changeling.config_manager.config_loader import ConfigError, load_scoring_config
 
     scoring = load_scoring_config({"weights": {"behavior_weight": 2}})
     assert scoring.behavior_weight == 2.0
@@ -94,7 +94,7 @@ def test_behavior_weight_not_a_layer():
 
 # ---- GUI M4: comment-preserving settings save ----------------------------------
 
-REAL_CONFIG = __import__("pathlib").Path(__file__).resolve().parents[1] / "crosslayer" / "config" / "config.yaml"
+REAL_CONFIG = __import__("pathlib").Path(__file__).resolve().parents[1] / "changeling" / "config" / "config.yaml"
 
 
 def _config_copy(tmp_path):
@@ -104,7 +104,7 @@ def _config_copy(tmp_path):
 
 
 def test_update_keeps_comments(tmp_path):
-    from crosslayer.config_manager.config_loader import load_scoring_config_from_file, update_configuration_file
+    from changeling.config_manager.config_loader import load_scoring_config_from_file, update_configuration_file
 
     path = _config_copy(tmp_path)
     comments = [line.strip() for line in path.read_text().splitlines() if line.strip().startswith("#")]
@@ -121,7 +121,7 @@ def test_update_keeps_comments(tmp_path):
 
 
 def test_update_adds_missing_section(tmp_path):
-    from crosslayer.config_manager.config_loader import load_configuration, update_configuration_file
+    from changeling.config_manager.config_loader import load_configuration, update_configuration_file
 
     path = tmp_path / "config.yaml"
     path.write_text("capture:\n  interface: null  # keep me\n")
@@ -134,7 +134,7 @@ def test_update_adds_missing_section(tmp_path):
 
 
 def test_update_null_restores_default(tmp_path):
-    from crosslayer.config_manager.config_loader import load_configuration, settings_view, update_configuration_file
+    from changeling.config_manager.config_loader import load_configuration, settings_view, update_configuration_file
 
     path = _config_copy(tmp_path)
     update_configuration_file(path, {"tcp_weight": 3})
@@ -151,7 +151,7 @@ def test_update_null_restores_default(tmp_path):
 def test_invalid_settings_leave_file(tmp_path, values, name):
     import pytest
 
-    from crosslayer.config_manager.config_loader import ConfigError, update_configuration_file
+    from changeling.config_manager.config_loader import ConfigError, update_configuration_file
 
     path = _config_copy(tmp_path)
     before = path.read_bytes()
@@ -161,7 +161,7 @@ def test_invalid_settings_leave_file(tmp_path, values, name):
 
 
 def test_settings_view_lists_all_fields():
-    from crosslayer.config_manager.config_loader import SETTINGS_FIELDS, load_configuration, settings_view
+    from changeling.config_manager.config_loader import SETTINGS_FIELDS, load_configuration, settings_view
 
     assert len(SETTINGS_FIELDS) == 13
     view = settings_view(load_configuration(REAL_CONFIG))
@@ -179,7 +179,7 @@ def test_unusual_layout_never_loses_values(tmp_path, text):
     block appended and PyYAML kept only the last one, silently dropping 99."""
     import pytest
 
-    from crosslayer.config_manager.config_loader import ConfigError, update_configuration_file
+    from changeling.config_manager.config_loader import ConfigError, update_configuration_file
 
     path = tmp_path / "config.yaml"
     path.write_text(text)

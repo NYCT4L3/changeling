@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "crosslayer-detector"
+name = "changeling"
 version = "0.1.0"
 description = "Passive detector of fingerprint impersonation: checks whether a network flow's own layers (TCP, TLS, HTTP, certificate, DNS) agree with each other."
 readme = "README.md"
@@ -34,13 +34,13 @@ dependencies = [
 dev = ["pytest>=8.0.0"]
 
 [project.scripts]
-crosslayer = "crosslayer.cli:main"
+changeling = "changeling.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["crosslayer*"]
+include = ["changeling*"]
 
 [tool.setuptools.package-data]
-crosslayer = ["config/*.yaml", "reference/*.json", "gui/static/**/*"]
+changeling = ["config/*.yaml", "reference/*.json", "gui/static/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from crosslayer.gui.jobs import Busy, JobRunner
+from changeling.gui.jobs import Busy, JobRunner
 
 
 def test_job_reports_stages_in_order_and_result():

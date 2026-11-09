@@ -12,10 +12,10 @@ import time
 
 import pytest
 
-from crosslayer.capture import live
-from crosslayer.capture.flow_manager import create_flows
-from crosslayer.capture.traffic_capture import load_pcap
-from crosslayer.fingerprinting.bundle import build_flow_fingerprints
+from changeling.capture import live
+from changeling.capture.flow_manager import create_flows
+from changeling.capture.traffic_capture import load_pcap
+from changeling.fingerprinting.bundle import build_flow_fingerprints
 
 _READY = live.dumpcap_command() is not None and live.capture_readiness("lo").ok
 

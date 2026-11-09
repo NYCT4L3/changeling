@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "crosslayer"
+PACKAGE = ROOT / "changeling"
 PYPROJECT = ROOT / "pyproject.toml"
 
 APPROVED_RUNTIME_DEPENDENCIES = {"scapy", "cryptography", "hpack", "brotli", "pyyaml", "matplotlib"}
@@ -63,18 +63,18 @@ def _declared_dependencies():
 def test_no_module_named_src_is_imported():
     offenders = [
         f"{path.relative_to(ROOT)}"
-        for path in _python_files("crosslayer", "tests", "scripts")
+        for path in _python_files("changeling", "tests", "scripts")
         if "src" in set(_imported_top_level_names(path))
     ]
     assert offenders == []
 
 
 def test_version():
-    import crosslayer
+    import changeling
 
     declared = re.search(r'^version\s*=\s*"([^"]+)"', _pyproject_text(), re.M)
     assert declared and declared.group(1) == "0.1.0"
-    assert crosslayer.__version__ == "0.1.0"
+    assert changeling.__version__ == "0.1.0"
 
 
 def test_runtime_dependencies_are_the_approved_six():
@@ -85,9 +85,9 @@ def test_every_third_party_import_is_a_declared_dependency():
     declared = _declared_dependencies()
     stdlib = set(sys.stdlib_module_names)
     undeclared = {}
-    for path in _python_files("crosslayer"):
+    for path in _python_files("changeling"):
         for name in _imported_top_level_names(path):
-            if name in stdlib or name == "crosslayer" or name in ALLOWED_GUARDED_IMPORTS:
+            if name in stdlib or name == "changeling" or name in ALLOWED_GUARDED_IMPORTS:
                 continue
             distribution = IMPORT_TO_DISTRIBUTION.get(name, name).lower()
             if distribution not in declared:
@@ -139,7 +139,7 @@ def test_gitignore_covers_private_data():
         pytest.skip("not a git checkout")
     private = ["captures/labels.yaml", "tools/curl-impersonate/curl_chrome100", "capture.pcap", "project.zip",
                "out/gui/audit.jsonl", "data/results.db", "data/live/x/capture.pcap", "keys.keylog",
-               "dist/x.whl"]
+               "dist/x.whl", "CLAUDE.md", "docs/superpowers/plans/x.md"]
     done = subprocess.run(["git", "check-ignore", "--no-index", *private], cwd=ROOT, capture_output=True, text=True)
     assert sorted(done.stdout.split()) == sorted(private)
 
@@ -147,14 +147,14 @@ def test_gitignore_covers_private_data():
 def test_wheel_contains_static_and_config():
     import zipfile
 
-    wheels = sorted((ROOT / "dist").glob("crosslayer_detector-*.whl"))
+    wheels = sorted((ROOT / "dist").glob("changeling-*.whl"))
     if not wheels:
         pytest.skip("no wheel built (run `uv build --wheel`)")
     names = set(zipfile.ZipFile(wheels[-1]).namelist())
-    for needed in ("crosslayer/gui/static/index.html", "crosslayer/gui/static/theme.css",
-                   "crosslayer/gui/static/js/app.js", "crosslayer/gui/static/fonts/ChakraPetch-SemiBold.woff2",
-                   "crosslayer/config/config.yaml", "crosslayer/reference/reference_table.json",
-                   "crosslayer/paths.py"):
+    for needed in ("changeling/gui/static/index.html", "changeling/gui/static/theme.css",
+                   "changeling/gui/static/js/app.js", "changeling/gui/static/fonts/ChakraPetch-SemiBold.woff2",
+                   "changeling/config/config.yaml", "changeling/reference/reference_table.json",
+                   "changeling/paths.py"):
         assert needed in names, needed
     assert not [n for n in names if n.startswith(("tests/", "captures/", "tools/")) or n.endswith((".pcap", ".pcapng"))]
     assert any(n.endswith("licenses/LICENSE") for n in names)

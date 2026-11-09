@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom, allAttributes } from "./dom_shim.mjs";
 installDom();
-const { barChart, sessionScores, flowTimeline } = await import("../../crosslayer/gui/static/js/charts.js");
+const { barChart, sessionScores, flowTimeline } = await import("../../changeling/gui/static/js/charts.js");
 
 const noBadNumbers = (root) => {
   for (const [tag, k, v] of allAttributes(root)) assert.ok(!/NaN|Infinity|undefined/.test(v), `${tag}.${k}=${v}`);
@@ -65,7 +65,7 @@ test("flowTimeline spreads flows over time", () => {
   assert.equal(new Set(xs).size, 2); noBadNumbers(c);
 });
 
-const more = await import("../../crosslayer/gui/static/js/charts.js");
+const more = await import("../../changeling/gui/static/js/charts.js");
 test("subscoreBars: null -> stored-before note; groups with coverage", () => {
   assert.match(more.subscoreBars(null, 40).textContent, /sub-scores unavailable \(stored before this field existed\)/);
   const s = { TLS: { points: 20, applicable: 4, passed: 3 }, TCP: { points: 0, applicable: 0, passed: 0 },
@@ -102,7 +102,7 @@ test("flowTimeline handles 200k flows", () => {
 
 // ---- M4: every chart mark is a filter link (spec 6) ----
 test("every timeline mark links to its flow", async () => {
-  const { flowTimeline } = await import("../../crosslayer/gui/static/js/charts.js");
+  const { flowTimeline } = await import("../../changeling/gui/static/js/charts.js");
   const root = flowTimeline([{ flow_id: "a b", captured_at: "2026-11-06T03:30:00Z", verdict: "FLAGGED" },
                              { flow_id: "c", captured_at: "2026-11-06T03:31:00Z", verdict: null }]);
   const links = root.querySelectorAll("g").filter((g) => g.getAttribute("role") === "link");
@@ -112,7 +112,7 @@ test("every timeline mark links to its flow", async () => {
 });
 
 test("session-score legend entries filter Sessions by verdict", async () => {
-  const { sessionScores } = await import("../../crosslayer/gui/static/js/charts.js");
+  const { sessionScores } = await import("../../changeling/gui/static/js/charts.js");
   const root = sessionScores([{ session_id: "s1", verdict: "FLAGGED", score: 40 }]);
   const legend = root.querySelectorAll(".legend-item");
   assert.equal(legend.length, 4);

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { render } = await import("../../crosslayer/gui/static/js/screens/history.js");
+const { render } = await import("../../changeling/gui/static/js/screens/history.js");
 import { ctxFor, runView } from "./fixtures.mjs";
 
 const RUNS = {

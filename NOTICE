@@ -1,4 +1,4 @@
-Cross-layer fingerprint impersonation detector
+CH4NG3L1NG (changeling): cross-layer fingerprint impersonation detector
 Copyright (c) 2026 NYCT4L3. The project's own code is released under the MIT
 License (see LICENSE).
 
@@ -29,7 +29,7 @@ JA4 and JA4+ (FoxIO, LLC -- https://github.com/FoxIO-LLC/ja4)
     from FoxIO's repository for validation, under the same two licences
     (see the README in that folder).
 
-Chakra Petch (font, vendored in crosslayer/gui/static/fonts/)
+Chakra Petch (font, vendored in changeling/gui/static/fonts/)
 
   * Copyright the Chakra Petch Project Authors, SIL Open Font License 1.1:
     licenses/OFL-Chakra-Petch.txt

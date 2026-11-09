@@ -4,12 +4,12 @@ import ast
 from datetime import datetime, timezone
 from pathlib import Path
 
-from crosslayer.dataset.scenarios import build_scenarios
-from crosslayer.detection.session_grouping import group_into_sessions
-from crosslayer.detection.session_scoring import analyze_session
-from crosslayer.evaluation.metrics import evaluate
-from crosslayer.reporting.explanation import explain_session
-from crosslayer.reporting.report import render_report, write_report
+from changeling.dataset.scenarios import build_scenarios
+from changeling.detection.session_grouping import group_into_sessions
+from changeling.detection.session_scoring import analyze_session
+from changeling.evaluation.metrics import evaluate
+from changeling.reporting.explanation import explain_session
+from changeling.reporting.report import render_report, write_report
 
 NOW = datetime(2026, 6, 1, tzinfo=timezone.utc)
 
@@ -64,8 +64,8 @@ def test_report_without_evaluation_omits_section_and_writes_file(tmp_path):
 
 
 def test_reporting_modules_never_import_reference():
-    base = Path(__file__).resolve().parent.parent / "crosslayer" / "reporting"
+    base = Path(__file__).resolve().parent.parent / "changeling" / "reporting"
     for path in base.glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
-            assert not any(m.startswith("crosslayer.reference") for m in mods)
+            assert not any(m.startswith("changeling.reference") for m in mods)

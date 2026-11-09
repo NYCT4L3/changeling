@@ -2,12 +2,12 @@
 
 import datetime
 
-from crosslayer.detection.scoring import ScoringConfig
-from crosslayer.models.flow_fingerprint import FlowFingerprint
-from crosslayer.pipeline import run_pipeline
-from crosslayer.reporting.run_view import build_live_run_view, build_stored_run_view
-from crosslayer.reporting.statistics import compute_statistics
-from crosslayer.storage.results_db import ResultsDB
+from changeling.detection.scoring import ScoringConfig
+from changeling.models.flow_fingerprint import FlowFingerprint
+from changeling.pipeline import run_pipeline
+from changeling.reporting.run_view import build_live_run_view, build_stored_run_view
+from changeling.reporting.statistics import compute_statistics
+from changeling.storage.results_db import ResultsDB
 from tests.test_run_view import NOW, _demo_bundles, _view
 
 

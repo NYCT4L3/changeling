@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const { FILTER_KEYS, parseFilters, filtersToQuery, matchFlow, matchSession, applyFilters, chipCounts, paginate } =
-  await import("../../crosslayer/gui/static/js/filters.js");
+  await import("../../changeling/gui/static/js/filters.js");
 
 const check = (name, layers, applicable, passed) => ({ check_name: name, layers, applicable, passed });
 const F = (o) => ({ flow_id: "f", src_ip: "10.0.0.1", dst_ip: "1.1.1.1", sni: "a.example", http_host: null,

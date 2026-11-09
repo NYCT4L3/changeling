@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from crosslayer.detection.reference_enrichment import enrich_session_result
-from crosslayer.detection.session_grouping import group_into_sessions
-from crosslayer.detection.session_scoring import analyze_session
-from crosslayer.models.flow_fingerprint import FlowFingerprint
-from crosslayer.reference.reference_db import ReferenceFormatError, ReferenceTable
-from crosslayer.reference.reference_refresh import (
+from changeling.detection.reference_enrichment import enrich_session_result
+from changeling.detection.session_grouping import group_into_sessions
+from changeling.detection.session_scoring import analyze_session
+from changeling.models.flow_fingerprint import FlowFingerprint
+from changeling.reference.reference_db import ReferenceFormatError, ReferenceTable
+from changeling.reference.reference_refresh import (
     fetch_from_file,
     is_stale,
     refresh_reference_table,
@@ -20,8 +20,8 @@ from crosslayer.reference.reference_refresh import (
 
 JA4T = "64240_2-1-3-1-1-4_1460_8"
 BASE = datetime.datetime(2026, 1, 1, 12, 0, 0)
-SEED = Path(__file__).resolve().parent.parent / "crosslayer" / "reference" / "reference_table.json"
-DETECTION_DIR = Path(__file__).resolve().parent.parent / "crosslayer" / "detection"
+SEED = Path(__file__).resolve().parent.parent / "changeling" / "reference" / "reference_table.json"
+DETECTION_DIR = Path(__file__).resolve().parent.parent / "changeling" / "detection"
 
 
 def _valid_json(entries=None, version=1):
@@ -180,17 +180,17 @@ def test_only_reference_enrichment_imports_src_reference():
     for path in sorted(DETECTION_DIR.glob("*.py")):
         if path.name == "reference_enrichment.py":
             continue
-        if any(n == "crosslayer.reference" or n.startswith("crosslayer.reference.") for n in _imports(path)):
+        if any(n == "changeling.reference" or n.startswith("changeling.reference.") for n in _imports(path)):
             offenders.append(path.name)
     assert offenders == []
 
 
 def test_enrichment_is_the_one_allowed_importer():
     mods = _imports(DETECTION_DIR / "reference_enrichment.py")
-    assert any(m.startswith("crosslayer.reference") for m in mods)
+    assert any(m.startswith("changeling.reference") for m in mods)
 
 def test_fetch_from_url_rejects_non_http_schemes():
     import pytest
-    from crosslayer.reference.reference_refresh import fetch_from_url
+    from changeling.reference.reference_refresh import fetch_from_url
     with pytest.raises(ValueError):
         fetch_from_url("file:///etc/passwd")

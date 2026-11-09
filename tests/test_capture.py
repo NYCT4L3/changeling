@@ -7,8 +7,8 @@ import pytest
 from scapy.layers.inet import IP, TCP, UDP
 from scapy.packet import Raw
 
-from crosslayer.capture.flow_manager import create_flows, generate_flow_id, identify_flow, track_flow_state
-from crosslayer.models.flow import Direction, FlowState, Protocol
+from changeling.capture.flow_manager import create_flows, generate_flow_id, identify_flow, track_flow_state
+from changeling.models.flow import Direction, FlowState, Protocol
 
 
 def _tcp_packet(src_ip, sport, dst_ip, dport, flags, payload=b""):
@@ -136,7 +136,7 @@ def test_byte_count_matches_packet_lengths():
 # interface/root, so it's not exercised here — load_pcap/save_pcap prove the
 # capture layer works without requiring privileged access in CI/sandboxes) ---
 
-from crosslayer.capture.traffic_capture import filter_packets, load_pcap, save_pcap
+from changeling.capture.traffic_capture import filter_packets, load_pcap, save_pcap
 
 
 def test_save_and_load_pcap_round_trip(tmp_path):

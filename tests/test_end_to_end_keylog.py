@@ -6,8 +6,8 @@ import sqlite3
 
 from scapy.utils import wrpcap
 
-from crosslayer.cli import main
-from crosslayer.gui.service import Dashboard
+from changeling.cli import main
+from changeling.gui.service import Dashboard
 from tests.tls_sessions import make_tls_session
 
 SPOOF_REQUEST = b"GET / HTTP/1.1\r\nHost: evil.example\r\nUser-Agent: Mozilla/5.0 Chrome/131.0\r\n\r\n"

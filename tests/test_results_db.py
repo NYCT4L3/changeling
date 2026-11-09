@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from crosslayer.dataset.scenarios import build_scenarios
-from crosslayer.detection.session_grouping import group_into_sessions
-from crosslayer.detection.session_scoring import analyze_session
-from crosslayer.models.flow_fingerprint import FlowFingerprint
-from crosslayer.pipeline import run_pipeline
-from crosslayer.storage.results_db import SCHEMA_VERSION, ResultsDB
+from changeling.dataset.scenarios import build_scenarios
+from changeling.detection.session_grouping import group_into_sessions
+from changeling.detection.session_scoring import analyze_session
+from changeling.models.flow_fingerprint import FlowFingerprint
+from changeling.pipeline import run_pipeline
+from changeling.storage.results_db import SCHEMA_VERSION, ResultsDB
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -66,12 +66,12 @@ def test_storing_results_never_changes_verdicts(tmp_path):
 def test_core_detection_path_never_imports_storage_or_reference():
     core = ["consistency.py", "scoring.py", "spoofing_detector.py", "session_grouping.py", "session_scoring.py"]
     for name in core:
-        tree = ast.parse((ROOT / "crosslayer" / "detection" / name).read_text(encoding="utf-8"))
+        tree = ast.parse((ROOT / "changeling" / "detection" / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             mods = ([a.name for a in node.names] if isinstance(node, ast.Import)
                     else [node.module] if isinstance(node, ast.ImportFrom) and node.module else [])
             for mod in mods:
-                assert not mod.startswith(("crosslayer.storage", "crosslayer.reference", "crosslayer.explanation")), (name, mod)
+                assert not mod.startswith(("changeling.storage", "changeling.reference", "changeling.explanation")), (name, mod)
 
 
 

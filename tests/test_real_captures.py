@@ -1,4 +1,4 @@
-"""Labeled real-capture evaluation (crosslayer/evaluation/real_captures.py)."""
+"""Labeled real-capture evaluation (changeling/evaluation/real_captures.py)."""
 
 import ast
 import datetime
@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from crosslayer import cli
-from crosslayer.dataset.scenarios import build_scenarios
-from crosslayer.evaluation.real_captures import (LabelsError, LoadedCapture, evaluate_captures, flow_in_scope,
+from changeling import cli
+from changeling.dataset.scenarios import build_scenarios
+from changeling.evaluation.real_captures import (LabelsError, LoadedCapture, evaluate_captures, flow_in_scope,
                                           load_labels)
-from crosslayer.models.flow_fingerprint import FlowFingerprint
+from changeling.models.flow_fingerprint import FlowFingerprint
 
 FOXIO = Path(__file__).parent / "data" / "foxio_ja4" / "pcap"
 SCENARIOS = {s.scenario_id: s for s in build_scenarios()}
@@ -201,6 +201,6 @@ def test_ownership_comes_from_client_randoms_in_the_labels_own_keylog(tmp_path):
 
 
 def test_labels_never_reach_the_detector():
-    source = Path("crosslayer/evaluation/real_captures.py").read_text()
+    source = Path("changeling/evaluation/real_captures.py").read_text()
     imported = {n.module for n in ast.walk(ast.parse(source)) if isinstance(n, ast.ImportFrom)}
-    assert not any(m.startswith(("crosslayer.reference", "crosslayer.storage", "crosslayer.explanation")) for m in imported)
+    assert not any(m.startswith(("changeling.reference", "changeling.storage", "changeling.explanation")) for m in imported)

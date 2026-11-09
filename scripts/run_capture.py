@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from crosslayer.capture.traffic_capture import capture_live_traffic, save_pcap, stop_capture  # noqa: E402
+from changeling.capture.traffic_capture import capture_live_traffic, save_pcap, stop_capture  # noqa: E402
 
 
 def main(argv=None) -> int:

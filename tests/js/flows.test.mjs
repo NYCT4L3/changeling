@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { render } = await import("../../crosslayer/gui/static/js/screens/flows.js");
+const { render } = await import("../../changeling/gui/static/js/screens/flows.js");
 import { runView, ctxFor, flowRow } from "./fixtures.mjs";
 
 const mount = (route, view = runView()) => {

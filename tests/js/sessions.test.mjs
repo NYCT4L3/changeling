@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { render, sortSessions } = await import("../../crosslayer/gui/static/js/screens/sessions.js");
+const { render, sortSessions } = await import("../../changeling/gui/static/js/screens/sessions.js");
 import { runView, ctxFor } from "./fixtures.mjs";
 
 const mount = (route) => {

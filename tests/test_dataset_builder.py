@@ -9,11 +9,11 @@ from dataclasses import replace
 
 import pytest
 
-from crosslayer.dataset.builder import DATASET_COLUMNS, build_dataset, dataset_to_csv, write_dataset
-from crosslayer.dataset.scenarios import build_scenarios
-from crosslayer.models.flow_fingerprint import FlowFingerprint
-from crosslayer.pipeline import run_pipeline
-from crosslayer.storage.results_db import ResultsDB
+from changeling.dataset.builder import DATASET_COLUMNS, build_dataset, dataset_to_csv, write_dataset
+from changeling.dataset.scenarios import build_scenarios
+from changeling.models.flow_fingerprint import FlowFingerprint
+from changeling.pipeline import run_pipeline
+from changeling.storage.results_db import ResultsDB
 
 SCEN = {s.scenario_id: s for s in build_scenarios()}
 SPOOFS = ["spoof_sni_host_mismatch", "spoof_alpn_http_mismatch", "spoof_cert_cn_mismatch", "spoof_ua_drift",
@@ -144,7 +144,7 @@ def test_empty_corpus_gives_empty_dataset(tmp_path):
 
 
 def test_cli_build_dataset(corpus, tmp_path, capsys):
-    from crosslayer.cli import main
+    from changeling.cli import main
 
     path, _ = corpus
     out = tmp_path / "out"
@@ -161,7 +161,7 @@ def test_small_strata_still_get_a_test_group():
     """Found on the real corpus: 4 sessions per label x 0.2 floored to 0, so
     no labeled session reached the test set. >= 2 groups -> at least 1 test
     group (never all of them); test_fraction 0 -> none."""
-    from crosslayer.dataset.builder import _split
+    from changeling.dataset.builder import _split
 
     def rows(n, label):
         return [{"run_id": "r", "session_id": f"{label}{i}", "flow_id": f"f{label}{i}", "actual_label": label}

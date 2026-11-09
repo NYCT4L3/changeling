@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from crosslayer.config_manager import config_loader
-from crosslayer.gui import server
+from changeling.config_manager import config_loader
+from changeling.gui import server
 
-PACKAGE = Path(__file__).resolve().parents[1] / "crosslayer"
+PACKAGE = Path(__file__).resolve().parents[1] / "changeling"
 
 UNIX_ONLY_MODULES = {"pwd", "grp", "fcntl", "termios", "resource", "syslog"}
 UNIX_ONLY_OS_FUNCTIONS = {"fork", "getuid", "geteuid", "getgid", "setsid", "killpg", "mkfifo", "chown", "uname"}

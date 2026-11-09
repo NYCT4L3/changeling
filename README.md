@@ -1,4 +1,7 @@
-# Cross-Layer Fingerprint Impersonation Detector
+# CH4NG3L1NG
+
+**Changeling: a cross-layer fingerprint impersonation detector.** A changeling is an impostor left in
+someone else's place; this tool looks for clients wearing a browser or operating system identity that is not theirs.
 
 Detects clients that spoof/impersonate a browser or OS identity by checking whether
 TLS (JA4), TCP (JA4T), HTTP (JA4H), and certificate characteristics of a single flow
@@ -34,10 +37,10 @@ comparison to be meaningful.
 ## Project layout
 
 ```
-crosslayer/
+changeling/
   config/           Default config.yaml: scoring thresholds and weights
   paths.py          The one place that decides where data and config live
-  setup_check.py    `crosslayer setup`: read-only readiness report
+  setup_check.py    `changeling setup`: read-only readiness report
   models/           Flow, FlowFingerprint, Session, packet models (shared types)
   capture/          Traffic capture + flow construction
   packet_analysis/  Per-packet feature extraction
@@ -88,10 +91,10 @@ Requires Python 3.10 or newer.
 
 ```bash
 pipx install git+https://github.com/<your-account>/<repository>.git    # or, from a clone:  pipx install .
-crosslayer setup                                                        # shows what works here and how to fix the rest
+changeling setup                                                        # shows what works here and how to fix the rest
 ```
 
-`crosslayer setup` only checks and reports; it changes nothing on your system and creates no files. Analysing capture files needs
+`changeling setup` only checks and reports; it changes nothing on your system and creates no files. Analysing capture files needs
 nothing else. Two extras are optional:
 
 - **Live capture** needs Wireshark's `dumpcap` and the one-time capture permission of your system
@@ -110,10 +113,10 @@ nothing else. Two extras are optional:
 
 | | Results database, live captures | Configuration |
 |---|---|---|
-| Installed, Linux | `~/.local/share/crosslayer/` (or `$XDG_DATA_HOME`) | `~/.config/crosslayer/config.yaml` (or `$XDG_CONFIG_HOME`) |
-| Installed, Windows | `%LOCALAPPDATA%\crosslayer\` | `%APPDATA%\crosslayer\config.yaml` |
-| Source checkout | `./data/`, `./out/gui/` | `crosslayer/config/config.yaml` |
-| `CROSSLAYER_HOME` set | `$CROSSLAYER_HOME/data/` | `$CROSSLAYER_HOME/config.yaml` |
+| Installed, Linux | `~/.local/share/changeling/` (or `$XDG_DATA_HOME`) | `~/.config/changeling/config.yaml` (or `$XDG_CONFIG_HOME`) |
+| Installed, Windows | `%LOCALAPPDATA%\changeling\` | `%APPDATA%\changeling\config.yaml` |
+| Source checkout | `./data/`, `./out/gui/` | `changeling/config/config.yaml` |
+| `CHANGELING_HOME` set | `$CHANGELING_HOME/data/` | `$CHANGELING_HOME/config.yaml` |
 
 The configuration file is created from the built-in default the first time it is needed. `--db`, `--config`,
 `--out-dir` and `--workdir` always override these locations. The results database and live-capture folders
@@ -133,19 +136,19 @@ node --test tests/js/*.test.mjs          # GUI unit tests (optional, needs Node)
 ## Usage
 
 ```bash
-crosslayer demo [--report R.md] [--llm]                     # 19 synthetic labeled scenarios + metrics
-crosslayer analyze capture.pcap [--keylog keys.log] [--report R.md] [--llm] [--no-db]
-crosslayer gui [--port 8765] [--no-browser]                 # local dashboard on http://localhost:8765
-crosslayer setup                                            # what works on this machine
-crosslayer check-capture [--iface wlo1]                     # can dumpcap capture here? prints the fix
-crosslayer live-capture --iface wlo1 [--window 30] [--horizon 10] [--max-minutes 60] [--keylog keys.log] [--no-db]
-crosslayer db-summary                                       # what the results database holds
-crosslayer export-csv flows [--run latest] [-o flows.csv]   # CSV of a stored run
-crosslayer build-dataset [-o reports/dataset]               # train/test dataset from stored, labeled runs
-crosslayer verify-log A.jsonl                               # exit 1 = chain broken, 2 = file missing
+changeling demo [--report R.md] [--llm]                     # 19 synthetic labeled scenarios + metrics
+changeling analyze capture.pcap [--keylog keys.log] [--report R.md] [--llm] [--no-db]
+changeling gui [--port 8765] [--no-browser]                 # local dashboard on http://localhost:8765
+changeling setup                                            # what works on this machine
+changeling check-capture [--iface wlo1]                     # can dumpcap capture here? prints the fix
+changeling live-capture --iface wlo1 [--window 30] [--horizon 10] [--max-minutes 60] [--keylog keys.log] [--no-db]
+changeling db-summary                                       # what the results database holds
+changeling export-csv flows [--run latest] [-o flows.csv]   # CSV of a stored run
+changeling build-dataset [-o reports/dataset]               # train/test dataset from stored, labeled runs
+changeling verify-log A.jsonl                               # exit 1 = chain broken, 2 = file missing
 ```
 
-From a source checkout, `python -m crosslayer.cli …` and `python -m crosslayer.gui.server` do the same.
+From a source checkout, `python -m changeling.cli …` and `python -m changeling.gui.server` do the same.
 
 The dashboard is a local-only web app (it listens on 127.0.0.1): Run, Overview, Sessions, Flows, History,
 Evaluation and Audit screens, a Settings drawer, four themes (Light, Dark, Cyberpunk, Matrix), and analyses
@@ -165,8 +168,8 @@ version, User-Agent vs TLS version, TLS 1.3 certificate), capture with a key log
 
 ```bash
 SSLKEYLOGFILE=~/sslkeys.log google-chrome     # or firefox / curl; then browse
-crosslayer live-capture --iface eth0 --max-minutes 1 --keylog ~/sslkeys.log   # Ctrl-C stops, analyzes and stores
-crosslayer analyze mine.pcap --keylog ~/sslkeys.log --report mine.md               # or: a capture file you already have
+changeling live-capture --iface eth0 --max-minutes 1 --keylog ~/sslkeys.log   # Ctrl-C stops, analyzes and stores
+changeling analyze mine.pcap --keylog ~/sslkeys.log --report mine.md               # or: a capture file you already have
 ```
 
 The key log contains session secrets. Keep it private. The GUI deletes an uploaded key log
@@ -182,7 +185,7 @@ since it holds your traffic. A connection that crosses a window boundary is stil
 in a preview its later half can look like it began mid-connection.
 
 Capture permission is granted **once**, with your system's usual Wireshark step; this program never runs
-sudo or changes your system. `crosslayer setup` (or `check-capture`) tells you what's missing:
+sudo or changes your system. `changeling setup` (or `check-capture`) tells you what's missing:
 
 | System | One-time step |
 |---|---|
@@ -227,7 +230,7 @@ Working end to end:
 - evaluation metrics, Markdown report with charts, optional explanations written by a local model
 - live capture in rolling windows, CLI and local web dashboard
 
-Known limits (details in `CLAUDE.md`, "Known limitations"): an impersonator running on the same operating
+Known limits (details in [`docs/limitations.md`](docs/limitations.md)): an impersonator running on the same operating
 system it claims is not caught; without a key log only the visible-layer checks run; there is no certificate
 chain validation; the labeled real captures all come from one Linux laptop, so the measured numbers show that
 the checks work on real traffic, not a real-world detection rate.

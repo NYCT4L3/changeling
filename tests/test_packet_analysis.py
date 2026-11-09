@@ -6,9 +6,9 @@ import pytest
 from scapy.layers.inet import IP, TCP, UDP
 from scapy.packet import Raw
 
-from crosslayer.capture.flow_manager import create_flows
-from crosslayer.models.flow import Direction
-from crosslayer.packet_analysis.packet_features import (
+from changeling.capture.flow_manager import create_flows
+from changeling.models.flow import Direction
+from changeling.packet_analysis.packet_features import (
     analyze_packet_direction,
     analyze_packet_sequence,
     analyze_packet_size,

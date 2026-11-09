@@ -8,8 +8,8 @@ from unittest import mock
 
 import pytest
 
-from crosslayer.cli import main
-from crosslayer.dataset.scenarios import build_scenarios
+from changeling.cli import main
+from changeling.dataset.scenarios import build_scenarios
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,15 +46,15 @@ def _touch(directory):
 
 
 def _fake_capture(monkeypatch, bundles):
-    pkg = types.ModuleType("crosslayer.capture")
+    pkg = types.ModuleType("changeling.capture")
     pkg.__path__ = []
-    tc = types.ModuleType("crosslayer.capture.traffic_capture")
+    tc = types.ModuleType("changeling.capture.traffic_capture")
     tc.load_pcap = lambda path: ["pkt"] * 5
-    fm = types.ModuleType("crosslayer.capture.flow_manager")
+    fm = types.ModuleType("changeling.capture.flow_manager")
     fm.create_flows = lambda packets: {f"id{i}": f"flow{i}" for i in range(len(bundles))}
-    for name, mod in (("crosslayer.capture", pkg), ("crosslayer.capture.traffic_capture", tc), ("crosslayer.capture.flow_manager", fm)):
+    for name, mod in (("changeling.capture", pkg), ("changeling.capture.traffic_capture", tc), ("changeling.capture.flow_manager", fm)):
         monkeypatch.setitem(sys.modules, name, mod)
-    monkeypatch.setattr("crosslayer.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
+    monkeypatch.setattr("changeling.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
 
 
 def test_analyze_missing_file_is_a_clean_error(capsys):
@@ -84,17 +84,17 @@ def test_analyze_reports_unattributed_flows(monkeypatch, capsys, tmp_path):
 def test_analyze_with_reference_adds_labels_without_changing_verdict(monkeypatch, capsys, tmp_path):
     bundles = list(next(s for s in build_scenarios() if s.scenario_id == "benign_chrome_http1").bundles)[:1]
     _fake_capture(monkeypatch, bundles)
-    assert main(["analyze", str(_touch(tmp_path)), "--reference", str(ROOT / "crosslayer" / "reference" / "reference_table.json")]) == 0
+    assert main(["analyze", str(_touch(tmp_path)), "--reference", str(ROOT / "changeling" / "reference" / "reference_table.json")]) == 0
     out = capsys.readouterr().out
     assert "CONSISTENT" in out and "Windows 11 TCP stack" in out
 
 
 def test_cli_core_imports_stay_off_the_reference_package_at_module_level():
-    tree = ast.parse((ROOT / "crosslayer" / "cli.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "changeling" / "cli.py").read_text(encoding="utf-8"))
     top_level = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
     for node in top_level:
         mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module]
-        assert not any(m.startswith("crosslayer.reference") or m.endswith("reference_enrichment") for m in mods)
+        assert not any(m.startswith("changeling.reference") or m.endswith("reference_enrichment") for m in mods)
 
 def test_verify_log_missing_file_is_an_error_not_a_pass(capsys, tmp_path):
     assert main(["verify-log", str(tmp_path / "nope.jsonl")]) == 2
@@ -165,7 +165,7 @@ FAKE_DUMPCAP = [sys.executable, str(Path(__file__).resolve().parent / "fake_dump
 def fake_dumpcap(monkeypatch, tmp_path):
     from scapy.all import rdpcap, wrpcap
 
-    import crosslayer.capture.live as live
+    import changeling.capture.live as live
 
     packets = rdpcap(str(Path(__file__).resolve().parent / "data" / "foxio_ja4" / "pcap" / "tls-handshake.pcapng"))
     half = len(packets) // 2
@@ -204,7 +204,7 @@ def test_check_capture_denied_prints_a_fix(fake_dumpcap, capsys):
 
 
 def test_check_capture_without_dumpcap(monkeypatch, capsys):
-    import crosslayer.capture.live as live
+    import changeling.capture.live as live
 
     monkeypatch.setattr(live, "dumpcap_command", lambda: None)
     monkeypatch.setattr(live, "DUMPCAP_INSTALL_PATHS", ())
@@ -244,22 +244,22 @@ def test_live_capture_start_failure_exits_1(fake_dumpcap, capsys, tmp_path):
 
 def test_cli_reports_unwritable_home_without_traceback(tmp_path, monkeypatch, capsys):
     """Review focus: a data folder that cannot be created is one clear line
-    naming the folder and CROSSLAYER_HOME, exit 2 -- never a traceback."""
+    naming the folder and CHANGELING_HOME, exit 2 -- never a traceback."""
     blocker = tmp_path / "a-file"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("CROSSLAYER_HOME", str(blocker / "below"))
-    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    monkeypatch.setenv("CHANGELING_HOME", str(blocker / "below"))
+    monkeypatch.setattr("changeling.cli.DEFAULT_DB", None)
     pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
     assert main(["analyze", str(pcap)]) == 2
     err = capsys.readouterr().err
-    assert str(blocker / "below") in err and "CROSSLAYER_HOME" in err
+    assert str(blocker / "below") in err and "CHANGELING_HOME" in err
     assert "Traceback" not in err
 
 
-def test_default_database_follows_crosslayer_home(tmp_path, monkeypatch, capsys):
+def test_default_database_follows_changeling_home(tmp_path, monkeypatch, capsys):
     home = tmp_path / "hö me"
-    monkeypatch.setenv("CROSSLAYER_HOME", str(home))
-    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    monkeypatch.setenv("CHANGELING_HOME", str(home))
+    monkeypatch.setattr("changeling.cli.DEFAULT_DB", None)
     pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
     assert main(["analyze", str(pcap)]) == 0
     assert (home / "data" / "results.db").is_file()
@@ -269,8 +269,8 @@ def test_default_database_follows_crosslayer_home(tmp_path, monkeypatch, capsys)
 def _blocked_home(tmp_path, monkeypatch):
     blocker = tmp_path / "a-file"
     blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("CROSSLAYER_HOME", str(blocker / "below"))
-    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    monkeypatch.setenv("CHANGELING_HOME", str(blocker / "below"))
+    monkeypatch.setattr("changeling.cli.DEFAULT_DB", None)
     return blocker / "below"
 
 
@@ -288,14 +288,14 @@ def test_import_labeled_reports_unwritable_home_without_traceback(tmp_path, monk
     labels.write_text(f"captures:\n  - name: one\n    pcap: {pcap}\n    category: benign\n    targets: ['*']\n",
                       encoding="utf-8")
     assert main(["import-labeled", str(labels)]) == 2
-    _assert_one_line_error(capsys, str(home), "CROSSLAYER_HOME")
+    _assert_one_line_error(capsys, str(home), "CHANGELING_HOME")
 
 
 def test_live_capture_reports_unwritable_home_without_traceback(tmp_path, monkeypatch, capsys):
     home = _blocked_home(tmp_path, monkeypatch)
-    monkeypatch.setattr("crosslayer.capture.live.dumpcap_command", lambda: ["dumpcap-not-run"])
+    monkeypatch.setattr("changeling.capture.live.dumpcap_command", lambda: ["dumpcap-not-run"])
     assert main(["live-capture", "--iface", "lo"]) == 2
-    _assert_one_line_error(capsys, str(home), "CROSSLAYER_HOME")
+    _assert_one_line_error(capsys, str(home), "CHANGELING_HOME")
 
 
 @pytest.mark.skipif(not hasattr(__import__("os"), "geteuid") or __import__("os").geteuid() == 0,
@@ -303,8 +303,8 @@ def test_live_capture_reports_unwritable_home_without_traceback(tmp_path, monkey
 def test_analyze_reports_a_read_only_data_folder_without_traceback(tmp_path, monkeypatch, capsys):
     home = tmp_path / "home"
     (home / "data").mkdir(parents=True)
-    monkeypatch.setenv("CROSSLAYER_HOME", str(home))
-    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    monkeypatch.setenv("CHANGELING_HOME", str(home))
+    monkeypatch.setattr("changeling.cli.DEFAULT_DB", None)
     (home / "data").chmod(0o500)
     try:
         pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
@@ -320,4 +320,4 @@ def test_an_explicit_db_folder_error_names_the_folder_only(tmp_path, capsys):
     pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
     assert main(["analyze", str(pcap), "--db", str(blocker / "below" / "r.db")]) == 2
     err = capsys.readouterr().err
-    assert "Traceback" not in err and str(blocker / "below") in err and "CROSSLAYER_HOME" not in err
+    assert "Traceback" not in err and str(blocker / "below") in err and "CHANGELING_HOME" not in err

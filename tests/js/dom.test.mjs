@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { el, svg, clear, verdictBadge, fmt, VERDICTS, VERDICT_SYMBOL } = await import("../../crosslayer/gui/static/js/dom.js");
+const { el, svg, clear, verdictBadge, fmt, VERDICTS, VERDICT_SYMBOL } = await import("../../changeling/gui/static/js/dom.js");
 
 test("el puts attacker text in a text node", () => {
   const n = el("p", {}, "<img src=x onerror=alert(1)>");
@@ -35,7 +35,7 @@ test("fmt shows a dash for missing", () => {
 });
 
 test("fmtTime renders UTC explicitly", async () => {
-  const { fmtTime } = await import("../../crosslayer/gui/static/js/dom.js");
+  const { fmtTime } = await import("../../changeling/gui/static/js/dom.js");
   assert.equal(fmtTime("2026-11-06T03:30:00+00:00"), "2026-11-06 03:30:00 UTC");
   assert.equal(fmtTime("2026-11-06T08:30:00+05:00"), "2026-11-06 03:30:00 UTC");
   assert.equal(fmtTime(null), "—");
