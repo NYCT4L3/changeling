@@ -1,5 +1,5 @@
 """Session-level check: leaf certificates minted at connection time
-(src/detection/session_checks.py). The numbers mirror two real captures:
+(crosslayer/detection/session_checks.py). The numbers mirror two real captures:
 the mitmproxy one (4 leaves, ages within 0.48 s, notBefores 2.0 s apart) and
 Chrome's batch-issued Google certificates (notBefores 1 s apart, opened at the
 same instant), which must NOT fire."""
@@ -14,15 +14,15 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
-from src.detection.audit_log import append_result
-from src.detection.session_checks import (
+from crosslayer.detection.audit_log import append_result
+from crosslayer.detection.session_checks import (
     MINTED_MIN_CERTIFICATES,
     check_certificates_not_minted_on_the_fly,
 )
-from src.detection.session_scoring import analyze_session
-from src.models.flow_fingerprint import FlowFingerprint
-from src.models.session import Session
-from src.reporting.explanation import WHY_IT_MATTERS, explain_session
+from crosslayer.detection.session_scoring import analyze_session
+from crosslayer.models.flow_fingerprint import FlowFingerprint
+from crosslayer.models.session import Session
+from crosslayer.reporting.explanation import WHY_IT_MATTERS, explain_session
 
 T0 = datetime(2026, 11, 4, 16, 23, 32, tzinfo=timezone.utc)
 MITM = "O=mitmproxy,CN=mitmproxy"
@@ -141,7 +141,7 @@ def test_clean_session_has_inapplicable_session_check_and_unchanged_score():
 
 
 def test_results_db_stores_session_check(tmp_path):
-    from src.storage.results_db import ResultsDB
+    from crosslayer.storage.results_db import ResultsDB
 
     session = _mitm_session()
     result = analyze_session(session)
@@ -153,7 +153,7 @@ def test_results_db_stores_session_check(tmp_path):
 
 
 def test_bundle_records_issuer_and_leaf_hash():
-    from src.fingerprinting.bundle import _apply_certificate
+    from crosslayer.fingerprinting.bundle import _apply_certificate
 
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "leaf.example")])
@@ -170,8 +170,8 @@ def test_bundle_records_issuer_and_leaf_hash():
 
 
 def test_module_imports_nothing_outside_the_core():
-    tree = ast.parse(Path("src/detection/session_checks.py").read_text())
+    tree = ast.parse(Path("crosslayer/detection/session_checks.py").read_text())
     imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    for forbidden in ("src.reference", "src.storage", "src.explanation"):
+    for forbidden in ("crosslayer.reference", "crosslayer.storage", "crosslayer.explanation"):
         assert not any(m and m.startswith(forbidden) for m in imported), forbidden

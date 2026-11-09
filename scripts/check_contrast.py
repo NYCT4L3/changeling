@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WCAG 2.1 AA contrast check for the GUI's four themes (src/gui/static/theme.css).
+WCAG 2.1 AA contrast check for the GUI's four themes (crosslayer/gui/static/theme.css).
 
   python scripts/check_contrast.py            exit 0 = every pair passes, 1 = failures printed
 
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-CSS = Path(__file__).resolve().parents[1] / "src" / "gui" / "static" / "theme.css"
+CSS = Path(__file__).resolve().parents[1] / "crosslayer" / "gui" / "static" / "theme.css"
 TEXT_TOKENS = ("--text", "--muted", "--accent", "--ok-text", "--warn-text", "--bad-text", "--unk-text")
 FILL_TOKENS = ("--ok", "--warn", "--bad", "--unk", "--mag")
 _BLOCK = re.compile(r'((?::root(?:\[data-theme="[a-z]+"\])?\s*,?\s*)+)\{([^}]*)\}')

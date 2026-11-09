@@ -4,10 +4,10 @@ import ast
 from pathlib import Path
 from unittest import mock
 
-from src.dataset.scenarios import build_scenarios
-from src.detection.audit_log import read_log, verify_log
-from src.evaluation.metrics import evaluate
-from src.pipeline import run_pipeline, run_pipeline_from_flows
+from crosslayer.dataset.scenarios import build_scenarios
+from crosslayer.detection.audit_log import read_log, verify_log
+from crosslayer.evaluation.metrics import evaluate
+from crosslayer.pipeline import run_pipeline, run_pipeline_from_flows
 
 
 def _all_bundles():
@@ -46,17 +46,17 @@ def test_empty_input_is_handled():
 
 def test_from_flows_uses_the_bundler():
     scenario = build_scenarios()[0]
-    with mock.patch("src.fingerprinting.bundle.build_flow_fingerprint", side_effect=list(scenario.bundles)) as bundler:
+    with mock.patch("crosslayer.fingerprinting.bundle.build_flow_fingerprint", side_effect=list(scenario.bundles)) as bundler:
         out = run_pipeline_from_flows(["flowA", "flowB"])
     assert bundler.call_count == 2
     assert out.results[0].verdict == "CONSISTENT"
 
 
 def test_pipeline_never_imports_reference():
-    path = Path(__file__).resolve().parent.parent / "src" / "pipeline.py"
+    path = Path(__file__).resolve().parent.parent / "crosslayer" / "pipeline.py"
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
-        assert not any(m.startswith("src.reference") for m in mods)
+        assert not any(m.startswith("crosslayer.reference") for m in mods)
 
 # ---- GUI M1: progress callback + stored summary ------------------------------
 
@@ -66,7 +66,7 @@ def _fixed_now():
 
 
 def test_progress_reports_stages_in_order(tmp_path):
-    from src.storage.results_db import ResultsDB
+    from crosslayer.storage.results_db import ResultsDB
     stages = []
     with ResultsDB(tmp_path / "r.db") as db:
         run_pipeline(_all_bundles(), audit_path=tmp_path / "a.jsonl", results_db=db, progress=stages.append)
@@ -87,9 +87,9 @@ def test_progress_does_not_change_output():
 
 
 def test_summary_is_stored(tmp_path):
-    from src.explanation.llm_explainer import LLMReport
-    from src.reporting.explanation import explain_session
-    from src.storage.results_db import ResultsDB
+    from crosslayer.explanation.llm_explainer import LLMReport
+    from crosslayer.reporting.explanation import explain_session
+    from crosslayer.storage.results_db import ResultsDB
 
     class FakeExplainer:
         def explain(self, results, bundles):

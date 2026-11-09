@@ -12,10 +12,10 @@ import ast
 import datetime
 from pathlib import Path
 
-from src.capture.flow_manager import create_flows
-from src.capture.traffic_capture import load_pcap
-from src.detection.consistency import check_client_os_consistent_across_layers as check
-from src.detection.os_stack_table import (
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.capture.traffic_capture import load_pcap
+from crosslayer.detection.consistency import check_client_os_consistent_across_layers as check
+from crosslayer.detection.os_stack_table import (
     APPLE,
     LINUX,
     WINDOWS,
@@ -24,9 +24,9 @@ from src.detection.os_stack_table import (
     tls_stack_os_family,
     user_agent_os_family,
 )
-from src.fingerprinting.bundle import build_flow_fingerprints
-from src.fingerprinting.tls_decrypt import resolve_keylog
-from src.models.flow_fingerprint import FlowFingerprint
+from crosslayer.fingerprinting.bundle import build_flow_fingerprints
+from crosslayer.fingerprinting.tls_decrypt import resolve_keylog
+from crosslayer.models.flow_fingerprint import FlowFingerprint
 from tests.test_foxio_vectors import DATA
 
 JA4T_WINDOWS = "64240_2-1-3-1-1-4_1460_8"          # FoxIO: Windows 10
@@ -103,10 +103,10 @@ def test_only_single_os_tls_stacks_carry_os_information():
 
 
 def test_table_module_imports_nothing_outside_the_core():
-    tree = ast.parse(Path("src/detection/os_stack_table.py").read_text())
+    tree = ast.parse(Path("crosslayer/detection/os_stack_table.py").read_text())
     imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    assert not any(name.startswith(("src.reference", "src.storage", "src.explanation")) for name in imported)
+    assert not any(name.startswith(("crosslayer.reference", "crosslayer.storage", "crosslayer.explanation")) for name in imported)
 
 
 # --- the check ----------------------------------------------------------------
@@ -176,7 +176,7 @@ def test_no_false_failures_on_real_captures():
 # --- TCP options vs TTL (separate warning sign) ---------------------------------
 
 def test_linux_kernel_with_ttl_raised_to_windows_value_fails():
-    from src.detection.consistency import check_tcp_options_match_ttl
+    from crosslayer.detection.consistency import check_tcp_options_match_ttl
     result = check_tcp_options_match_ttl(_bundle(ja4t=JA4T_LINUX, originator_ttls=[124]))
     assert result.applicable and not result.passed and result.severity == "minor"
     assert result.evidence["layout_os"] == LINUX and result.evidence["initial_ttl"] == 128
@@ -185,7 +185,7 @@ def test_linux_kernel_with_ttl_raised_to_windows_value_fails():
 
 
 def test_tcp_options_matching_ttl_pass_and_unknowns_are_inapplicable():
-    from src.detection.consistency import check_tcp_options_match_ttl as tcp_check
+    from crosslayer.detection.consistency import check_tcp_options_match_ttl as tcp_check
     assert tcp_check(_bundle(ja4t=JA4T_WINDOWS, originator_ttls=[117])).passed
     assert tcp_check(_bundle(ja4t=JA4T_MAC, originator_ttls=[58])).passed
     assert not tcp_check(_bundle(ja4t=JA4T_MAC)).applicable                              # no TTL
@@ -195,6 +195,6 @@ def test_tcp_options_matching_ttl_pass_and_unknowns_are_inapplicable():
 
 
 def test_tcp_options_match_ttl_on_real_captures():
-    from src.detection.consistency import check_tcp_options_match_ttl as tcp_check
+    from crosslayer.detection.consistency import check_tcp_options_match_ttl as tcp_check
     for pcap in ("chrome-cloudflare-quic-with-secrets.pcapng", "ssh2.pcapng", "latest.pcapng", "single-packets.pcap"):
         assert all(tcp_check(b).passed for b in _real(pcap)), pcap

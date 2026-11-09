@@ -7,7 +7,7 @@ the bundle layer in Week 4 first.
 
 import datetime
 
-from src.detection.consistency import (
+from crosslayer.detection.consistency import (
     check_alpn_matches_observed_http_version,
     check_certificate_cn_matches_requested_host,
     check_certificate_is_trustworthy,
@@ -15,7 +15,7 @@ from src.detection.consistency import (
     check_tls_version_consistent_with_claimed_browser,
     run_all_checks,
 )
-from src.models.flow_fingerprint import FlowFingerprint
+from crosslayer.models.flow_fingerprint import FlowFingerprint
 
 
 def _bundle(**overrides) -> FlowFingerprint:
@@ -218,7 +218,7 @@ def test_run_all_checks_returns_one_result_per_registered_check():
     assert all(r.layers for r in results)   # every check says which layers it compared
 
 def test_certificate_check_matches_san_even_when_cn_differs():
-    from src.detection.consistency import check_certificate_cn_matches_requested_host
+    from crosslayer.detection.consistency import check_certificate_cn_matches_requested_host
     result = check_certificate_cn_matches_requested_host(
         _bundle(sni="example.com", cert_subject_common_name="www.example.com",
                 cert_san_dns_names=["www.example.com", "example.com"]))
@@ -226,7 +226,7 @@ def test_certificate_check_matches_san_even_when_cn_differs():
 
 
 def test_certificate_check_fails_when_no_san_entry_matches():
-    from src.detection.consistency import check_certificate_cn_matches_requested_host
+    from crosslayer.detection.consistency import check_certificate_cn_matches_requested_host
     result = check_certificate_cn_matches_requested_host(
         _bundle(sni="example.com", cert_subject_common_name="example.com", cert_san_dns_names=["other.example"]))
     assert result.applicable and not result.passed

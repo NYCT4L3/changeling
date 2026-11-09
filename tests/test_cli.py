@@ -8,8 +8,8 @@ from unittest import mock
 
 import pytest
 
-from src.cli import main
-from src.dataset.scenarios import build_scenarios
+from crosslayer.cli import main
+from crosslayer.dataset.scenarios import build_scenarios
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,15 +46,15 @@ def _touch(directory):
 
 
 def _fake_capture(monkeypatch, bundles):
-    pkg = types.ModuleType("src.capture")
+    pkg = types.ModuleType("crosslayer.capture")
     pkg.__path__ = []
-    tc = types.ModuleType("src.capture.traffic_capture")
+    tc = types.ModuleType("crosslayer.capture.traffic_capture")
     tc.load_pcap = lambda path: ["pkt"] * 5
-    fm = types.ModuleType("src.capture.flow_manager")
+    fm = types.ModuleType("crosslayer.capture.flow_manager")
     fm.create_flows = lambda packets: {f"id{i}": f"flow{i}" for i in range(len(bundles))}
-    for name, mod in (("src.capture", pkg), ("src.capture.traffic_capture", tc), ("src.capture.flow_manager", fm)):
+    for name, mod in (("crosslayer.capture", pkg), ("crosslayer.capture.traffic_capture", tc), ("crosslayer.capture.flow_manager", fm)):
         monkeypatch.setitem(sys.modules, name, mod)
-    monkeypatch.setattr("src.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
+    monkeypatch.setattr("crosslayer.fingerprinting.bundle.build_flow_fingerprint", mock.Mock(side_effect=list(bundles)))
 
 
 def test_analyze_missing_file_is_a_clean_error(capsys):
@@ -90,11 +90,11 @@ def test_analyze_with_reference_adds_labels_without_changing_verdict(monkeypatch
 
 
 def test_cli_core_imports_stay_off_the_reference_package_at_module_level():
-    tree = ast.parse((ROOT / "src" / "cli.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "crosslayer" / "cli.py").read_text(encoding="utf-8"))
     top_level = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
     for node in top_level:
         mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module]
-        assert not any(m.startswith("src.reference") or m.endswith("reference_enrichment") for m in mods)
+        assert not any(m.startswith("crosslayer.reference") or m.endswith("reference_enrichment") for m in mods)
 
 def test_verify_log_missing_file_is_an_error_not_a_pass(capsys, tmp_path):
     assert main(["verify-log", str(tmp_path / "nope.jsonl")]) == 2
@@ -165,7 +165,7 @@ FAKE_DUMPCAP = [sys.executable, str(Path(__file__).resolve().parent / "fake_dump
 def fake_dumpcap(monkeypatch, tmp_path):
     from scapy.all import rdpcap, wrpcap
 
-    import src.capture.live as live
+    import crosslayer.capture.live as live
 
     packets = rdpcap(str(Path(__file__).resolve().parent.parent / "capture.pcap"))
     half = len(packets) // 2
@@ -204,7 +204,7 @@ def test_check_capture_denied_prints_a_fix(fake_dumpcap, capsys):
 
 
 def test_check_capture_without_dumpcap(monkeypatch, capsys):
-    import src.capture.live as live
+    import crosslayer.capture.live as live
 
     monkeypatch.setattr(live, "dumpcap_command", lambda: None)
     monkeypatch.setattr(live, "DUMPCAP_INSTALL_PATHS", ())

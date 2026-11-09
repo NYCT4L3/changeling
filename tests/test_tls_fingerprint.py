@@ -1,6 +1,6 @@
 """
 Tests for TLS/JA4 fingerprinting. Builds synthetic ClientHello byte sequences by
-hand (the inverse of src/fingerprinting/tls_parser.py's parsing logic) to test
+hand (the inverse of crosslayer/fingerprinting/tls_parser.py's parsing logic) to test
 against, since we don't have raw captured ClientHello bytes to work from.
 
 These tests validate our own encode<->decode round-trip and the documented JA4
@@ -16,8 +16,8 @@ import pytest
 from scapy.layers.inet import IP, TCP
 from scapy.packet import Raw
 
-from src.capture.flow_manager import create_flows
-from src.fingerprinting.tls_fingerprint import (
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.fingerprinting.tls_fingerprint import (
     analyze_tls_handshake,
     extract_alpn,
     extract_ja4,
@@ -26,7 +26,7 @@ from src.fingerprinting.tls_fingerprint import (
     find_client_hello_bytes,
     flag_legacy_ssl_version,
 )
-from src.fingerprinting.tls_parser import is_grease
+from crosslayer.fingerprinting.tls_parser import is_grease
 
 GREASE_CIPHER = 0x0A0A
 GREASE_EXTENSION = 0x1A1A
@@ -221,7 +221,7 @@ def test_is_grease_detects_all_16_reserved_values():
 
 import struct as _struct
 
-from src.fingerprinting.tls_fingerprint import analyze_server_hello, extract_ja4s, find_server_hello_bytes
+from crosslayer.fingerprinting.tls_fingerprint import analyze_server_hello, extract_ja4s, find_server_hello_bytes
 
 
 def _build_server_hello_record(cipher_suite: int, extensions: list, legacy_version=(3, 3)) -> bytes:
@@ -324,8 +324,8 @@ def test_extract_ja4s_excludes_alpn_from_extension_count_grease():
 
 
 def test_ja4_empty_sections_use_zero_hash_and_no_trailing_underscore():
-    from src.fingerprinting.tls_fingerprint import _truncated_sha256, ja4_from_client_hello
-    from src.fingerprinting.tls_parser import ClientHello
+    from crosslayer.fingerprinting.tls_fingerprint import _truncated_sha256, ja4_from_client_hello
+    from crosslayer.fingerprinting.tls_parser import ClientHello
     hello = ClientHello()
     hello.legacy_version = (3, 3)
     assert ja4_from_client_hello(hello).endswith("_000000000000_000000000000")

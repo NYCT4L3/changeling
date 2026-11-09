@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { render } = await import("../../src/gui/static/js/screens/evaluation.js");
+const { render } = await import("../../crosslayer/gui/static/js/screens/evaluation.js");
 import { ctxFor } from "./fixtures.mjs";
 
 const M = (o) => ({ tp: 4, fp: 0, tn: 4, fn: 0, precision: 1, recall: 1, f1: 1, accuracy: 1, false_positive_rate: 0,

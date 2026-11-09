@@ -10,13 +10,13 @@ import pytest
 from scapy.layers.inet import IP, TCP
 from scapy.packet import Raw
 
-from src.capture.flow_manager import create_flows
-from src.fingerprinting.http2_parser import (
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.fingerprinting.http2_parser import (
     CONNECTION_PREFACE,
     parse_settings_frame,
     strip_connection_preface,
 )
-from src.fingerprinting.http_fingerprint import (
+from crosslayer.fingerprinting.http_fingerprint import (
     analyze_http2_settings_frame,
     extract_http2_features,
     extract_ja4h2,

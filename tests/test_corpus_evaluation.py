@@ -2,10 +2,10 @@
 same tally policy as the synthetic and real-capture evaluations."""
 from dataclasses import replace
 
-from src.dataset.scenarios import build_scenarios
-from src.evaluation.corpus import evaluate_labeled_runs
-from src.pipeline import run_pipeline
-from src.storage.results_db import ResultsDB
+from crosslayer.dataset.scenarios import build_scenarios
+from crosslayer.evaluation.corpus import evaluate_labeled_runs
+from crosslayer.pipeline import run_pipeline
+from crosslayer.storage.results_db import ResultsDB
 
 SCEN = {s.scenario_id: s for s in build_scenarios()}
 

@@ -2,9 +2,9 @@
 
 import datetime
 
-from src.detection.session_grouping import group_into_sessions
-from src.detection.session_scoring import DRIFT_EVENT_WEIGHT, analyze_session
-from src.models.flow_fingerprint import FlowFingerprint
+from crosslayer.detection.session_grouping import group_into_sessions
+from crosslayer.detection.session_scoring import DRIFT_EVENT_WEIGHT, analyze_session
+from crosslayer.models.flow_fingerprint import FlowFingerprint
 
 BASE = datetime.datetime(2026, 1, 1, 12, 0, 0)
 
@@ -80,7 +80,7 @@ def test_thin_failing_flow_cannot_flag_a_session_on_borrowed_evidence():
 # ---- GUI M1: record-only score parts ----------------------------------------
 
 def test_session_records_score_parts():
-    from src.dataset.scenarios import build_scenarios
+    from crosslayer.dataset.scenarios import build_scenarios
 
     for scenario in build_scenarios():
         for session in group_into_sessions(list(scenario.bundles)):
@@ -99,8 +99,8 @@ def test_session_without_drift_has_zero_drift_points():
 
 
 def test_verdicts_unchanged_by_record_fields():
-    from src.dataset.scenarios import build_scenarios
-    from src.evaluation.metrics import evaluate
+    from crosslayer.dataset.scenarios import build_scenarios
+    from crosslayer.evaluation.metrics import evaluate
 
     report = evaluate(build_scenarios())
     assert (report.tp, report.tn, report.fp, report.fn) == (11, 7, 0, 0)
@@ -109,7 +109,7 @@ def test_verdicts_unchanged_by_record_fields():
 # ---- GUI M4: behavior_weight -------------------------------------------------
 
 def test_behavior_weight_scales_drift_and_session_checks():
-    from src.detection.scoring import ScoringConfig
+    from crosslayer.detection.scoring import ScoringConfig
     from tests.test_session_checks import _mitm_session
 
     half = ScoringConfig(behavior_weight=0.5)
@@ -137,13 +137,13 @@ GOLDEN_AUDIT = {
 def test_behavior_weight_one_is_byte_identical(tmp_path):
     import hashlib
 
-    from src.capture.flow_manager import create_flows
-    from src.capture.traffic_capture import load_pcap
-    from src.dataset.scenarios import build_scenarios
-    from src.detection.scoring import ScoringConfig
-    from src.fingerprinting.bundle import build_flow_fingerprints
-    from src.fingerprinting.tls_decrypt import embedded_keylog
-    from src.pipeline import run_pipeline
+    from crosslayer.capture.flow_manager import create_flows
+    from crosslayer.capture.traffic_capture import load_pcap
+    from crosslayer.dataset.scenarios import build_scenarios
+    from crosslayer.detection.scoring import ScoringConfig
+    from crosslayer.fingerprinting.bundle import build_flow_fingerprints
+    from crosslayer.fingerprinting.tls_decrypt import embedded_keylog
+    from crosslayer.pipeline import run_pipeline
 
     now = datetime.datetime(2026, 11, 5, 12, 0, tzinfo=datetime.timezone.utc)
     pcap = "tests/data/foxio_ja4/pcap/chrome-cloudflare-quic-with-secrets.pcapng"

@@ -6,10 +6,10 @@ vs "http1" from the CONNECT) and drift baselined on the CONNECT's JA4H."""
 
 from pathlib import Path
 
-from src.capture.flow_manager import create_flows
-from src.capture.traffic_capture import load_pcap
-from src.detection.consistency import check_alpn_matches_observed_http_version
-from src.fingerprinting.bundle import build_flow_fingerprints
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.capture.traffic_capture import load_pcap
+from crosslayer.detection.consistency import check_alpn_matches_observed_http_version
+from crosslayer.fingerprinting.bundle import build_flow_fingerprints
 
 PCAP = Path("tests/data/foxio_ja4/pcap/https-connect.pcap")
 

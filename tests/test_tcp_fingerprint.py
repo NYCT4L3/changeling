@@ -11,8 +11,8 @@ window scale 8) and assert our implementation reproduces the exact string.
 import pytest
 from scapy.layers.inet import IP, TCP
 
-from src.capture.flow_manager import create_flows
-from src.fingerprinting.tcp_fingerprint import (
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.fingerprinting.tcp_fingerprint import (
     analyze_syn_ack_packet,
     analyze_syn_packet,
     analyze_tcp_behavior,
@@ -134,7 +134,7 @@ def test_analyze_tcp_behavior_includes_retransmission_count():
 
 def test_ja4t_works_on_ipv6_flows():
     from scapy.layers.inet6 import IPv6
-    from src.capture.flow_manager import create_flows
+    from crosslayer.capture.flow_manager import create_flows
     syn = IPv6(src="2001:db8::1", dst="2001:db8::2") / TCP(sport=50000, dport=443, flags="S",
                                                          options=[("MSS", 1440), ("NOP", None), ("WScale", 7)])
     syn.time = 1.0

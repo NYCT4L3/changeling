@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from src.dataset.scenarios import build_scenarios, write_dataset
-from src.detection.session_grouping import group_into_sessions
-from src.detection.session_scoring import analyze_session
+from crosslayer.dataset.scenarios import build_scenarios, write_dataset
+from crosslayer.detection.session_grouping import group_into_sessions
+from crosslayer.detection.session_scoring import analyze_session
 
 SCENARIOS = build_scenarios()
 
@@ -37,7 +37,7 @@ def test_write_dataset_round_trips(tmp_path):
 
 
 def test_dataset_module_never_imports_reference():
-    path = Path(__file__).resolve().parent.parent / "src" / "dataset" / "scenarios.py"
+    path = Path(__file__).resolve().parent.parent / "crosslayer" / "dataset" / "scenarios.py"
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
-        assert not any(m.startswith("src.reference") for m in mods)
+        assert not any(m.startswith("crosslayer.reference") for m in mods)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.evaluation.real_captures import load_labels
+from crosslayer.evaluation.real_captures import load_labels
 
 _SPEC = importlib.util.spec_from_file_location("capture_labeled", Path("scripts/capture_labeled.py"))
 cap = importlib.util.module_from_spec(_SPEC)

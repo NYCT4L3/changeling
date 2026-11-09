@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Record ONE labeled client per capture, for `python -m src.cli evaluate-captures`.
+Record ONE labeled client per capture, for `python -m crosslayer.cli evaluate-captures`.
 
     python scripts/capture_labeled.py --list
     python scripts/capture_labeled.py PRESET [--iface wlo1] [--url URL ...] [--seconds N] [--out captures]
@@ -13,7 +13,7 @@ What it does:
      so the capture can be decrypted later.
   3. Stops tcpdump and appends an entry to captures/labels.yaml with the
      category, expected verdict and target hostnames (see
-     src/evaluation/real_captures.py for the format and why targets exist).
+     crosslayer/evaluation/real_captures.py for the format and why targets exist).
 
 Only capture your own traffic. The .pcap and .keys.log files contain your
 browsing and its session secrets: keep the captures/ folder private.
@@ -165,7 +165,7 @@ def append_label(labels_path: Path, entry: dict) -> None:
         data = yaml.safe_load(labels_path.read_text(encoding="utf-8")) or {"captures": []}
         data.setdefault("captures", [])
     data["captures"].append(entry)
-    header = ("# Labeled real captures for `python -m src.cli evaluate-captures`.\n"
+    header = ("# Labeled real captures for `python -m crosslayer.cli evaluate-captures`.\n"
               "# Written by scripts/capture_labeled.py; edit category/expect/targets/note by hand if needed.\n")
     labels_path.write_text(header + yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
@@ -387,9 +387,9 @@ def run(plan: Plan, urls: list[str], out_dir: Path, iface: Optional[str]) -> int
     labels_path = out_dir / "labels.yaml"
     append_label(labels_path, label_entry(plan, name, pcap, keylog))
     print(f"\nSaved {pcap}" + (f" and {keylog.name}" if keylog else "") + f"; label appended to {labels_path}")
-    print(f"Check it:     ./venv/bin/python -m src.cli analyze {pcap}" + (f" --keylog {keylog}" if keylog else "")
+    print(f"Check it:     ./venv/bin/python -m crosslayer.cli analyze {pcap}" + (f" --keylog {keylog}" if keylog else "")
           + " --no-db")
-    print(f"Score all:    ./venv/bin/python -m src.cli evaluate-captures {labels_path}")
+    print(f"Score all:    ./venv/bin/python -m crosslayer.cli evaluate-captures {labels_path}")
     return 0
 
 

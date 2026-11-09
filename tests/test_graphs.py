@@ -1,9 +1,9 @@
 """Report graphs 2-5 (spec 20) and the report's statistics section (spec 21/22)."""
 
-from src.dataset.scenarios import build_scenarios
-from src.evaluation.metrics import evaluate
-from src.pipeline import run_pipeline
-from src.reporting.graphs import render_flow_timeline, render_mismatch_chart, render_session_scores
+from crosslayer.dataset.scenarios import build_scenarios
+from crosslayer.evaluation.metrics import evaluate
+from crosslayer.pipeline import run_pipeline
+from crosslayer.reporting.graphs import render_flow_timeline, render_mismatch_chart, render_session_scores
 from tests.test_run_view import NOW, _demo_bundles, _view
 
 

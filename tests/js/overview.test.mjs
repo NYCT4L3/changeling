@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { render } = await import("../../src/gui/static/js/screens/overview.js");
+const { render } = await import("../../crosslayer/gui/static/js/screens/overview.js");
 import { runView, ctxFor } from "./fixtures.mjs";
 
 test("flows judged tile counts only CONSISTENT/SUSPICIOUS/FLAGGED flows", () => {

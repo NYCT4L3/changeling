@@ -25,7 +25,7 @@ from cryptography.x509.oid import NameOID
 from scapy.layers.inet import IP, TCP
 from scapy.packet import Raw
 
-from src.fingerprinting.x509_fingerprint import (
+from crosslayer.fingerprinting.x509_fingerprint import (
     analyze_certificate_validity,
     extract_extension_oids,
     extract_issuer_oids,
@@ -36,7 +36,7 @@ from src.fingerprinting.x509_fingerprint import (
     oid_to_der_bytes,
     parse_leaf_certificate,
 )
-from src.models.flow import Flow, Protocol
+from crosslayer.models.flow import Flow, Protocol
 
 
 def _make_flow(client_ip: str, client_port: int, server_ip: str, server_port: int) -> Flow:
@@ -310,10 +310,10 @@ def test_expiry_is_judged_at_the_time_the_certificate_was_presented():
 def test_real_2022_capture_certificate_was_valid_when_presented():
     import pytest
     pytest.importorskip("brotli")
-    from src.capture.flow_manager import create_flows
-    from src.capture.traffic_capture import load_pcap
-    from src.fingerprinting.bundle import build_flow_fingerprints
-    from src.fingerprinting.tls_decrypt import resolve_keylog
+    from crosslayer.capture.flow_manager import create_flows
+    from crosslayer.capture.traffic_capture import load_pcap
+    from crosslayer.fingerprinting.bundle import build_flow_fingerprints
+    from crosslayer.fingerprinting.tls_decrypt import resolve_keylog
     from tests.test_foxio_vectors import DATA
     path = DATA / "pcap" / "chrome-cloudflare-quic-with-secrets.pcapng"
     keylog, _ = resolve_keylog(path)
@@ -324,8 +324,8 @@ def test_real_2022_capture_certificate_was_valid_when_presented():
 # --- certificate_was_not_freshly_issued --------------------------------------------
 
 def test_fresh_and_not_yet_valid_certificates_fail_old_ones_pass():
-    from src.detection.consistency import FRESH_CERTIFICATE_SECONDS, check_certificate_was_not_freshly_issued
-    from src.models.flow_fingerprint import FlowFingerprint
+    from crosslayer.detection.consistency import FRESH_CERTIFICATE_SECONDS, check_certificate_was_not_freshly_issued
+    from crosslayer.models.flow_fingerprint import FlowFingerprint
 
     def result(age):
         return check_certificate_was_not_freshly_issued(FlowFingerprint(
@@ -343,8 +343,8 @@ def test_fresh_and_not_yet_valid_certificates_fail_old_ones_pass():
 def test_bundle_measures_certificate_age_at_capture_time():
     """The age is connection time minus notBefore, so an attacker who sets
     notBefore to 'right now' still shows up as minutes old."""
-    from src.fingerprinting.bundle import _apply_certificate
-    from src.models.flow_fingerprint import FlowFingerprint
+    from crosslayer.fingerprinting.bundle import _apply_certificate
+    from crosslayer.models.flow_fingerprint import FlowFingerprint
     utc = datetime.timezone.utc
     connected = datetime.datetime(2026, 3, 1, 12, 0, tzinfo=utc)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -375,7 +375,7 @@ def _self_signed_with(key):
 
 def test_describe_public_key_rsa_and_ec():
     from cryptography.hazmat.primitives.asymmetric import ec, ed25519
-    from src.fingerprinting.x509_fingerprint import describe_public_key
+    from crosslayer.fingerprinting.x509_fingerprint import describe_public_key
 
     assert describe_public_key(_self_signed_with(rsa.generate_private_key(65537, 2048))) == "RSA-2048"
     assert describe_public_key(_self_signed_with(ec.generate_private_key(ec.SECP256R1()))) == "EC-secp256r1"
@@ -390,7 +390,7 @@ def test_describe_signature_algorithm_no_private_attr():
 
     from cryptography.x509.oid import ObjectIdentifier
 
-    from src.fingerprinting import x509_fingerprint as xf
+    from crosslayer.fingerprinting import x509_fingerprint as xf
 
     assert "_name" not in inspect.getsource(xf.describe_signature_algorithm)
 

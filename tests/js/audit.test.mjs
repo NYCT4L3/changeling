@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { render, matchRecord } = await import("../../src/gui/static/js/screens/audit.js");
+const { render, matchRecord } = await import("../../crosslayer/gui/static/js/screens/audit.js");
 import { ctxFor } from "./fixtures.mjs";
 
 const REC = (o) => ({ line: 1, logged_at: "2026-11-06T03:30:00+00:00", kind: "session", id: "s1", verdict: "FLAGGED", score: 40,

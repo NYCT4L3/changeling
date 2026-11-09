@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { THEMES, applyTheme, currentTheme } = await import("../../src/gui/static/js/theme.js");
+const { THEMES, applyTheme, currentTheme } = await import("../../crosslayer/gui/static/js/theme.js");
 
 test("four themes, unknown falls back to dark", () => {
   assert.deepEqual(THEMES, ["light", "dark", "cyberpunk", "matrix"]);

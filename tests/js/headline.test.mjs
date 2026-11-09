@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { headline, metaLine } = await import("../../src/gui/static/js/headline.js");
+const { headline, metaLine } = await import("../../crosslayer/gui/static/js/headline.js");
 
 const stats = (c, s, u, f) => ({ session_verdicts: { CONSISTENT: c, SUSPICIOUS: s, UNCERTAIN: u, FLAGGED: f } });
 

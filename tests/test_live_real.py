@@ -12,10 +12,10 @@ import time
 
 import pytest
 
-from src.capture import live
-from src.capture.flow_manager import create_flows
-from src.capture.traffic_capture import load_pcap
-from src.fingerprinting.bundle import build_flow_fingerprints
+from crosslayer.capture import live
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.capture.traffic_capture import load_pcap
+from crosslayer.fingerprinting.bundle import build_flow_fingerprints
 
 _READY = live.dumpcap_command() is not None and live.capture_readiness("lo").ok
 

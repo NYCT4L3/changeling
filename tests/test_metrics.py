@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from src.dataset.scenarios import LabeledScenario, build_scenarios
-from src.evaluation.metrics import EvaluationReport, evaluate
+from crosslayer.dataset.scenarios import LabeledScenario, build_scenarios
+from crosslayer.evaluation.metrics import EvaluationReport, evaluate
 
 
 def test_metric_arithmetic():
@@ -60,7 +60,7 @@ def test_uncertain_is_abstention_not_alert_or_negative():
 
 
 def test_metrics_module_never_imports_reference():
-    path = Path(__file__).resolve().parent.parent / "src" / "evaluation" / "metrics.py"
+    path = Path(__file__).resolve().parent.parent / "crosslayer" / "evaluation" / "metrics.py"
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
-        assert not any(m.startswith("src.reference") for m in mods)
+        assert not any(m.startswith("crosslayer.reference") for m in mods)

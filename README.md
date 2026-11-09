@@ -35,7 +35,7 @@ comparison to be meaningful.
 
 ```
 config/             Runtime config: scoring thresholds and weights
-src/
+crosslayer/
   models/           Flow, FlowFingerprint, Session, packet models (shared types)
   capture/          Traffic capture + flow construction
   packet_analysis/  Per-packet feature extraction
@@ -53,7 +53,7 @@ src/
   config_manager/   Load/save config; builds the ScoringConfig
   gui/              Local web dashboard
   pipeline.py       Orchestrates the full end-to-end pipeline (thin — no logic here)
-tests/              One test module per src module, scenarios from Section 23
+tests/              One test module per package module, scenarios from Section 23
 data/               pcaps, audit_logs, datasets, reference_tables (gitignored contents)
 reports/            Generated graphs + final reports (gitignored contents)
 scripts/            CLI entry points (run_capture, run_detection, generate_report)
@@ -90,17 +90,17 @@ pip install -r requirements.txt
 ## Usage
 
 ```bash
-python -m src.cli demo [--report R.md] [--llm]                     # 19 synthetic labeled scenarios + metrics
-python -m src.cli analyze capture.pcap [--keylog keys.log] [--report R.md] [--llm] [--no-db]
-python -m src.cli verify-log A.jsonl                               # exit 1 = chain broken, 2 = file missing
-python -m src.cli db-summary                                       # what data/results.db holds
-python -m src.gui.server                                           # local dashboard on http://localhost:8765
-python -m src.cli export-csv flows [--run latest] [-o flows.csv]     # spec-15 CSV of a stored run
-python -m src.cli check-capture [--iface wlo1]                     # can dumpcap capture here? prints the fix
-python -m src.cli live-capture --iface wlo1 [--window 30] [--horizon 10] [--max-minutes 60] [--keylog keys.log] [--no-db]
+python -m crosslayer.cli demo [--report R.md] [--llm]                     # 19 synthetic labeled scenarios + metrics
+python -m crosslayer.cli analyze capture.pcap [--keylog keys.log] [--report R.md] [--llm] [--no-db]
+python -m crosslayer.cli verify-log A.jsonl                               # exit 1 = chain broken, 2 = file missing
+python -m crosslayer.cli db-summary                                       # what data/results.db holds
+python -m crosslayer.gui.server                                           # local dashboard on http://localhost:8765
+python -m crosslayer.cli export-csv flows [--run latest] [-o flows.csv]     # spec-15 CSV of a stored run
+python -m crosslayer.cli check-capture [--iface wlo1]                     # can dumpcap capture here? prints the fix
+python -m crosslayer.cli live-capture --iface wlo1 [--window 30] [--horizon 10] [--max-minutes 60] [--keylog keys.log] [--no-db]
 ```
 
-The dashboard (`src/gui/`) is a local-only web app: a sidebar with Run, Overview, Sessions, Flows, History,
+The dashboard (`crosslayer/gui/`) is a local-only web app: a sidebar with Run, Overview, Sessions, Flows, History,
 Evaluation and Audit, four themes (Light, Dark, Cyberpunk, Matrix), and analyses that run in the background
 with their real pipeline stages shown. Sessions/Flows/History/Evaluation/Audit are still being built; until
 then they link to the classic one-page dashboard (`/static/classic.html`).
@@ -127,7 +127,7 @@ version, User-Agent vs TLS version, TLS 1.3 certificate), capture with a key log
 ```bash
 SSLKEYLOGFILE=~/sslkeys.log google-chrome     # or firefox / curl; then browse
 sudo python scripts/run_capture.py --interface eth0 --seconds 30 --out data/pcaps/mine.pcap
-python -m src.cli analyze data/pcaps/mine.pcap --keylog ~/sslkeys.log --report reports/generated_reports/mine.md
+python -m crosslayer.cli analyze data/pcaps/mine.pcap --keylog ~/sslkeys.log --report reports/generated_reports/mine.md
 ```
 
 The key log contains session secrets. Keep it private. The GUI deletes an uploaded key log
@@ -172,7 +172,7 @@ evaluation and possible future comparison. Detection never reads it.
 
 ### Scoring
 
-Weights and thresholds live in `config/config.yaml`. `null` means the built-in default.
+Weights and thresholds live in `crosslayer/config/config.yaml`. `null` means the built-in default.
 Per-layer weights scale the points of the checks that compare that layer.
 
 ## Status

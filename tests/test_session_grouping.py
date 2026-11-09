@@ -6,8 +6,8 @@ since both session_grouping functions only ever look at bundle fields.
 
 import datetime
 
-from src.detection.session_grouping import detect_session_drift, group_into_sessions, session_key
-from src.models.flow_fingerprint import FlowFingerprint
+from crosslayer.detection.session_grouping import detect_session_drift, group_into_sessions, session_key
+from crosslayer.models.flow_fingerprint import FlowFingerprint
 
 BASE_TIME = datetime.datetime(2026, 1, 1, 12, 0, 0)
 
@@ -174,7 +174,7 @@ def test_quic_and_tcp_flows_from_same_ip_stay_separate_sessions():
 
 def _ff(**kw):
     from datetime import datetime, timezone
-    from src.models.flow_fingerprint import FlowFingerprint
+    from crosslayer.models.flow_fingerprint import FlowFingerprint
     base = dict(flow_id="f", captured_at=datetime(2026, 1, 1, tzinfo=timezone.utc), protocol="tcp", src_ip="10.0.0.1", ja4t="64240_2-4-8-1-3_1460_7",
                 ja4="t13d1516h2_8daaf6152771_e5627efa2ab1")
     base.update(kw)
@@ -182,7 +182,7 @@ def _ff(**kw):
 
 
 def test_unattributed_reason_matches_session_key():
-    from src.detection.session_grouping import unattributed_reason, session_key
+    from crosslayer.detection.session_grouping import unattributed_reason, session_key
     cases = {
         "grouped": _ff(),
         "not_tls": _ff(ja4=None),                          # full TCP handshake, plaintext protocol (ANCP sample)
@@ -200,7 +200,7 @@ def test_unattributed_reason_matches_session_key():
 
 
 def test_unattributed_note_names_each_reason():
-    from src.reporting.explanation import unattributed_note
+    from crosslayer.reporting.explanation import unattributed_note
     assert unattributed_note([_ff()]) is None
     note = unattributed_note([_ff(ja4=None)])
     assert note.startswith("1 of 1 flows were not judged")

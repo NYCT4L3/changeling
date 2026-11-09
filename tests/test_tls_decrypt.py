@@ -7,11 +7,11 @@ walking -> key schedule -> AEAD -> HTTP/ALPN/certificate recovery -> checks.
 import pytest
 from hpack import Encoder
 
-from src.capture.flow_manager import create_flows
-from src.detection.consistency import run_all_checks
-from src.detection.scoring import compute_score, determine_verdict
-from src.fingerprinting.bundle import build_flow_fingerprint
-from src.fingerprinting.tls_decrypt import decrypt_flow, load_keylog, parse_keylog
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.detection.consistency import run_all_checks
+from crosslayer.detection.scoring import compute_score, determine_verdict
+from crosslayer.fingerprinting.bundle import build_flow_fingerprint
+from crosslayer.fingerprinting.tls_decrypt import decrypt_flow, load_keylog, parse_keylog
 from tests.tls_sessions import make_tls_session
 
 

@@ -13,8 +13,8 @@ import pytest
 from scapy.layers.inet import IP, TCP
 from scapy.packet import Raw
 
-from src.capture.flow_manager import create_flows
-from src.fingerprinting.http_fingerprint import (
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.fingerprinting.http_fingerprint import (
     analyze_http_headers,
     analyze_http_version,
     analyze_user_agent,
@@ -24,7 +24,7 @@ from src.fingerprinting.http_fingerprint import (
     extract_ja4h,
     find_http_request_bytes,
 )
-from src.fingerprinting.http_parser import parse_http_request
+from crosslayer.fingerprinting.http_parser import parse_http_request
 
 
 def _http_request_bytes(method="GET", path="/", version="1.1", headers=None, body=b""):

@@ -15,13 +15,13 @@ from scapy.layers.inet6 import IPv6, IPv6ExtHdrFragment, IPv6ExtHdrHopByHop, fra
 from scapy.layers.l2 import Ether
 from scapy.packet import Raw
 
-from src.capture.flow_manager import create_flows
-from src.capture.traffic_capture import defragment_ipv6
-from src.fingerprinting.bundle import build_flow_fingerprint
-from src.fingerprinting.tcp_stream import reassemble_stream
-from src.fingerprinting.tls_decrypt import decrypt_flow, load_keylog
-from src.fingerprinting.tls_records import find_record_boundary, iter_records, record_runs
-from src.models.flow import Direction, Flow, Protocol
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.capture.traffic_capture import defragment_ipv6
+from crosslayer.fingerprinting.bundle import build_flow_fingerprint
+from crosslayer.fingerprinting.tcp_stream import reassemble_stream
+from crosslayer.fingerprinting.tls_decrypt import decrypt_flow, load_keylog
+from crosslayer.fingerprinting.tls_records import find_record_boundary, iter_records, record_runs
+from crosslayer.models.flow import Direction, Flow, Protocol
 from tests.tls_sessions import CLIENT, make_tls_session
 
 

@@ -8,12 +8,12 @@ encrypt-then-MAC, SHA-1/SHA-384 MACs) and AES-CCM.
 
 import pytest
 
-from src.capture.flow_manager import create_flows
-from src.detection.consistency import check_server_choice_within_client_offer
-from src.fingerprinting.bundle import build_flow_fingerprint
-from src.fingerprinting.tls_decrypt import EXT_ENCRYPT_THEN_MAC, decrypt_flow, load_keylog, parse_keylog
-from src.fingerprinting.tls_fingerprint import analyze_server_hello
-from src.fingerprinting.tls_records import saw_hello_retry_request
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.detection.consistency import check_server_choice_within_client_offer
+from crosslayer.fingerprinting.bundle import build_flow_fingerprint
+from crosslayer.fingerprinting.tls_decrypt import EXT_ENCRYPT_THEN_MAC, decrypt_flow, load_keylog, parse_keylog
+from crosslayer.fingerprinting.tls_fingerprint import analyze_server_hello
+from crosslayer.fingerprinting.tls_records import saw_hello_retry_request
 from tests.openssl_cli_sessions import make_cli_session, requires_openssl
 
 pytestmark = requires_openssl

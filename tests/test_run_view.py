@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from src.dataset.scenarios import build_scenarios
-from src.detection.scoring import ScoringConfig
-from src.models.flow_fingerprint import FlowFingerprint
-from src.pipeline import run_pipeline
-from src.reporting.run_view import CheckRow, build_live_run_view, build_stored_run_view
-from src.reporting.subscores import mismatch_class, split_points
-from src.storage.results_db import ResultsDB
+from crosslayer.dataset.scenarios import build_scenarios
+from crosslayer.detection.scoring import ScoringConfig
+from crosslayer.models.flow_fingerprint import FlowFingerprint
+from crosslayer.pipeline import run_pipeline
+from crosslayer.reporting.run_view import CheckRow, build_live_run_view, build_stored_run_view
+from crosslayer.reporting.subscores import mismatch_class, split_points
+from crosslayer.storage.results_db import ResultsDB
 
 ROOT = Path(__file__).resolve().parent.parent
 FOXIO = ROOT / "tests/data/foxio_ja4/pcap/chrome-cloudflare-quic-with-secrets.pcapng"
@@ -24,10 +24,10 @@ def _demo_bundles():
 
 
 def _foxio_bundles():
-    from src.capture.flow_manager import create_flows
-    from src.capture.traffic_capture import load_pcap
-    from src.fingerprinting.bundle import build_flow_fingerprints
-    from src.fingerprinting.tls_decrypt import resolve_keylog
+    from crosslayer.capture.flow_manager import create_flows
+    from crosslayer.capture.traffic_capture import load_pcap
+    from crosslayer.fingerprinting.bundle import build_flow_fingerprints
+    from crosslayer.fingerprinting.tls_decrypt import resolve_keylog
 
     keylog, _ = resolve_keylog(str(FOXIO), None, use_embedded=True)
     return build_flow_fingerprints(list(create_flows(load_pcap(str(FOXIO))).values()), keylog)
@@ -118,9 +118,9 @@ def test_unattributed_flow_in_view():
 def test_run_view_imports_stay_out_of_core():
     # M4: labels (storage), the dataset builder/importer and the stored-label
     # evaluation never reach the decision path either.
-    banned = ("src.reporting.run_view", "src.reporting.subscores", "src.storage", "src.dataset.builder",
-              "src.dataset.import_labeled", "src.evaluation.corpus")
-    for path in (ROOT / "src/detection").glob("*.py"):
+    banned = ("crosslayer.reporting.run_view", "crosslayer.reporting.subscores", "crosslayer.storage", "crosslayer.dataset.builder",
+              "crosslayer.dataset.import_labeled", "crosslayer.evaluation.corpus")
+    for path in (ROOT / "crosslayer/detection").glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom) and node.module:
                 assert not node.module.startswith(banned), path
@@ -151,7 +151,7 @@ def test_behavior_includes_session_check_points(tmp_path):
 def test_os_check_split_sums_exactly(weights):
     """A moderate check over 3 layers doesn't divide evenly (20/3): the shares
     must still add up to the check's points exactly, not 20.01 or 16.66."""
-    from src.detection.scoring import _tidy
+    from crosslayer.detection.scoring import _tidy
     points = _tidy(20 * sum(weights.get(l, 1.0) for l in ("tcp", "tls", "http")) / 3)
     shares = split_points(points, ("tcp", "tls", "http"), weights)
     assert round(sum(shares.values()), 2) == points
@@ -183,7 +183,7 @@ def test_stored_view_of_v1_run_has_no_subscores(tmp_path):
 
 
 def test_unknown_run_raises_unknown_run(tmp_path):
-    from src.reporting.run_view import UnknownRun
+    from crosslayer.reporting.run_view import UnknownRun
     with ResultsDB(tmp_path / "r.db") as db:
         with pytest.raises(UnknownRun):
             build_stored_run_view(db, "0" * 32)
@@ -192,7 +192,7 @@ def test_unknown_run_raises_unknown_run(tmp_path):
 # ---- GUI M4: labels in the run view ------------------------------------------
 
 def test_session_labels_scope():
-    from src.reporting.run_view import session_labels
+    from crosslayer.reporting.run_view import session_labels
 
     assert session_labels({"label": "spoofed", "in_scope_sessions": ["a"]}, ["a", "b"]) == {"a": "spoofed"}
     assert session_labels({"label": "benign", "in_scope_sessions": None}, ["a", "b"]) == {"a": "benign", "b": "benign"}

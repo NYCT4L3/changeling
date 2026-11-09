@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { stageState, analyzeQuery, STAGE_MARK } = await import("../../src/gui/static/js/screens/run.js");
+const { stageState, analyzeQuery, STAGE_MARK } = await import("../../crosslayer/gui/static/js/screens/run.js");
 
 test("no job yet: everything pending", () => assert.equal(stageState("decide", null), "pending"));
 test("latest seen stage runs, earlier ones are done, later pending", () => {
@@ -34,7 +34,7 @@ test("analyze query carries the key-log token, or keylog=0", () => {
 });
 
 test("one persistent aria-live region; starting a run clears an old banner", async () => {
-  const { render } = await import("../../src/gui/static/js/screens/run.js");
+  const { render } = await import("../../crosslayer/gui/static/js/screens/run.js");
   let polls = 0;
   globalThis.fetch = async (url) => {
     const body = url === "/api/runs" ? { running_job: null, corpus: "ok" }
@@ -57,7 +57,7 @@ test("one persistent aria-live region; starting a run clears an old banner", asy
 
 // ---- M4: import labeled captures + one poller per job ----
 test("import button starts the job and shows its result (no navigation)", async () => {
-  const { render } = await import("../../src/gui/static/js/screens/run.js");
+  const { render } = await import("../../crosslayer/gui/static/js/screens/run.js");
   const posts = [];
   globalThis.fetch = async (url, opts = {}) => {
     if (opts.method === "POST") posts.push(url);
@@ -82,7 +82,7 @@ test("import button starts the job and shows its result (no navigation)", async 
 });
 
 test("repeat visits during a job share one poller and navigate once", async () => {
-  const { render } = await import("../../src/gui/static/js/screens/run.js");
+  const { render } = await import("../../crosslayer/gui/static/js/screens/run.js");
   let polls = 0;
   globalThis.fetch = async (url) => {
     const body = url === "/api/runs" ? { running_job: { job_id: "222222222222", kind: "analyze", stages: ["load"] }, corpus: "ok" }
@@ -101,7 +101,7 @@ test("repeat visits during a job share one poller and navigate once", async () =
 });
 
 test("a 409 shows the server's text, which names the running job", async () => {
-  const { render } = await import("../../src/gui/static/js/screens/run.js");
+  const { render } = await import("../../crosslayer/gui/static/js/screens/run.js");
   globalThis.fetch = async (url, opts = {}) => opts.method === "POST"
     ? { ok: false, status: 409, json: async () => ({ error: "A import job is already running. Wait for it to finish." }) }
     : { ok: true, status: 200, json: async () => ({ running_job: null, corpus: "ok" }) };
@@ -115,7 +115,7 @@ test("a 409 shows the server's text, which names the running job", async () => {
 
 // ---- M5: Live capture panel ----
 test("readiness problem renders fix lines as literal text", async () => {
-  const { liveReadinessView } = await import("../../src/gui/static/js/screens/run.js");
+  const { liveReadinessView } = await import("../../crosslayer/gui/static/js/screens/run.js");
   const node = liveReadinessView({ ok: false, problem: "no_permission", detail: "denied", fix_lines: ["a <b>", "c"], platform: "Linux" });
   const items = node.querySelectorAll("li");
   assert.equal(items.length, 2);
@@ -125,13 +125,13 @@ test("readiness problem renders fix lines as literal text", async () => {
 });
 
 test("readiness ok says where", async () => {
-  const { liveReadinessView } = await import("../../src/gui/static/js/screens/run.js");
+  const { liveReadinessView } = await import("../../crosslayer/gui/static/js/screens/run.js");
   assert.match(liveReadinessView({ ok: true, problem: null, fix_lines: [], platform: "Linux" }).textContent,
     /^Ready to capture on Linux/);
 });
 
 test("live status line copy", async () => {
-  const { liveStatusLine } = await import("../../src/gui/static/js/screens/run.js");
+  const { liveStatusLine } = await import("../../crosslayer/gui/static/js/screens/run.js");
   const s = { running: true, elapsed_s: 65, packets: 12345, windows: 3, last_pass_at: "2026-11-09T14:30:12Z", out_dir: "/w/live/x" };
   assert.equal(liveStatusLine(s), "Capturing · 1m 05s · 12,345 packets · 3 windows · last pass 14:30:12 UTC · folder /w/live/x");
   assert.equal(liveStatusLine({ ...s, keylog_warning: "can't read k" }),
@@ -141,7 +141,7 @@ test("live status line copy", async () => {
 });
 
 test("live start body validates like the server", async () => {
-  const { liveStartBody } = await import("../../src/gui/static/js/screens/run.js");
+  const { liveStartBody } = await import("../../crosslayer/gui/static/js/screens/run.js");
   const form = { iface: "wlo1", window_s: "30", horizon_min: "10", max_min: "60", filter: "tcp or udp", keylog_path: " ", store: true };
   assert.deepEqual(liveStartBody(form), { iface: "wlo1", window_s: 30, horizon_min: 10, max_min: 60, filter: "tcp or udp",
                                           keylog_path: "", store: true });
@@ -172,7 +172,7 @@ const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 const ctxStub = () => ({ go() {}, showError() {}, hideError() {}, viewRun: async () => {}, refreshRuns: async () => {} });
 
 test("Start is disabled when not ready", async () => {
-  const { render } = await import("../../src/gui/static/js/screens/run.js");
+  const { render } = await import("../../crosslayer/gui/static/js/screens/run.js");
   liveFetch({ ready: { ok: false, problem: "no_permission", fix_lines: ["x"], platform: "Linux" } });
   const root = document.createElement("div");
   render(root, ctxStub());
@@ -183,7 +183,7 @@ test("Start is disabled when not ready", async () => {
 });
 
 test("a running live job resumes: Stop enabled, status fetched", async () => {
-  const { render } = await import("../../src/gui/static/js/screens/run.js");
+  const { render } = await import("../../crosslayer/gui/static/js/screens/run.js");
   const calls = liveFetch({ ready: { ok: true, problem: null, fix_lines: [], platform: "Linux" },
                             runningJob: { job_id: "abcdefabcdef", kind: "live", stages: ["capture"], done: false } });
   const root = document.createElement("div");

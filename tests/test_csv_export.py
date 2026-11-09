@@ -7,10 +7,10 @@ from dataclasses import replace
 
 import pytest
 
-from src.detection.audit_log import append_result, read_log
-from src.models.flow_fingerprint import FlowFingerprint
-from src.pipeline import run_pipeline
-from src.reporting.csv_export import (
+from crosslayer.detection.audit_log import append_result, read_log
+from crosslayer.models.flow_fingerprint import FlowFingerprint
+from crosslayer.pipeline import run_pipeline
+from crosslayer.reporting.csv_export import (
     AUDIT_CSV_COLUMNS, FLOW_CSV_COLUMNS, audit_log_to_csv, flows_to_csv, safe_cell,
 )
 from tests.test_run_view import NOW, _demo_bundles, _view
@@ -80,7 +80,7 @@ def test_audit_csv(tmp_path):
 
 
 def test_audit_csv_malformed_line_is_value_error(tmp_path):
-    from src.reporting.csv_export import audit_log_to_csv
+    from crosslayer.reporting.csv_export import audit_log_to_csv
     log = tmp_path / "a.jsonl"
     log.write_text('{"kind": "flow"}\n\n[1, 2]\n', encoding="utf-8")
     with pytest.raises(ValueError, match="line 3"):

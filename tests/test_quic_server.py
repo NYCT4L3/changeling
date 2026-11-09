@@ -13,10 +13,10 @@ import struct
 from scapy.layers.inet import IP, UDP
 from scapy.packet import Raw
 
-from src.detection.consistency import check_server_choice_within_client_offer
-from src.fingerprinting.bundle import build_flow_fingerprint
-from src.fingerprinting.quic_crypto import derive_initial_secrets, derive_packet_protection_keys
-from src.fingerprinting.quic_fingerprint import (
+from crosslayer.detection.consistency import check_server_choice_within_client_offer
+from crosslayer.fingerprinting.bundle import build_flow_fingerprint
+from crosslayer.fingerprinting.quic_crypto import derive_initial_secrets, derive_packet_protection_keys
+from crosslayer.fingerprinting.quic_fingerprint import (
     crypto_frame_chunks,
     decrypt_quic_initial,
     extract_quic_client_hello,
@@ -24,7 +24,7 @@ from src.fingerprinting.quic_fingerprint import (
     extract_quic_server_hello,
     join_crypto_chunks,
 )
-from src.fingerprinting.tls_parser import parse_server_hello
+from crosslayer.fingerprinting.tls_parser import parse_server_hello
 from tests.test_quic_fingerprint import (
     _apply_header_protection,
     _build_fake_client_hello_handshake_bytes,

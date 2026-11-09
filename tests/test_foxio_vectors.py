@@ -21,10 +21,10 @@ from pathlib import Path
 
 import pytest
 
-from src.capture.flow_manager import create_flows
-from src.capture.traffic_capture import load_pcap
-from src.fingerprinting.bundle import build_flow_fingerprint
-from src.fingerprinting.tls_decrypt import resolve_keylog
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.capture.traffic_capture import load_pcap
+from crosslayer.fingerprinting.bundle import build_flow_fingerprint
+from crosslayer.fingerprinting.tls_decrypt import resolve_keylog
 
 DATA = Path(__file__).parent / "data" / "foxio_ja4"
 EXPECTED = json.loads((DATA / "expected.json").read_text())

@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from scapy.all import rdpcap
 
-from src.capture import live
-from src.capture.live import (Interface, fix_lines_for, horizon_files, load_packets, parse_interfaces,
+from crosslayer.capture import live
+from crosslayer.capture.live import (Interface, fix_lines_for, horizon_files, load_packets, parse_interfaces,
                               ring_files)
-from src.capture.traffic_capture import load_pcap, prepare_packets, read_packets_tolerant
+from crosslayer.capture.traffic_capture import load_pcap, prepare_packets, read_packets_tolerant
 
 ROOT = Path(__file__).resolve().parent.parent
 CAPTURE = ROOT / "capture.pcap"
@@ -124,7 +124,7 @@ import time
 
 from scapy.all import wrpcap
 
-from src.capture.live import LiveCapture, LiveCaptureError, capture_readiness
+from crosslayer.capture.live import LiveCapture, LiveCaptureError, capture_readiness
 
 FAKE = [sys.executable, str(Path(__file__).resolve().parent / "fake_dumpcap.py")]
 
@@ -221,9 +221,9 @@ def test_argv_is_a_list_with_the_exact_iface(fake_env, tmp_path):
 
 # ---------------------------------------------------------------- the live session loop
 
-from src.capture.flow_manager import create_flows
-from src.capture.live import LiveResult, LiveStats, read_keylog_safely, run_live_session
-from src.pipeline import run_pipeline_from_flows
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.capture.live import LiveResult, LiveStats, read_keylog_safely, run_live_session
+from crosslayer.pipeline import run_pipeline_from_flows
 
 
 def _start(tmp_path, **kw):

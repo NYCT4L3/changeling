@@ -5,16 +5,16 @@ import datetime
 from scapy.layers.dns import DNS, DNSQR, DNSRR
 from scapy.layers.inet import IP, TCP, UDP
 
-from src.capture.flow_manager import create_flows
-from src.detection.consistency import (
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.detection.consistency import (
     check_client_ttl_is_stable,
     check_grease_usage_is_consistent,
     check_server_choice_within_client_offer,
     check_sni_destination_matches_dns,
     check_tls13_offer_is_coherent,
 )
-from src.fingerprinting.bundle import build_flow_fingerprints
-from src.models.flow_fingerprint import FlowFingerprint
+from crosslayer.fingerprinting.bundle import build_flow_fingerprints
+from crosslayer.models.flow_fingerprint import FlowFingerprint
 
 GREASE = 0x0A0A
 CHROME_LIKE = dict(
@@ -219,7 +219,7 @@ def test_expired_dns_answer_is_not_used_against_the_connection():
 
 
 def test_chain_ttl_is_the_shortest_record():
-    from src.fingerprinting.dns_correlation import collect_dns_answers
+    from crosslayer.fingerprinting.dns_correlation import collect_dns_answers
     flows = create_flows(_dns_pair_ttl(100.0, "1.2.3.4", ttl=40)).values()
     ((_when, ip, ttl),) = collect_dns_answers(flows)[("10.0.0.1", "example.com")]
     assert (ip, ttl) == ("1.2.3.4", 40)

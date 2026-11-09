@@ -1,7 +1,7 @@
 """Unit tests for scoring.py: compute_score() and determine_verdict()."""
 
-from src.detection.consistency import CheckResult
-from src.detection.scoring import compute_score, determine_verdict
+from crosslayer.detection.consistency import CheckResult
+from crosslayer.detection.scoring import compute_score, determine_verdict
 
 
 def _result(name, applicable, passed, severity="critical"):

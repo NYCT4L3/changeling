@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crosslayer-detector"
+version = "0.1.0"
+description = "Passive detector of fingerprint impersonation: checks whether a network flow's own layers (TCP, TLS, HTTP, certificate, DNS) agree with each other."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "NYCT4L3" }]
+keywords = ["ja4", "tls", "fingerprinting", "network-security", "pcap"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Monitoring",
+]
+dependencies = [
+    "scapy>=2.5.0",
+    "cryptography>=42.0.0",
+    "hpack>=4.0.0",
+    "brotli>=1.1.0",
+    "PyYAML>=6.0",
+    "matplotlib>=3.8.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+crosslayer = "crosslayer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["crosslayer*"]
+
+[tool.setuptools.package-data]
+crosslayer = ["config/*.yaml", "gui/static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

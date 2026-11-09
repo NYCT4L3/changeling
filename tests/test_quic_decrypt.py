@@ -18,16 +18,16 @@ from hpack.huffman_constants import REQUEST_CODES, REQUEST_CODES_LENGTH
 from scapy.layers.inet import IP, UDP
 from scapy.packet import Raw
 
-from src.capture.flow_manager import create_flows
-from src.capture.traffic_capture import load_pcap
-from src.detection.consistency import (
+from crosslayer.capture.flow_manager import create_flows
+from crosslayer.capture.traffic_capture import load_pcap
+from crosslayer.detection.consistency import (
     check_alpn_matches_observed_http_version,
     check_certificate_cn_matches_requested_host,
     run_all_checks,
 )
-from src.fingerprinting.bundle import build_flow_fingerprint, build_flow_fingerprints
-from src.fingerprinting.http3_parser import STATIC_TABLE, decode_field_section, first_request_headers, parse_encoder_stream
-from src.fingerprinting.quic_decrypt import (
+from crosslayer.fingerprinting.bundle import build_flow_fingerprint, build_flow_fingerprints
+from crosslayer.fingerprinting.http3_parser import STATIC_TABLE, decode_field_section, first_request_headers, parse_encoder_stream
+from crosslayer.fingerprinting.quic_decrypt import (
     FrameData,
     QuicKeys,
     _decrypt_direction,
@@ -36,12 +36,12 @@ from src.fingerprinting.quic_decrypt import (
     unprotect_and_open,
     walk_frames,
 )
-from src.fingerprinting.tls_decrypt import (
+from crosslayer.fingerprinting.tls_decrypt import (
     _decompress_certificate,
     read_pcapng_secrets,
     resolve_keylog,
 )
-from src.models.flow_fingerprint import FlowFingerprint
+from crosslayer.models.flow_fingerprint import FlowFingerprint
 from tests.test_foxio_vectors import DATA
 
 CHROME_QUIC = DATA / "pcap" / "chrome-cloudflare-quic-with-secrets.pcapng"
@@ -273,7 +273,7 @@ def test_real_chrome_brotli_certificate_is_read_on_tcp_and_quic():
 def test_quic_flow_without_keylog_entry_is_not_decrypted():
     _keylog, _embedded, flows = _chrome_quic()
     quic = next(f for f in flows if f.protocol.value == "udp")
-    from src.fingerprinting.tls_decrypt import parse_keylog
+    from crosslayer.fingerprinting.tls_decrypt import parse_keylog
     assert decrypt_quic_flow(quic, parse_keylog("CLIENT_RANDOM " + "00" * 32 + " " + "11" * 48)) is None
 
 

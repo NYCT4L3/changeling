@@ -23,9 +23,9 @@ from cryptography.x509.oid import NameOID
 from scapy.layers.inet import IP, TCP, UDP
 from scapy.packet import Raw
 
-from src.fingerprinting.bundle import build_flow_fingerprint
-from src.fingerprinting.quic_crypto import derive_initial_secrets, derive_packet_protection_keys
-from src.models.flow import Flow, Protocol
+from crosslayer.fingerprinting.bundle import build_flow_fingerprint
+from crosslayer.fingerprinting.quic_crypto import derive_initial_secrets, derive_packet_protection_keys
+from crosslayer.models.flow import Flow, Protocol
 
 CLIENT_IP, CLIENT_PORT = "10.0.0.5", 51234
 SERVER_IP, SERVER_PORT = "93.184.216.34", 443
@@ -374,7 +374,7 @@ def test_to_dict_is_json_serializable():
     
 
 def test_plain_udp_flow_is_not_labelled_http3():
-    from src.capture.flow_manager import create_flows
+    from crosslayer.capture.flow_manager import create_flows
     dns = IP(src="10.0.0.1", dst="8.8.8.8") / UDP(sport=53000, dport=53) / Raw(load=b"\x12\x34\x01\x00")
     dns.time = 1.0
     bundle = build_flow_fingerprint(next(iter(create_flows([dns]).values())))
@@ -396,7 +396,7 @@ def test_bundle_to_dict_has_new_fields():
 
 
 def test_certificate_signature_fields_in_bundle(tmp_path):
-    from src.capture.flow_manager import create_flows
+    from crosslayer.capture.flow_manager import create_flows
     from tests.tls_sessions import make_tls_session
 
     session = make_tls_session(tmp_path, version="1.2")

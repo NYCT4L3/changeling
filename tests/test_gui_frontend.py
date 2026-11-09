@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-STATIC = ROOT / "src" / "gui" / "static"
+STATIC = ROOT / "crosslayer" / "gui" / "static"
 FORBIDDEN = ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "DOMParser",
              "createContextualFragment", "setHTMLUnsafe", "parseHTMLUnsafe", "srcdoc")
 
@@ -122,15 +122,15 @@ def live_server_after_hostile_run(tmp_path, monkeypatch):
     import threading
     from http.server import ThreadingHTTPServer
 
-    from src.gui.jobs import JobRunner
-    from src.gui.server import make_handler
-    from src.gui.service import Dashboard
+    from crosslayer.gui.jobs import JobRunner
+    from crosslayer.gui.server import make_handler
+    from crosslayer.gui.service import Dashboard
     from tests.test_gui_server import _fake_analyze
 
     import json
     from dataclasses import replace
 
-    from src.dataset.scenarios import build_scenarios
+    from crosslayer.dataset.scenarios import build_scenarios
     from tests.test_gui_server import _fake_analyze_bundles
 
     bundles = list(next(s for s in build_scenarios() if s.scenario_id == "spoof_sni_host_mismatch").bundles)
@@ -178,8 +178,8 @@ def test_run_screen_resumes_a_running_job(tmp_path, monkeypatch):
     """Reloading (or coming back to) the Run screen while a job runs shows its stages and disables the buttons."""
     import threading
 
-    import src.gui.server as server_mod
-    from src.gui.server import create_server
+    import crosslayer.gui.server as server_mod
+    from crosslayer.gui.server import create_server
     from tests.test_gui_server import _post
 
     gate = threading.Event()
@@ -230,10 +230,10 @@ def test_history_m4_tools_render_hostile_label_as_text(tmp_path, monkeypatch):
     import threading
     from http.server import ThreadingHTTPServer
 
-    from src.gui.jobs import JobRunner
-    from src.gui.server import make_handler
-    from src.gui.service import Dashboard
-    from src.storage.results_db import ResultsDB
+    from crosslayer.gui.jobs import JobRunner
+    from crosslayer.gui.server import make_handler
+    from crosslayer.gui.service import Dashboard
+    from crosslayer.storage.results_db import ResultsDB
     from tests.test_gui_server import _fake_analyze
 
     _fake_analyze(monkeypatch)
@@ -261,7 +261,7 @@ def test_run_screen_shows_the_live_capture_panel(tmp_path, monkeypatch):
     import sys
     import threading
 
-    from src.gui.server import create_server
+    from crosslayer.gui.server import create_server
 
     monkeypatch.delenv("FAKE_DUMPCAP_MODE", raising=False)
     fake = [sys.executable, str(Path(__file__).resolve().parent / "fake_dumpcap.py")]

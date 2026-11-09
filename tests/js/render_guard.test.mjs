@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom_shim.mjs";
 installDom();
-const { makeScreenRenderer } = await import("../../src/gui/static/js/render_guard.js");
+const { makeScreenRenderer } = await import("../../crosslayer/gui/static/js/render_guard.js");
 
 test("a slow screen never draws into the screen that replaced it", async () => {
   const host = document.createElement("div");
