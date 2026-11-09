@@ -476,6 +476,22 @@ def create_server(workdir: Path, port: int = 8765, results_db_path=None, labels_
     return server
 
 
+def install_shutdown_handler(shutdown, signal_module=signal) -> bool:
+    """Run `shutdown` (stop a live capture) when the process is asked to
+    terminate, then exit. Returns whether the handler could be installed.
+
+    SIGTERM is what `kill`, systemd and a closing terminal send on POSIX. On
+    Windows the constant exists but the signal is only ever raised by the
+    process itself, and `signal.signal` refuses when not called from the main
+    thread; in every such case the `atexit` hook and Ctrl+C still stop the
+    capture, so failing to install this handler is not an error."""
+    try:
+        signal_module.signal(signal_module.SIGTERM, lambda *_: (shutdown(), sys.exit(0)))
+    except (ValueError, AttributeError, OSError):
+        return False
+    return True
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="crosslayer gui")
     parser.add_argument("--port", type=int, default=8765)
@@ -490,8 +506,7 @@ def main(argv=None) -> int:
         return 2
     # dumpcap is our child: never leave it capturing after the server goes away.
     atexit.register(server.dashboard.shutdown_live)
-    if hasattr(signal, "SIGTERM"):
-        signal.signal(signal.SIGTERM, lambda *_: (server.dashboard.shutdown_live(), sys.exit(0)))
+    install_shutdown_handler(server.dashboard.shutdown_live)
     url = f"http://localhost:{server.server_address[1]}/"
     print(f"Dashboard running at {url}  (Ctrl+C to stop)")
     if not args.no_browser:

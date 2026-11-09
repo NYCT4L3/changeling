@@ -279,7 +279,10 @@ class Dashboard:
         self._expire_keylogs()
         token = secrets.token_hex(8)
         path = self.keylog_file(token)
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        # Owner-only on POSIX. Windows ignores the mode bits; there the file is
+        # protected by living in the per-user work folder. O_BINARY exists only
+        # on Windows, where os.open would otherwise translate newlines.
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
         return {"ok": True, "entries": entries, "token": token}

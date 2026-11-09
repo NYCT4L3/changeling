@@ -17,6 +17,7 @@ config and never mutate their input.
 
 import copy
 import os
+import tempfile
 import re
 from pathlib import Path
 from typing import Any, Union
@@ -276,7 +277,28 @@ def update_configuration_file(path: Union[str, Path], values: dict) -> dict:
         raise ConfigError(f"{names}: could not be written into {path} without changing other settings "
                           "(unusual layout: flow style, quoted keys or duplicate sections?); edit the file by hand")
     load_scoring_config(config)   # whole-config validation (e.g. min_applicable_checks >= 1)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
+    _replace_text_atomically(path, text)
     return settings_view(config)
+
+
+def _replace_text_atomically(path: Path, text: str) -> None:
+    """Publish `text` as `path` in one step, so a reader never sees half a file.
+
+    The temporary file has a unique name (two saves at once never share one)
+    and sits in the same folder as the target, so `os.replace` is a rename on
+    one filesystem: atomic on POSIX and on Windows. On Windows the rename
+    fails with PermissionError while another program holds the file open;
+    the temporary file is removed and the error is raised, leaving the old
+    configuration in place."""
+    handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", dir=path.parent,
+                                         prefix=path.name + ".", suffix=".tmp", delete=False)
+    try:
+        with handle:
+            handle.write(text)
+        os.replace(handle.name, path)
+    except BaseException:
+        try:
+            os.unlink(handle.name)
+        except OSError:
+            pass
+        raise
