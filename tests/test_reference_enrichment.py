@@ -20,7 +20,7 @@ from crosslayer.reference.reference_refresh import (
 
 JA4T = "64240_2-1-3-1-1-4_1460_8"
 BASE = datetime.datetime(2026, 1, 1, 12, 0, 0)
-SEED = Path(__file__).resolve().parent.parent / "data" / "reference_table.json"
+SEED = Path(__file__).resolve().parent.parent / "crosslayer" / "reference" / "reference_table.json"
 DETECTION_DIR = Path(__file__).resolve().parent.parent / "crosslayer" / "detection"
 
 

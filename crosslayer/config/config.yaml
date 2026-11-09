@@ -52,7 +52,7 @@ reference_table:
   # scoring.py, spoofing_detector.py) must produce correct verdicts with this
   # entirely disabled. See crosslayer/detection/reference_enrichment.py for the boundary.
   enrichment_enabled: true
-  path: data/reference_table.json
+  path: crosslayer/reference/reference_table.json
   auto_refresh: true
   refresh_interval_days: 14
   refresh_source: self_captured   # self_captured | external_feed

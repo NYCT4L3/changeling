@@ -3,7 +3,7 @@ Week 11 -- command-line front end.
 
   python -m crosslayer.cli analyze capture.pcap [--keylog sslkeys.log] [--audit A.jsonl] [--report R.md]
                                          [--llm [--llm-redact] [--llm-model M]] [--db data/results.db | --no-db]
-                                         [--config crosslayer/config/config.yaml] [--reference data/reference_table.json]
+                                         [--config crosslayer/config/config.yaml] [--reference crosslayer/reference/reference_table.json]
   python -m crosslayer.cli demo [--audit A.jsonl] [--report R.md] [--llm] [--db D.sqlite]
                                                                  (synthetic labeled scenarios; no capture needed)
   python -m crosslayer.cli evaluate-captures [captures/labels.yaml] [--strict] [--config C.yaml]
@@ -32,7 +32,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Optional
 
-from crosslayer.config_manager.config_loader import DEFAULT_CONFIG_PATH
+from crosslayer import paths
 from crosslayer.dataset.scenarios import build_scenarios
 from crosslayer.detection.audit_log import verify_log
 from crosslayer.detection.session_grouping import group_into_sessions
@@ -41,7 +41,13 @@ from crosslayer.pipeline import run_pipeline
 from crosslayer.reporting.explanation import unattributed_note
 
 
-DEFAULT_DB = Path("data/results.db")
+# None = "ask crosslayer.paths at the moment of use" (a checkout's data/, the
+# per-user folder when installed, or CROSSLAYER_HOME). Tests set a path here.
+DEFAULT_DB: Optional[Path] = None
+
+
+def _default_db() -> Path:
+    return Path(DEFAULT_DB) if DEFAULT_DB is not None else paths.results_db()
 
 
 def _print_results(out, label_lookup=None, flow_names=None) -> None:
@@ -89,6 +95,7 @@ def _pipeline_options(args, default_db: Optional[Path]) -> dict:
     if db_path is not None:
         from crosslayer.storage.results_db import ResultsDB
 
+        paths.ensure_dir(Path(db_path).parent)
         options["results_db"] = ResultsDB(db_path)
     return options
 
@@ -125,7 +132,7 @@ def _analyze_path(args, pcap_path: str, extra_keylog=None) -> int:
     packets = load_pcap(pcap_path)
     flows = list(create_flows(packets).values())
     bundles = build_flow_fingerprints(flows, keylog)
-    options = _pipeline_options(args, DEFAULT_DB)
+    options = _pipeline_options(args, _default_db())
     try:
         out = run_pipeline(bundles, audit_path=args.audit, report_path=args.report, source=str(pcap_path),
                            keylog_used=keylog is not None, **options)
@@ -184,7 +191,7 @@ def _cmd_live_capture(args) -> int:
         print("error: Wireshark's dumpcap was not found; run `python -m crosslayer.cli check-capture`", file=sys.stderr)
         return 2
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = Path(args.out_dir) if args.out_dir else Path("data") / "live" / stamp
+    out_dir = Path(args.out_dir) if args.out_dir else paths.live_dir() / stamp
     capture = live.LiveCapture(command, args.iface, out_dir, window_s=args.window, max_minutes=args.max_minutes,
                                capture_filter=args.filter)
     try:
@@ -294,7 +301,7 @@ def _cmd_import_labeled(args) -> int:
     except LabelsError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    path = Path(args.db) if args.db else DEFAULT_DB
+    path = Path(args.db) if args.db else _default_db()
     try:
         db = ResultsDB(path)
     except (sqlite3.DatabaseError, RuntimeError) as exc:
@@ -322,7 +329,7 @@ def _cmd_build_dataset(args) -> int:
     if not 0 <= args.test_fraction <= 0.9:
         print("error: --test-fraction must be between 0 and 0.9", file=sys.stderr)
         return 2
-    path = Path(args.db) if args.db else DEFAULT_DB
+    path = Path(args.db) if args.db else _default_db()
     if not path.is_file():
         print(f"error: results database not found: {path} (analyze or import-labeled first)", file=sys.stderr)
         return 2
@@ -350,7 +357,7 @@ def _cmd_build_dataset(args) -> int:
 def _cmd_db_summary(args) -> int:
     from crosslayer.storage.results_db import ResultsDB
 
-    path = Path(args.db) if args.db else DEFAULT_DB
+    path = Path(args.db) if args.db else _default_db()
     if not path.is_file():
         print(f"error: results database not found: {path}", file=sys.stderr)
         return 2
@@ -404,7 +411,7 @@ def _cmd_export_csv(args) -> int:
     from crosslayer.reporting.run_view import build_stored_run_view
     from crosslayer.storage.results_db import ResultsDB
 
-    path = Path(args.db) if args.db else DEFAULT_DB
+    path = Path(args.db) if args.db else _default_db()
     if not path.is_file():   # ResultsDB() would create an empty one
         print(f"error: results database not found: {path}", file=sys.stderr)
         return 2
@@ -422,6 +429,10 @@ def _cmd_export_csv(args) -> int:
     return 0
 
 
+CONFIG_HELP = "scoring thresholds/weights YAML (default: your configuration file, see `setup`)"
+DB_HELP = "your results database, see `setup`"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m crosslayer.cli", description="Cross-layer fingerprint impersonation detector")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -429,7 +440,7 @@ def build_parser() -> argparse.ArgumentParser:
     def common(p):
         p.add_argument("--audit")
         p.add_argument("--report", help="Markdown report path; charts go in <name>_graphs/ next to it")
-        p.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="scoring thresholds/weights YAML")
+        p.add_argument("--config", default=None, help=CONFIG_HELP)
         p.add_argument("--llm", action="store_true", help="have a local Ollama model write explanations (needs `ollama serve`)")
         p.add_argument("--llm-model", default=None, help="Ollama model (default qwen2.5:14b; qwen2.5:7b-instruct-q4_K_M is ~3x faster, less accurate)")
         p.add_argument("--llm-redact", action="store_true", help="replace IP addresses before sending to the LLM")
@@ -441,7 +452,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--keylog", help="SSLKEYLOGFILE for decrypting your own TLS traffic")
     a.add_argument("--no-embedded-keys", action="store_true",
                    help="ignore TLS secrets embedded in a pcapng file (used automatically otherwise)")
-    a.add_argument("--no-db", action="store_true", help=f"don't store this run (default store: {DEFAULT_DB})")
+    a.add_argument("--no-db", action="store_true", help="don't store this run (default store: " + DB_HELP + ")")
     a.add_argument("--reference", help="optional reference table JSON; adds labels only, never changes verdicts")
     a.set_defaults(func=_cmd_analyze)
 
@@ -457,7 +468,7 @@ def build_parser() -> argparse.ArgumentParser:
     lc.add_argument("--filter", default="tcp or udp", help="capture filter (BPF), default 'tcp or udp'")
     lc.add_argument("--keylog", help="SSLKEYLOGFILE being written by your browser (re-read every window)")
     lc.add_argument("--out-dir", help="capture folder (default data/live/<UTC stamp>; kept afterwards)")
-    lc.add_argument("--no-db", action="store_true", help=f"don't store the final run (default store: {DEFAULT_DB})")
+    lc.add_argument("--no-db", action="store_true", help="don't store the final run (default store: " + DB_HELP + ")")
     common(lc)
     lc.set_defaults(func=_cmd_live_capture)
 
@@ -468,18 +479,18 @@ def build_parser() -> argparse.ArgumentParser:
     e = sub.add_parser("evaluate-captures", help="score the detector on labeled real captures")
     e.add_argument("labels", nargs="?", default="captures/labels.yaml")
     e.add_argument("--strict", action="store_true", help="count only FLAGGED as an alert")
-    e.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="scoring thresholds/weights YAML")
+    e.add_argument("--config", default=None, help=CONFIG_HELP)
     e.set_defaults(func=_cmd_evaluate_captures)
 
     i = sub.add_parser("import-labeled", help="analyze the labeled captures and store them WITH their labels")
     i.add_argument("labels", nargs="?", default="captures/labels.yaml")
-    i.add_argument("--db", help=f"results database (default {DEFAULT_DB})")
+    i.add_argument("--db", help="results database (default: " + DB_HELP + ")")
     i.add_argument("--audit", help="audit log (JSONL) to append to")
-    i.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="scoring thresholds/weights YAML")
+    i.add_argument("--config", default=None, help=CONFIG_HELP)
     i.set_defaults(func=_cmd_import_labeled)
 
     b = sub.add_parser("build-dataset", help="build a train/test dataset (CSV/JSONL) from the stored runs")
-    b.add_argument("--db", help=f"results database (default {DEFAULT_DB})")
+    b.add_argument("--db", help="results database (default: " + DB_HELP + ")")
     b.add_argument("-o", "--output", default="reports/dataset", help="output folder (default reports/dataset)")
     b.add_argument("--format", choices=("csv", "jsonl", "both"), default="both")
     b.add_argument("--seed", type=int, default=42)
@@ -494,7 +505,7 @@ def build_parser() -> argparse.ArgumentParser:
     x = sub.add_parser("export-csv", help="export a stored run's flows, or an audit log, as CSV")
     x.add_argument("kind", choices=("flows", "audit"))
     x.add_argument("source", nargs="?", help="audit: the audit log (JSONL) to export")
-    x.add_argument("--db", help=f"flows: results database (default {DEFAULT_DB})")
+    x.add_argument("--db", help="flows: results database (default: " + DB_HELP + ")")
     x.add_argument("--run", default="latest", help="flows: run id, or 'latest' (default)")
     x.add_argument("-o", "--output", help="output file (default: stdout)")
     x.set_defaults(func=_cmd_export_csv)
@@ -507,7 +518,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    try:
+        if getattr(args, "config", "") is None:
+            args.config = str(paths.ensure_user_config())
+        return args.func(args)
+    except paths.PathsError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

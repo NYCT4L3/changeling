@@ -17,6 +17,14 @@ def _isolated_results_db(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolated_home(tmp_path, monkeypatch):
+    """Every default location (crosslayer.paths) resolves inside tmp_path, so
+    a code path that forgets the redirects above still cannot reach the real
+    data/ folder, the real configuration or the user's home."""
+    monkeypatch.setenv("CROSSLAYER_HOME", str(tmp_path / "home"))
+
+
+@pytest.fixture(autouse=True)
 def _isolated_config(tmp_path, monkeypatch):
     """The GUI's Settings drawer writes crosslayer/config/config.yaml; tests write a tmp
     copy instead."""

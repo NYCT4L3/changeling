@@ -20,7 +20,7 @@ from crosslayer.detection.scoring import DEFAULT_SCORING, FLAGGED_MIN_SCORE, SEV
 
 def test_load_configuration():
     config = load_configuration(DEFAULT_CONFIG_PATH)
-    assert config["reference_table"]["path"] == "data/reference_table.json"
+    assert config["reference_table"]["path"] == "crosslayer/reference/reference_table.json"
     assert "thresholds" in config and "weights" in config
 
 

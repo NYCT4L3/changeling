@@ -84,7 +84,7 @@ def test_analyze_reports_unattributed_flows(monkeypatch, capsys, tmp_path):
 def test_analyze_with_reference_adds_labels_without_changing_verdict(monkeypatch, capsys, tmp_path):
     bundles = list(next(s for s in build_scenarios() if s.scenario_id == "benign_chrome_http1").bundles)[:1]
     _fake_capture(monkeypatch, bundles)
-    assert main(["analyze", str(_touch(tmp_path)), "--reference", str(ROOT / "data" / "reference_table.json")]) == 0
+    assert main(["analyze", str(_touch(tmp_path)), "--reference", str(ROOT / "crosslayer" / "reference" / "reference_table.json")]) == 0
     out = capsys.readouterr().out
     assert "CONSISTENT" in out and "Windows 11 TCP stack" in out
 
@@ -240,3 +240,27 @@ def test_live_capture_start_failure_exits_1(fake_dumpcap, capsys, tmp_path):
     fake_dumpcap.setenv("FAKE_DUMPCAP_MODE", "badfilter")
     assert main(_live_args(tmp_path, "--no-db", "--filter", "tcp port nope")) == 1
     assert "Invalid capture filter" in capsys.readouterr().err
+
+
+def test_cli_reports_unwritable_home_without_traceback(tmp_path, monkeypatch, capsys):
+    """Review focus: a data folder that cannot be created is one clear line
+    naming the folder and CROSSLAYER_HOME, exit 2 -- never a traceback."""
+    blocker = tmp_path / "a-file"
+    blocker.write_text("x", encoding="utf-8")
+    monkeypatch.setenv("CROSSLAYER_HOME", str(blocker / "below"))
+    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
+    assert main(["analyze", str(pcap)]) == 2
+    err = capsys.readouterr().err
+    assert str(blocker / "below") in err and "CROSSLAYER_HOME" in err
+    assert "Traceback" not in err
+
+
+def test_default_database_follows_crosslayer_home(tmp_path, monkeypatch, capsys):
+    home = tmp_path / "hö me"
+    monkeypatch.setenv("CROSSLAYER_HOME", str(home))
+    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
+    assert main(["analyze", str(pcap)]) == 0
+    assert (home / "data" / "results.db").is_file()
+    assert (home / "config.yaml").is_file()

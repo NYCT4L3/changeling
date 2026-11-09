@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import parse_qs, unquote, urlparse
 
+from crosslayer import paths
 from crosslayer.gui.jobs import Busy, JobRunner
 from crosslayer.gui.service import KEYLOG_TOKEN_RE, MAX_KEYLOG_BYTES, Dashboard, ReadOnlyLabel, UnknownLog
 from crosslayer.reporting.run_view import UnknownRun
@@ -478,10 +479,15 @@ def create_server(workdir: Path, port: int = 8765, results_db_path=None, labels_
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m crosslayer.gui.server")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--workdir", default="out/gui")
+    parser.add_argument("--workdir", default=None,
+                        help="folder for uploads, audit logs and reports (default: see `crosslayer setup`)")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args(argv)
-    server = create_server(Path(args.workdir), args.port)
+    try:
+        server = create_server(Path(args.workdir) if args.workdir else paths.gui_workdir(), args.port)
+    except paths.PathsError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     # dumpcap is our child: never leave it capturing after the server goes away.
     atexit.register(server.dashboard.shutdown_live)
     if hasattr(signal, "SIGTERM"):

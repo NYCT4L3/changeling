@@ -37,7 +37,7 @@ crosslayer = "crosslayer.cli:main"
 include = ["crosslayer*"]
 
 [tool.setuptools.package-data]
-crosslayer = ["config/*.yaml", "gui/static/**/*"]
+crosslayer = ["config/*.yaml", "reference/*.json", "gui/static/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

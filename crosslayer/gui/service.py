@@ -21,17 +21,19 @@ from pathlib import Path
 from typing import Optional
 
 from crosslayer.config_manager.config_loader import load_scoring_config_from_file
+from crosslayer import paths
 from crosslayer.dataset.scenarios import build_scenarios
 from crosslayer.detection.audit_log import verify_log
 from crosslayer.evaluation.metrics import EvaluationReport, evaluate
 from crosslayer.pipeline import PipelineOutput, run_pipeline
 from crosslayer.reporting.explanation import unattributed_note
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_REFERENCE = PROJECT_ROOT / "data" / "reference_table.json"
-DEFAULT_RESULTS_DB = PROJECT_ROOT / "data" / "results.db"
-DEFAULT_LABELS = PROJECT_ROOT / "captures" / "labels.yaml"
-DEFAULT_CONFIG_PATH = PROJECT_ROOT / "crosslayer" / "config" / "config.yaml"
+# None = "ask crosslayer.paths at the moment of use" (a checkout's own folders,
+# the per-user folders when installed, or CROSSLAYER_HOME). Tests set paths here.
+DEFAULT_RESULTS_DB: Optional[Path] = None
+DEFAULT_CONFIG_PATH: Optional[Path] = None
+# Labeled captures are a source-checkout workflow: relative to where the GUI was started.
+DEFAULT_LABELS = Path("captures") / "labels.yaml"
 SYNTHETIC_CAVEAT = "Synthetic labeled scenarios: this checks the rule logic, not real-world accuracy."
 REAL_CAVEAT = ("All real captures come from one Linux laptop, and the attacks were built to hit these checks. "
                "This shows the checks work on real traffic; it is not a real-world detection rate.")
@@ -151,13 +153,13 @@ class Dashboard:
 
     def __init__(self, workdir: Path, results_db_path=None, labels_path=None, config_path=None, dumpcap=None):
         # Read at call time, not import time, so tests can redirect the default.
-        self.config_path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
+        self.config_path = Path(config_path or DEFAULT_CONFIG_PATH or paths.ensure_user_config())
         self.labels_path = Path(labels_path) if labels_path else DEFAULT_LABELS
         self.real_evaluation_result = None   # last real-capture evaluation (memory only; never stored)
         self.workdir = Path(workdir)
-        self.workdir.mkdir(parents=True, exist_ok=True)
+        paths.ensure_dir(self.workdir)
         self.audit_path = self.workdir / "audit.jsonl"
-        self.results_db_path = Path(results_db_path) if results_db_path else DEFAULT_RESULTS_DB
+        self.results_db_path = Path(results_db_path or DEFAULT_RESULTS_DB or paths.results_db())
         self.last_report = ""
         # The latest finished run as a RunView (display only). Demo runs are
         # never stored, so this is how /api/runs/current reaches them.
@@ -344,7 +346,7 @@ class Dashboard:
         lookup = None
         if use_reference:
             from crosslayer.cli import _label_lookup_factory
-            lookup = _label_lookup_factory(str(DEFAULT_REFERENCE), bundles)
+            lookup = _label_lookup_factory(str(paths.reference_table()), bundles)
 
         note = f"Loaded {len(packets)} packets, {len(flows)} flows."
         if embedded is not None:
