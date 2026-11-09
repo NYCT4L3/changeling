@@ -8,7 +8,9 @@ version = "0.1.0"
 description = "Passive detector of fingerprint impersonation: checks whether a network flow's own layers (TCP, TLS, HTTP, certificate, DNS) agree with each other."
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
+# Our own code is MIT. The wheel also carries implementations of FoxIO's JA4 (BSD 3-Clause)
+# and JA4+ (FoxIO License 1.1, non-commercial) methods and an OFL font; see NOTICE.
+license = "MIT AND BSD-3-Clause AND LicenseRef-FoxIO-1.1 AND OFL-1.1"
 license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
 authors = [{ name = "NYCT4L3" }]
 keywords = ["ja4", "tls", "fingerprinting", "network-security", "pcap"]

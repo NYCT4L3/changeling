@@ -8,10 +8,10 @@ are mutually consistent.
 > "Do the characteristics of this connection agree with each other?"
 
 - IP address is **never** treated as device/user identity (NAT, VPNs, proxies share IPs).
-- No single parameter decides a verdict — TLS, TCP, HTTP, certificate, and packet-behavior
-  scores are combined with experimentally-tuned weights.
-- A single mismatch != automatically malicious. Verdicts are `CONSISTENT`, `SUSPICIOUS`,
-  or `FLAGGED`.
+- No single parameter decides a verdict — TLS, TCP, HTTP, certificate, DNS and behaviour
+  checks are combined with static, configurable weights (no trained model).
+- A single mismatch != automatically malicious. Verdicts are `CONSISTENT`, `UNCERTAIN`
+  (too little evidence to judge), `SUSPICIOUS`, or `FLAGGED`.
 
 ## Fingerprint coverage
 
@@ -56,7 +56,7 @@ crosslayer/
   gui/              Local web dashboard
   pipeline.py       Orchestrates the full end-to-end pipeline (thin — no logic here)
 tests/              One test module per package module, scenarios from Section 23
-data/               pcaps, audit_logs, datasets, reference_tables (gitignored contents)
+data/               In a checkout: results.db, live captures, datasets (private contents are gitignored)
 reports/            Generated graphs + final reports (gitignored contents)
 scripts/            CLI entry points (run_capture, run_detection, generate_report)
 docs/               architecture.md (design rules + import boundaries), timeline.md
@@ -91,7 +91,7 @@ pipx install git+https://github.com/<your-account>/<repository>.git    # or, fro
 crosslayer setup                                                        # shows what works here and how to fix the rest
 ```
 
-`crosslayer setup` only checks and reports; it never changes your system. Analysing capture files needs
+`crosslayer setup` only checks and reports; it changes nothing on your system and creates no files. Analysing capture files needs
 nothing else. Two extras are optional:
 
 - **Live capture** needs Wireshark's `dumpcap` and the one-time capture permission of your system
@@ -165,8 +165,8 @@ version, User-Agent vs TLS version, TLS 1.3 certificate), capture with a key log
 
 ```bash
 SSLKEYLOGFILE=~/sslkeys.log google-chrome     # or firefox / curl; then browse
-sudo python scripts/run_capture.py --interface eth0 --seconds 30 --out data/pcaps/mine.pcap
-crosslayer analyze data/pcaps/mine.pcap --keylog ~/sslkeys.log --report reports/generated_reports/mine.md
+crosslayer live-capture --iface eth0 --max-minutes 1 --keylog ~/sslkeys.log   # Ctrl-C stops, analyzes and stores
+crosslayer analyze mine.pcap --keylog ~/sslkeys.log --report mine.md               # or: a capture file you already have
 ```
 
 The key log contains session secrets. Keep it private. The GUI deletes an uploaded key log

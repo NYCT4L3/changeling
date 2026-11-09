@@ -264,3 +264,60 @@ def test_default_database_follows_crosslayer_home(tmp_path, monkeypatch, capsys)
     assert main(["analyze", str(pcap)]) == 0
     assert (home / "data" / "results.db").is_file()
     assert (home / "config.yaml").is_file()
+
+
+def _blocked_home(tmp_path, monkeypatch):
+    blocker = tmp_path / "a-file"
+    blocker.write_text("x", encoding="utf-8")
+    monkeypatch.setenv("CROSSLAYER_HOME", str(blocker / "below"))
+    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    return blocker / "below"
+
+
+def _assert_one_line_error(capsys, *needles):
+    err = capsys.readouterr().err
+    assert "Traceback" not in err
+    for needle in needles:
+        assert needle in err, needle
+
+
+def test_import_labeled_reports_unwritable_home_without_traceback(tmp_path, monkeypatch, capsys):
+    home = _blocked_home(tmp_path, monkeypatch)
+    pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
+    labels = tmp_path / "labels.yaml"
+    labels.write_text(f"captures:\n  - name: one\n    pcap: {pcap}\n    category: benign\n    targets: ['*']\n",
+                      encoding="utf-8")
+    assert main(["import-labeled", str(labels)]) == 2
+    _assert_one_line_error(capsys, str(home), "CROSSLAYER_HOME")
+
+
+def test_live_capture_reports_unwritable_home_without_traceback(tmp_path, monkeypatch, capsys):
+    home = _blocked_home(tmp_path, monkeypatch)
+    monkeypatch.setattr("crosslayer.capture.live.dumpcap_command", lambda: ["dumpcap-not-run"])
+    assert main(["live-capture", "--iface", "lo"]) == 2
+    _assert_one_line_error(capsys, str(home), "CROSSLAYER_HOME")
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "geteuid") or __import__("os").geteuid() == 0,
+                    reason="needs POSIX permissions and a non-root user")
+def test_analyze_reports_a_read_only_data_folder_without_traceback(tmp_path, monkeypatch, capsys):
+    home = tmp_path / "home"
+    (home / "data").mkdir(parents=True)
+    monkeypatch.setenv("CROSSLAYER_HOME", str(home))
+    monkeypatch.setattr("crosslayer.cli.DEFAULT_DB", None)
+    (home / "data").chmod(0o500)
+    try:
+        pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
+        assert main(["analyze", str(pcap)]) == 2
+    finally:
+        (home / "data").chmod(0o700)
+    _assert_one_line_error(capsys, str(home / "data" / "results.db"))
+
+
+def test_an_explicit_db_folder_error_names_the_folder_only(tmp_path, capsys):
+    blocker = tmp_path / "a-file"
+    blocker.write_text("x", encoding="utf-8")
+    pcap = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"
+    assert main(["analyze", str(pcap), "--db", str(blocker / "below" / "r.db")]) == 2
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and str(blocker / "below") in err and "CROSSLAYER_HOME" not in err

@@ -222,8 +222,15 @@ class Dashboard:
 
     def save_settings(self, values: dict) -> dict:
         """ConfigError (a ValueError) names the bad field; the file is then untouched."""
-        from crosslayer.config_manager.config_loader import update_configuration_file
+        from crosslayer.config_manager.config_loader import ConfigError, update_configuration_file
 
+        # An installed copy that could not create its per-user configuration
+        # reads the default shipped inside the package. That file is never
+        # ours to edit (a pipx environment is user-writable, so the write
+        # would silently succeed and change the default for good).
+        if self.config_path == paths.PACKAGED_CONFIG and not paths.is_checkout(paths.PACKAGE_DIR):
+            raise ConfigError(f"settings cannot be saved: the configuration folder {paths.config_file().parent} "
+                              f"could not be created. Set {paths.HOME_VARIABLE} to a writable folder and restart.")
         return update_configuration_file(self.config_path, values)
 
     # ---- demo ----

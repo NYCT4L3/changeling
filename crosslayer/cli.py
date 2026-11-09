@@ -95,8 +95,13 @@ def _pipeline_options(args, default_db: Optional[Path]) -> dict:
     if db_path is not None:
         from crosslayer.storage.results_db import ResultsDB
 
-        paths.ensure_dir(Path(db_path).parent)
-        options["results_db"] = ResultsDB(db_path)
+        paths.ensure_dir(Path(db_path).parent, explicit=bool(args.db))
+        try:
+            options["results_db"] = ResultsDB(db_path)
+        except sqlite3.OperationalError as exc:
+            # e.g. a read-only folder: one line naming the file, not a traceback
+            raise paths.PathsError(f"cannot open the results database {db_path}: {exc}. "
+                                   "Check the folder's permissions, or use --db / --no-db.") from exc
     return options
 
 
@@ -215,6 +220,7 @@ def _cmd_live_capture(args) -> int:
         return 2
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path(args.out_dir) if args.out_dir else paths.live_dir() / stamp
+    paths.ensure_dir(out_dir, explicit=bool(args.out_dir))
     capture = live.LiveCapture(command, args.iface, out_dir, window_s=args.window, max_minutes=args.max_minutes,
                                capture_filter=args.filter)
     try:
@@ -325,6 +331,7 @@ def _cmd_import_labeled(args) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     path = Path(args.db) if args.db else _default_db()
+    paths.ensure_dir(path.parent, explicit=bool(args.db))
     try:
         db = ResultsDB(path)
     except (sqlite3.DatabaseError, RuntimeError) as exc:

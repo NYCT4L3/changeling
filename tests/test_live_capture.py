@@ -15,7 +15,7 @@ from crosslayer.capture.live import (Interface, fix_lines_for, horizon_files, lo
 from crosslayer.capture.traffic_capture import load_pcap, prepare_packets, read_packets_tolerant
 
 ROOT = Path(__file__).resolve().parent.parent
-CAPTURE = ROOT / "capture.pcap"
+CAPTURE = ROOT / "tests" / "data" / "foxio_ja4" / "pcap" / "tls-sni.pcapng"   # public sample; never a private capture
 
 
 # ---------------------------------------------------------------- pure helpers

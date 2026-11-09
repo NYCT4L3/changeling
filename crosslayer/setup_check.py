@@ -91,7 +91,8 @@ def collect(probe_ollama: Optional[Callable] = None, readiness: Optional[Callabl
 
     dirs = paths.dirs()
     lines.append(Line("Data folder", True, f"{dirs.data} (results database, live captures)"))
-    lines.append(Line("Config file", True, str(paths.ensure_user_config())))
+    config = paths.config_file()
+    lines.append(Line("Config file", True, str(config) if config.is_file() else f"{config} (created on first use)"))
 
     has_zstd = zstd_is_available() if zstd_available is None else zstd_available
     lines.append(Line("zstd certificates", True if has_zstd else None,

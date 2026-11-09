@@ -178,3 +178,80 @@ def test_reference_table_prefers_the_users_own_file(odd_home):
     own = paths.ensure_dir(odd_home / "data") / "reference_table.json"
     own.write_text("{}", encoding="utf-8")
     assert paths.reference_table() == own
+
+
+# ---------- final review: privacy of created folders, missing HOME ----------
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits")
+@pytest.mark.parametrize("below", ["gui", "live/20261110T000000Z", "gui/live/x"])
+def test_the_data_folder_is_private_whichever_subfolder_is_created_first(odd_home, below):
+    """The GUI or a live capture may be the first thing ever run: the data
+    folder itself (which will hold results.db) must still be created 700,
+    not only the leaf that was asked for."""
+    paths.ensure_dir(odd_home / "data" / below)
+    for folder in (odd_home / "data", odd_home / "data" / below):
+        assert stat.S_IMODE(folder.stat().st_mode) == 0o700, folder
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits")
+def test_starting_the_dashboard_first_leaves_the_data_folder_private(odd_home):
+    from crosslayer.gui.service import Dashboard
+
+    Dashboard(paths.gui_workdir())
+    assert stat.S_IMODE((odd_home / "data").stat().st_mode) == 0o700
+
+
+def test_an_existing_folder_keeps_its_permissions(tmp_path, monkeypatch):
+    """A checkout's own data/ folder (or one the user made) is never re-moded."""
+    home = tmp_path / "home"
+    (home / "data").mkdir(parents=True)
+    (home / "data").chmod(0o755)
+    monkeypatch.setenv("CROSSLAYER_HOME", str(home))
+    paths.ensure_dir(home / "data" / "gui")
+    assert stat.S_IMODE((home / "data").stat().st_mode) == 0o755
+
+
+def test_without_a_home_the_error_says_what_to_set(monkeypatch):
+    def no_home():
+        raise RuntimeError("Could not determine home directory.")
+
+    # Every variable that could point at a real folder is removed first: this
+    # test must fail to create anything, never succeed somewhere real.
+    for variable in ("CROSSLAYER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA", "APPDATA"):
+        monkeypatch.delenv(variable, raising=False)
+    monkeypatch.setattr(paths, "is_checkout", lambda package_dir: False)
+    monkeypatch.setattr(paths.Path, "home", staticmethod(no_home))
+    target = paths.results_db().parent
+    assert "nonexistent-home" in str(target)
+    with pytest.raises(paths.PathsError) as error:
+        paths.ensure_dir(target)
+    assert "CROSSLAYER_HOME" in str(error.value)
+
+
+def test_an_explicit_folder_error_does_not_suggest_the_home_variable(tmp_path):
+    blocker = tmp_path / "a-file"
+    blocker.write_text("x", encoding="utf-8")
+    with pytest.raises(paths.PathsError) as error:
+        paths.ensure_dir(blocker / "below", explicit=True)
+    assert "CROSSLAYER_HOME" not in str(error.value) and str(blocker / "below") in str(error.value)
+
+
+def test_settings_never_write_into_the_packaged_default(tmp_path, monkeypatch):
+    """When the per-user config cannot be created the packaged default is
+    read; in an installed copy a Settings save must refuse rather than edit
+    the file inside site-packages (a pipx venv is user-writable)."""
+    from crosslayer.config_manager.config_loader import ConfigError
+    from crosslayer.gui import service
+
+    blocker = tmp_path / "a-file"
+    blocker.write_text("x", encoding="utf-8")
+    monkeypatch.setenv("CROSSLAYER_HOME", str(blocker / "below"))
+    monkeypatch.setattr(service, "DEFAULT_CONFIG_PATH", None)
+    monkeypatch.setattr(paths, "is_checkout", lambda package_dir: False)
+    before = paths.PACKAGED_CONFIG.read_bytes()
+    dashboard = service.Dashboard(tmp_path / "gui", results_db_path=tmp_path / "r.db")
+    assert dashboard.config_path == paths.PACKAGED_CONFIG
+    with pytest.raises(ConfigError) as error:
+        dashboard.save_settings({"flagged_min_score": 45})
+    assert "CROSSLAYER_HOME" in str(error.value)
+    assert paths.PACKAGED_CONFIG.read_bytes() == before

@@ -152,18 +152,49 @@ def config_file() -> Path:
     return Path(dirs().config_file)
 
 
-def ensure_dir(path: Path) -> Path:
-    """Create `path` (and parents) if missing; private on POSIX. Raises
-    PathsError with the folder and the way out when that is impossible."""
+def ensure_dir(path: Path, explicit: bool = False) -> Path:
+    """Create `path` (and parents) if missing. Raises PathsError naming the
+    folder when that is impossible; never a bare OSError.
+
+    Privacy: the application's own folders hold fingerprints and raw packets
+    of the user's traffic, so every folder this function CREATES at or below
+    the data folder or the configuration folder is private (mode 700 on
+    POSIX) -- including the data folder itself when a subfolder is the first
+    thing asked for (the dashboard or a live capture may run before any
+    analysis). `mkdir(parents=True, mode=...)` would apply the mode to the
+    leaf only. A folder that already exists keeps its permissions: a
+    checkout's `data/` or a folder the user prepared is never re-moded.
+
+    `explicit=True` is for a folder the user named with a flag (`--db`,
+    `--out-dir`): the error then does not suggest CROSSLAYER_HOME, which
+    would not help."""
     path = Path(path)
     try:
-        path.mkdir(parents=True, exist_ok=True, mode=0o700)
+        for folder in _folders_to_create(path):
+            folder.mkdir(mode=0o700, exist_ok=True)
     except OSError as exc:
-        raise PathsError(
-            f"cannot create {path}: {exc.strerror or exc}. "
-            f"Set {HOME_VARIABLE} to a writable folder."
-        ) from exc
+        hint = "" if explicit else f" Set {HOME_VARIABLE} to a writable folder."
+        raise PathsError(f"cannot create {path}: {exc.strerror or exc}.{hint}") from exc
     return path
+
+
+def _folders_to_create(path: Path) -> list:
+    """Missing folders from the outermost down to `path`. Folders above an
+    application root (e.g. `~/.local/share`) are created with the system's
+    default mode first; they are not ours to make private."""
+    current = dirs()
+    roots = (Path(current.data), Path(current.config_file).parent)
+    root = next((r for r in roots if path == r or r in path.parents), None)
+    if root is not None and not root.parent.exists():
+        root.parent.mkdir(parents=True, exist_ok=True)
+    chain = []
+    folder = path
+    while not folder.exists():
+        chain.append(folder)
+        if folder.parent == folder:
+            break
+        folder = folder.parent
+    return list(reversed(chain))
 
 
 def ensure_user_config() -> Path:

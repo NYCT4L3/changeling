@@ -128,3 +128,14 @@ def test_gui_subcommand_passes_its_arguments_to_the_server(monkeypatch):
     assert seen["argv"] == ["--port", "9001", "--workdir", "somewhere", "--no-browser"]
     assert main(["gui"]) == 0
     assert seen["argv"] == []
+
+
+def test_setup_reports_the_config_path_without_creating_it(tmp_path, monkeypatch):
+    """`setup` is read-only: it must not seed the per-user configuration."""
+    from crosslayer import paths
+
+    monkeypatch.setenv("CROSSLAYER_HOME", str(tmp_path / "fresh"))
+    lines = setup_check.collect(probe_ollama=lambda: (None, "x"), readiness=_not_ready)
+    config = {line.label: line for line in lines}["Config file"]
+    assert str(paths.config_file()) in config.detail and "created on first use" in config.detail
+    assert not (tmp_path / "fresh").exists()

@@ -126,7 +126,7 @@ def test_no_test_depends_on_private_files():
         if path.name == "test_packaging.py":
             continue
         text = path.read_text(encoding="utf-8")
-        if re.search(r"""parents?\S*\s*/\s*["']capture\.pcap["']|root\s*/\s*["']capture\.pcap["']""", text):
+        if re.search(r"""(?i)\b(root|parent|parents\[\d+\])\s*/\s*["']capture\.pcap["']""", text):
             offenders.append(path.name)
     assert offenders == []
 
