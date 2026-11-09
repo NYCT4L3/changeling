@@ -583,9 +583,11 @@ def _decompress_certificate(body: bytes) -> Optional[bytes]:
     plain Certificate message body, or None when the algorithm isn't
     available or the result doesn't have the announced length (no guessing).
 
-    zlib and zstd come from the standard library (zstd: Python 3.14
-    `compression.zstd`); brotli -- the algorithm Chrome offers, so the one
-    Cloudflare and Google use -- needs the optional `brotli` package."""
+    zlib is always available. zstd comes from the standard library only on
+    Python 3.14+ (`compression.zstd`); on 3.10-3.13 a zstd-compressed
+    certificate is left unread (None), which makes the certificate checks
+    inapplicable rather than wrong. brotli -- the algorithm Chrome offers, so
+    the one Cloudflare and Google use -- comes from the `brotli` package."""
     if len(body) < 8:
         return None
     algorithm = int.from_bytes(body[0:2], "big")

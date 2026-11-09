@@ -250,6 +250,37 @@ def test_zlib_compressed_certificate_is_decompressed():
     assert _decompress_certificate(unknown_algorithm) is None
 
 
+def _compressed_certificate_message(algorithm: int, compressed: bytes, plain_length: int) -> bytes:
+    return (algorithm.to_bytes(2, "big") + plain_length.to_bytes(3, "big")
+            + len(compressed).to_bytes(3, "big") + compressed)
+
+
+def test_zstd_compressed_certificate_is_decompressed():
+    """zstd is standard library only from Python 3.14 (`compression.zstd`)."""
+    zstd = pytest.importorskip("compression.zstd")
+    certificate_body = b"\x00" + b"certificate-list " * 40
+    message = _compressed_certificate_message(3, zstd.compress(certificate_body), len(certificate_body))
+    assert _decompress_certificate(message) == certificate_body
+
+
+def test_zstd_certificate_is_left_unread_without_the_module(monkeypatch):
+    """On Python < 3.14 there is no zstd: the certificate stays unread (None,
+    so the certificate checks are inapplicable), exactly like brotli when the
+    package is missing. It must never raise."""
+    import builtins
+
+    real_import = builtins.__import__
+
+    def no_zstd(name, *args, **kwargs):
+        if name == "compression" or name.startswith("compression."):
+            raise ImportError("No module named 'compression'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", no_zstd)
+    message = _compressed_certificate_message(3, b"\x28\xb5\x2f\xfd anything", 17)
+    assert _decompress_certificate(message) is None
+
+
 def test_brotli_compressed_certificate_is_decompressed():
     brotli = pytest.importorskip("brotli")
     certificate_body = b"\x00" + b"\x00\x00\x07" + b"\x00\x00\x02" + b"AB" + b"\x00\x00"
