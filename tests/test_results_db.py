@@ -65,13 +65,12 @@ def test_storing_results_never_changes_verdicts(tmp_path):
 
 def test_core_detection_path_never_imports_storage_or_reference():
     core = ["consistency.py", "scoring.py", "spoofing_detector.py", "session_grouping.py", "session_scoring.py"]
+    from tests.import_scan import imports_any
+
     for name in core:
-        tree = ast.parse((ROOT / "changeling" / "detection" / name).read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            mods = ([a.name for a in node.names] if isinstance(node, ast.Import)
-                    else [node.module] if isinstance(node, ast.ImportFrom) and node.module else [])
-            for mod in mods:
-                assert not mod.startswith(("changeling.storage", "changeling.reference", "changeling.explanation")), (name, mod)
+        found = imports_any(ROOT / "changeling" / "detection" / name,
+                            ["changeling.storage", "changeling.reference", "changeling.explanation"])
+        assert not found, (name, found)
 
 
 
@@ -311,8 +310,8 @@ def test_v2_db_read_only_has_no_labels(tmp_path):
         assert db.label(run_id) is None
         assert db.run_by_pcap_sha256("ab" * 32) is None
     assert path.read_bytes() == before
-    with ResultsDB(path) as db:     # read-write: migrated to v3, rows kept
-        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 3
+    with ResultsDB(path) as db:     # read-write: migrated to the current schema, rows kept
+        assert db.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert db.latest_run_id() == run_id
         db.set_label(run_id, "benign")
 
@@ -334,3 +333,82 @@ def test_fingerprints_seen_before_non_utc_now(tmp_path):
         assert db.fingerprints_seen_before("ja4", [ja4], before="2026-11-06T14:00:00+05:00") == set()
         assert db.fingerprints_seen_before("ja4", [ja4], before="2026-11-06T16:00:00+05:00") == {ja4}
         assert db.fingerprints_seen_before("ja4", [ja4], before="2026-11-06T11:00:00") == {ja4}   # naive = UTC
+
+
+# ---- schema v4: labels.expect; stored times are always UTC ----
+
+def _one_run(db, **kw):
+    from changeling.dataset.scenarios import build_scenarios
+    from changeling.pipeline import run_pipeline
+
+    return run_pipeline(list(build_scenarios()[0].bundles), results_db=db, **kw).run_id
+
+
+def test_label_expectation_is_stored_and_validated(tmp_path):
+    import pytest
+
+    from changeling.storage.results_db import SCHEMA_VERSION, ResultsDB
+
+    assert SCHEMA_VERSION == 4
+    with ResultsDB(tmp_path / "r.db") as db:
+        run_id = _one_run(db)
+        assert db.set_label(run_id, "spoofed", expect="FLAGGED")["expect"] == "FLAGGED"
+        assert db.set_label(run_id, "spoofed")["expect"] is None
+        with pytest.raises(ValueError, match="expect must be one of"):
+            db.set_label(run_id, "spoofed", expect="BAD")
+
+
+def test_a_v3_database_gains_the_expect_column_and_keeps_its_labels(tmp_path):
+    import sqlite3
+
+    from changeling.storage.results_db import ResultsDB
+
+    path = tmp_path / "r.db"
+    with ResultsDB(path) as db:
+        run_id = _one_run(db)
+        db.set_label(run_id, "benign", note="kept")
+    conn = sqlite3.connect(path)           # make it a v3 file: no expect column, user_version 3
+    conn.execute("ALTER TABLE labels DROP COLUMN expect")
+    conn.execute("PRAGMA user_version = 3")
+    conn.commit()
+    conn.close()
+    with ResultsDB(path, read_only=True) as old:        # read-only: not migrated, still readable
+        assert old.label(run_id)["note"] == "kept" and old.label(run_id).get("expect") is None
+    with ResultsDB(path) as db:                         # read-write: migrated in place, additive
+        assert db.label(run_id)["note"] == "kept" and db.label(run_id)["expect"] is None
+        assert db.set_label(run_id, "benign", expect="CONSISTENT")["expect"] == "CONSISTENT"
+    assert sqlite3.connect(path).execute("PRAGMA user_version").fetchone()[0] == 4
+
+
+def test_stored_times_are_utc_whatever_offset_now_has(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    from changeling.storage.results_db import ResultsDB
+
+    plus5 = datetime(2026, 11, 10, 14, 0, tzinfo=timezone(timedelta(hours=5)))
+    with ResultsDB(tmp_path / "r.db") as db:
+        late = _one_run(db, now=plus5)                                  # 09:00 UTC
+        early = _one_run(db, now=datetime(2026, 11, 10, 8, 30, tzinfo=timezone.utc))
+        assert db.run(late)["created_at"] == "2026-11-10T09:00:00+00:00"
+        assert [r["run_id"] for r in db.runs()] == [early, late]         # text order == time order
+        assert db.set_label(late, "benign", now=plus5)["labeled_at"] == "2026-11-10T09:00:00+00:00"
+
+
+def test_read_only_uri_is_right_for_windows_and_odd_names(tmp_path):
+    from pathlib import PurePosixPath, PureWindowsPath
+
+    from changeling.storage.results_db import ResultsDB, read_only_uri
+
+    assert read_only_uri(PureWindowsPath(r"C:\Users\Zoë K\AppData\Local\changeling\results.db")) == \
+        "file:///C:/Users/Zo%C3%AB%20K/AppData/Local/changeling/results.db?mode=ro"
+    assert read_only_uri(PurePosixPath("/home/u/a b/r?x#y.db")) == "file:///home/u/a%20b/r%3Fx%23y.db?mode=ro"
+    odd = tmp_path / "a b#c?d %41" / "r ö.db"         # really opened, read-only, never created
+    odd.parent.mkdir()
+    with ResultsDB(odd) as db:
+        run_id = _one_run(db)
+    with ResultsDB(odd, read_only=True) as db:
+        assert db.latest_run_id() == run_id
+    import pytest, sqlite3
+    with pytest.raises(sqlite3.OperationalError):
+        ResultsDB(tmp_path / "missing.db", read_only=True)
+    assert not (tmp_path / "missing.db").exists()

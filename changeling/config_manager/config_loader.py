@@ -17,8 +17,10 @@ config and never mutate their input.
 
 import copy
 import os
+import stat
 import tempfile
 import re
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Union
 
@@ -112,6 +114,9 @@ def load_scoring_config(config: dict) -> ScoringConfig:
     weights = load_parameter_weights(config)
     for name, value in {**thresholds, **weights}.items():
         _check_number(name, value)
+    if thresholds["min_applicable_checks"] != int(thresholds["min_applicable_checks"]):
+        raise ConfigError("min_applicable_checks must be a whole number (it counts checks), "
+                          f"got {thresholds['min_applicable_checks']!r}")
     if int(thresholds["min_applicable_checks"]) < 1:
         raise ConfigError("min_applicable_checks must be at least 1")
     if float(thresholds["flagged_min_score"]) <= 0:
@@ -203,10 +208,21 @@ def _validate_setting(name: str, value: Any) -> None:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value \
             or value in (float("inf"), float("-inf")) or value < 0:
         raise ConfigError(f"{name} must be a non-negative number or null, got {value!r}")
+    if name == "min_applicable_checks" and value != int(value):
+        raise ConfigError(f"min_applicable_checks must be a whole number (it counts checks), got {value!r}")
 
 
 def _format_value(value: Any) -> str:
-    return "null" if value is None else repr(value)
+    """The YAML text of a setting. A float is written in plain positional
+    notation: Python's repr gives `1e-05` for small values, and YAML 1.1
+    (PyYAML) reads a float without a dot as a STRING."""
+    if value is None:
+        return "null"
+    if isinstance(value, float):
+        if value == int(value) and abs(value) < 1e15:
+            return repr(value)                       # 3.0 stays "3.0"
+        return format(Decimal(repr(value)), "f")     # exact digits of the shortest repr, no exponent
+    return repr(value)
 
 
 def _rewrite(text: str, section: str, key: str, value: Any) -> str:
@@ -230,13 +246,17 @@ def _rewrite(text: str, section: str, key: str, value: Any) -> str:
             spacing = comment or ""
             lines[i] = f"{indent}{key}: {_format_value(value)}{spacing}{newline}"
             return "".join(lines)
-    # Not present: insert after the section's last non-blank line.
-    insert_at = end
-    while insert_at > start + 1 and not lines[insert_at - 1].strip():
-        insert_at -= 1
-    if insert_at > 0 and not lines[insert_at - 1].endswith("\n"):
+    # Not present: insert after the section's last INDENTED line (its last
+    # key or an indented comment). Blank lines and column-0 comments below
+    # that belong to the next section's heading. The new key takes the
+    # indentation the section's own keys use (2 spaces in an empty section).
+    body = [i for i in range(start + 1, end) if lines[i].strip() and lines[i][0] in " \t"]
+    insert_at = body[-1] + 1 if body else start + 1
+    keys = [re.match(r"^([ \t]+)[^\s#]", lines[i]) for i in body]
+    indent = next((m.group(1) for m in keys if m), "  ")
+    if not lines[insert_at - 1].endswith("\n"):
         lines[insert_at - 1] += "\n"
-    lines.insert(insert_at, f"  {key}: {_format_value(value)}\n")
+    lines.insert(insert_at, f"{indent}{key}: {_format_value(value)}\n")
     return "".join(lines)
 
 
@@ -289,12 +309,24 @@ def _replace_text_atomically(path: Path, text: str) -> None:
     one filesystem: atomic on POSIX and on Windows. On Windows the rename
     fails with PermissionError while another program holds the file open;
     the temporary file is removed and the error is raised, leaving the old
-    configuration in place."""
+    configuration in place.
+
+    A symbolic link is written THROUGH (the file it names is replaced, the
+    link stays), and an existing file keeps its permission bits: a rename
+    would otherwise swap a dotfiles link for a plain file and turn a 644 file
+    into the temporary file's 600."""
+    path = Path(os.path.realpath(path))
+    try:
+        mode = stat.S_IMODE(os.stat(path).st_mode)
+    except OSError:
+        mode = None
     handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", dir=path.parent,
                                          prefix=path.name + ".", suffix=".tmp", delete=False)
     try:
         with handle:
             handle.write(text)
+        if mode is not None:
+            os.chmod(handle.name, mode)
         os.replace(handle.name, path)
     except BaseException:
         try:

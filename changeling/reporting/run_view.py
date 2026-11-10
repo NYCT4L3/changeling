@@ -197,6 +197,9 @@ def build_live_run_view(out, bundles, scoring, *, source=None, keylog_used=False
         rows_by_id[row.flow_id] = row
 
     sessions: list[SessionRow] = []
+    src_ip_of: dict = {}          # session -> its first flow's source address (one pass, not one per session)
+    for b in bundles:
+        src_ip_of.setdefault(session_of.get(b.flow_id), b.src_ip)
     for result in out.results:
         session_checks = [_check_row(c, 0 if c.passed else result.score.contributions.get(c.check_name, 0))
                           for c in result.session_checks]
@@ -204,7 +207,7 @@ def build_live_run_view(out, bundles, scoring, *, source=None, keylog_used=False
         explanation = explanations.get(result.session_id)
         sessions.append(SessionRow(
             session_id=result.session_id,
-            src_ip=next((b.src_ip for b in bundles if session_of.get(b.flow_id) == result.session_id), None),
+            src_ip=src_ip_of.get(result.session_id),
             verdict=result.verdict, score=_tidy(float(result.score.score)),
             flow_ids=[j.flow_id for j in result.flow_judgements], worst_flow_id=result.worst_flow_id,
             failed_checks=list(result.score.failed_checks),

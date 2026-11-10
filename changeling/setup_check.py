@@ -23,10 +23,12 @@ with a 2-second timeout.
 from __future__ import annotations
 
 import json
+import os
 import platform
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable, Optional
 
 from changeling import __version__, paths
@@ -58,12 +60,26 @@ def capture_readiness_here():
     return live.capture_readiness(None, live.dumpcap_command())
 
 
+def _can_be_written(folder: Path) -> bool:
+    """Whether `folder` exists and is writable, or could be created: its
+    nearest existing ancestor is a writable folder. Read-only (nothing is
+    created); the operating system's own answer via os.access."""
+    probe = folder
+    while not probe.exists():
+        if probe.parent == probe:
+            return False
+        probe = probe.parent
+    return probe.is_dir() and os.access(probe, os.W_OK | os.X_OK)
+
+
 def ollama_status(host: str, model: str, timeout: float = OLLAMA_PROBE_TIMEOUT_SECONDS) -> tuple:
     """(ok, detail) for the local LLM. ok is True when the server answers and
     the model is pulled, otherwise None: the LLM only writes explanations and
     is optional, so its absence is never an error."""
     try:
-        with urllib.request.urlopen(f"{host}/api/tags", timeout=timeout) as response:
+        from changeling.explanation.llm_explainer import open_url
+
+        with open_url(f"{host}/api/tags", timeout=timeout) as response:
             listing = json.loads(response.read().decode("utf-8"))
         names = {entry.get("name") for entry in listing.get("models", []) if isinstance(entry, dict)}
     except (urllib.error.URLError, OSError, ValueError, AttributeError):
@@ -90,9 +106,19 @@ def collect(probe_ollama: Optional[Callable] = None, readiness: Optional[Callabl
     ]
 
     dirs = paths.dirs()
-    lines.append(Line("Data folder", True, f"{dirs.data} (results database, live captures)"))
+    if _can_be_written(Path(dirs.data)):
+        lines.append(Line("Data folder", True, f"{dirs.data} (results database, live captures)"))
+    else:
+        lines.append(Line("Data folder", False, f"{dirs.data} cannot be created or written",
+                          (f"Set {paths.HOME_VARIABLE} to a folder you can write to, or fix that folder's permissions.",)))
     config = paths.config_file()
-    lines.append(Line("Config file", True, str(config) if config.is_file() else f"{config} (created on first use)"))
+    if config.is_file():
+        lines.append(Line("Config file", True, str(config)))
+    elif paths.uses_checkout_config():
+        lines.append(Line("Config file", True, f"{paths.PACKAGED_CONFIG} (the shipped defaults; Settings you save "
+                                               f"go to {config})"))
+    else:
+        lines.append(Line("Config file", True, f"{config} (created on first use)"))
 
     has_zstd = zstd_is_available() if zstd_available is None else zstd_available
     lines.append(Line("zstd certificates", True if has_zstd else None,

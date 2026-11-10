@@ -221,6 +221,11 @@ def _cmd_live_capture(args) -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path(args.out_dir) if args.out_dir else paths.live_dir() / stamp
     paths.ensure_dir(out_dir, explicit=bool(args.out_dir))
+    if live.ring_files(out_dir) or (out_dir / "capture.pcap").exists():
+        # Every ring file in the folder is merged at the end: an earlier
+        # capture's files would silently become part of this run.
+        print(f"error: {out_dir} already holds a capture; choose an empty folder for --out-dir", file=sys.stderr)
+        return 2
     capture = live.LiveCapture(command, args.iface, out_dir, window_s=args.window, max_minutes=args.max_minutes,
                                capture_filter=args.filter)
     try:
@@ -375,7 +380,7 @@ def _cmd_build_dataset(args) -> int:
     m = result.manifest
     print(f"{m['rows']} rows from {m['runs']} run(s) ({m['labeled_runs']} labeled); dropped: "
           f"{m['dropped_invalid']} invalid, {m['dropped_no_fingerprint']} without a fingerprint, "
-          f"{m['dropped_duplicates']} duplicates")
+          f"{m['dropped_duplicates']} duplicates, {m['dropped_out_of_scope']} outside their label's scope")
     for label, s in m["split"].items():
         print(f"  {label or '(unlabeled)'}: train {s['train_rows']} rows / {s['train_groups']} sessions, "
               f"test {s['test_rows']} rows / {s['test_groups']} sessions")
@@ -556,12 +561,17 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    from changeling.config_manager.config_loader import ConfigError
+
     args = build_parser().parse_args(argv)
     try:
         if getattr(args, "config", "") is None:
             args.config = str(paths.ensure_user_config())
         return args.func(args)
     except paths.PathsError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except ConfigError as exc:        # a broken config.yaml, whichever command read it
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

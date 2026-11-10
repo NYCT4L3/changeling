@@ -36,7 +36,7 @@ function runsTable(ctx) {
                          on: { click: open, keydown: (e) => { if (e.key === "Enter") open(); } } },
       el("td", {}, fmtTime(r.created_at)), el("td", {}, r.source || "—"), el("td", {}, String(r.flow_count ?? "—")),
       el("td", {}, String(r.session_count ?? "—")), el("td", {}, mix(r.verdict_counts)),
-      el("td", {}, r.keylog_used ? "yes" : "no"), el("td", {}, labelText(r.label))));
+      el("td", {}, r.keylog_used ? "yes" : "no"), el("td", { title: (r.label && r.label.note) || null }, labelText(r.label), noteMark(r.label))));
   }
   if (!rows.length) return el("p", { class: "muted" }, "No runs yet.");
   return el("div", { class: "table-wrap" }, el("table", { class: "data" },
@@ -46,6 +46,9 @@ function runsTable(ctx) {
 }
 
 // Label the run being viewed (History reopens a run; the header shows which).
+// A label's note: marked in the table (full text on hover and in the form).
+const noteMark = (l) => (l && l.note ? el("span", { class: "muted" }, " · note") : null);
+
 function labelForm(ctx) {
   const run = ((ctx.runs || {}).runs || []).find((r) => r.run_id === ctx.runId);
   const current = run ? run.label : null;
@@ -57,6 +60,7 @@ function labelForm(ctx) {
   const category = el("input", { type: "text", maxlength: 64, placeholder: "category (optional)", "aria-label": "Label category" });
   category.value = current && current.category ? current.category : "";
   const note = el("input", { type: "text", maxlength: 500, placeholder: "note (optional)", "aria-label": "Label note" });
+  note.value = current && current.note ? current.note : "";       // saving again must not wipe it
   const status = el("span", { class: "muted", role: "status" });
   const disabled = reason !== null;
   const form = el("form", { class: "form-row", "aria-label": "Label run" },
@@ -86,7 +90,8 @@ export function datasetSummary(m) {
                                                     { train: 0, test: 0 });
   const dropped = [m.dropped_invalid ? `${m.dropped_invalid} invalid` : null,
     m.dropped_no_fingerprint ? `${m.dropped_no_fingerprint} without a fingerprint` : null,
-    m.dropped_duplicates ? `${m.dropped_duplicates} duplicates` : null].filter(Boolean).join(", ") || "none";
+    m.dropped_duplicates ? `${m.dropped_duplicates} duplicates` : null,
+    m.dropped_out_of_scope ? `${m.dropped_out_of_scope} outside their label's scope` : null].filter(Boolean).join(", ") || "none";
   return `${m.rows} rows from ${m.runs} runs: train ${sides.train} / test ${sides.test}; dropped: ${dropped}. ` +
     "Split by session, stratified by label; missing values are blank and listed in missing_fields.";
 }

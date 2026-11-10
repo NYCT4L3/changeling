@@ -10,6 +10,8 @@ origin "labels.yaml").
   (same pcap sha256) is NOT re-scored or stored again, but it is re-loaded
   so its stored label AND in-scope sessions are refreshed from the file
   (category, targets, scope or key log may have changed).
+- A run stored by an earlier import whose label was never written is adopted
+  (labeled now), not stored a second time.
 - A capture that fails to load is that capture's "error" outcome; the rest
   of the import continues.
 - The label is about the in-scope sessions only, chosen exactly as
@@ -59,7 +61,24 @@ def _category(label: CaptureLabel) -> str:
 
 def _store_label(db, run_id: str, label: CaptureLabel, sha: str, in_scope: list[str]) -> None:
     db.set_label(run_id, label.category, category=_category(label), note=(label.note or "")[:MAX_LABEL_NOTE],
-                 origin="labels.yaml", capture_name=label.name, pcap_sha256=sha, in_scope_sessions=in_scope)
+                 origin="labels.yaml", capture_name=label.name, pcap_sha256=sha, in_scope_sessions=in_scope,
+                 expect=label.expect)
+
+
+def _orphaned_import(db, label: CaptureLabel, bundles) -> Optional[str]:
+    """A run this importer stored for the same capture whose label was never
+    written (the process died, or the label write failed, between the two
+    steps): unlabeled, named after the capture, with exactly this capture's
+    flows. Re-importing adopts it instead of storing the capture a second
+    time (the pcap hash lives in the labels row, so it cannot find such a run)."""
+    wanted = {b.flow_id for b in bundles}
+    labeled = db.labels()
+    for run in reversed(db.runs()):
+        if run["run_id"] in labeled or run.get("source") != label.name:
+            continue
+        if {f["flow_id"] for f in db.run_flows(run["run_id"])} == wanted:
+            return run["run_id"]
+    return None
 
 
 def import_labeled_captures(labels: list[CaptureLabel], db, *, scoring: ScoringConfig, audit_path=None,
@@ -89,7 +108,7 @@ def import_labeled_captures(labels: list[CaptureLabel], db, *, scoring: ScoringC
             continue
         sessions = group_into_sessions(loaded.bundles)
         in_scope = [s.session_id for s in sessions if session_in_scope(s.flows, label, loaded.owned_flow_ids)]
-        existing = db.run_by_pcap_sha256(sha)
+        existing = db.run_by_pcap_sha256(sha) or _orphaned_import(db, label, loaded.bundles)
         if existing is not None:
             # Same capture: keep the stored verdicts (never re-scored), but the
             # label AND its scope follow labels.yaml (targets/scope/key log may

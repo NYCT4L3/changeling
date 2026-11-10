@@ -160,7 +160,8 @@ function liveFetch({ ready, runningJob = null, polls = { n: 0 } }) {
     if (url === "/api/runs") body = { running_job: runningJob, corpus: "ok" };
     else if (url === "/api/live/interfaces") body = { interfaces: [{ name: "wlo1", description: "" }] };
     else if (url.startsWith("/api/live/readiness")) body = ready;
-    else if (url === "/api/live/status") body = { running: true, elapsed_s: 3, packets: 10, windows: 1, last_pass_at: null, out_dir: "/w" };
+    else if (url === "/api/live/status") body = { running: !!runningJob, elapsed_s: 3, packets: 10, windows: 1, last_pass_at: null, out_dir: "/w",
+      params: { iface: "eth9", window_s: 45, horizon_min: 5, max_min: 120, filter: "tcp port 443", keylog_path: "/k.log", store: false } };
     else if (url.startsWith("/api/jobs/")) body = { job_id: "abcdefabcdef", kind: "live", stages: ["capture"], done: polls.n++ > 1, error: null };
     else body = {};
     return { ok: true, status: 200, json: async () => body };
@@ -192,5 +193,20 @@ test("a running live job resumes: Stop enabled, status fetched", async () => {
   const stopBtn = root.querySelectorAll("button").find((b) => b.textContent === "Stop");
   assert.equal(stopBtn.disabled, false);
   assert.ok(calls.includes("/api/live/status"));
+  // the form shows the RUNNING capture's settings, and no readiness probe ran beside it
+  const value = (label) => root.querySelectorAll("input").find((i) => i.getAttribute("aria-label") === label).value;
+  assert.equal(value("Window (seconds)"), 45);
+  assert.equal(value("Capture filter"), "tcp port 443");
+  assert.equal(value("Key log path (optional)"), "/k.log");
+  assert.equal(root.querySelectorAll("select")[0].value, "eth9");
+  assert.ok(!calls.some((u) => u.startsWith("/api/live/readiness")));
   await tick(1500);                                     // let the poller see the job finish
+});
+
+test("live status line shows the latest warning while capturing", async () => {
+  const { liveStatusLine } = await import("../../changeling/gui/static/js/screens/run.js");
+  const s = { running: true, elapsed_s: 9, packets: 1, windows: 1, last_pass_at: null, out_dir: "/w",
+              warnings: ["old", "preview of window 2 failed: ValueError: x"] };
+  assert.match(liveStatusLine(s), / · warning: preview of window 2 failed: ValueError: x$/);
+  assert.doesNotMatch(liveStatusLine({ ...s, warnings: [] }), /warning/);
 });

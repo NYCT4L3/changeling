@@ -166,13 +166,9 @@ def test_enriched_result_is_frozen_and_verdict_read_only():
 # ---------- boundary ----------
 
 def _imports(path: Path) -> set[str]:
-    names = set()
-    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-        if isinstance(node, ast.Import):
-            names.update(a.name for a in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            names.add(node.module)
-    return names
+    from tests.import_scan import imported_modules
+
+    return imported_modules(path)
 
 
 def test_only_reference_enrichment_imports_src_reference():

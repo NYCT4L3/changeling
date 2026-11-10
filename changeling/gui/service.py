@@ -151,7 +151,8 @@ class Dashboard:
     """Holds the working folder (audit log, last report, a pending key log)
     for one GUI process."""
 
-    def __init__(self, workdir: Path, results_db_path=None, labels_path=None, config_path=None, dumpcap=None):
+    def __init__(self, workdir: Path, results_db_path=None, labels_path=None, config_path=None, dumpcap=None,
+                 live_root=None):
         # Read at call time, not import time, so tests can redirect the default.
         self.config_path = Path(config_path or DEFAULT_CONFIG_PATH or paths.ensure_user_config())
         self.labels_path = Path(labels_path) if labels_path else DEFAULT_LABELS
@@ -171,6 +172,11 @@ class Dashboard:
         # Live capture: dumpcap's argv prefix (None = find it at call time; tests pass the fake),
         # the running capture, its stop signal and its latest status (display only).
         self.dumpcap = list(dumpcap) if dumpcap else None
+        # Where live captures are kept: `changeling gui` passes the same
+        # <data>/live the CLI uses; a dashboard given only a workdir (tests, an
+        # explicit --workdir) keeps everything below that folder.
+        self.live_root = Path(live_root) if live_root is not None else self.workdir / "live"
+        self._live_params = None
         self._live_capture = None
         self._live_stop = None
         self._live_stats = None
@@ -224,14 +230,31 @@ class Dashboard:
         """ConfigError (a ValueError) names the bad field; the file is then untouched."""
         from changeling.config_manager.config_loader import ConfigError, update_configuration_file
 
-        # An installed copy that could not create its per-user configuration
-        # reads the default shipped inside the package. That file is never
-        # ours to edit (a pipx environment is user-writable, so the write
-        # would silently succeed and change the default for good).
-        if self.config_path == paths.PACKAGED_CONFIG and not paths.is_checkout(paths.PACKAGE_DIR):
-            raise ConfigError(f"settings cannot be saved: the configuration folder {paths.config_file().parent} "
-                              f"could not be created. Set {paths.HOME_VARIABLE} to a writable folder and restart.")
-        return update_configuration_file(self.config_path, values)
+        if self.config_path != paths.PACKAGED_CONFIG:
+            return update_configuration_file(self.config_path, values)
+        # We are reading the default shipped inside the package: a checkout
+        # that never saved Settings, or an installed copy whose per-user
+        # configuration could not be created at start. That file is never ours
+        # to edit (it is tracked by git / lives in site-packages, and a pipx
+        # environment is user-writable, so the write would silently succeed).
+        # The save goes to the real location, seeded from the default; a
+        # refused save leaves no file behind.
+        import shutil
+
+        target = paths.config_file()
+        try:
+            paths.ensure_dir(target.parent)
+            shutil.copyfile(paths.PACKAGED_CONFIG, target)
+        except (paths.PathsError, OSError):
+            raise ConfigError(f"settings cannot be saved: the configuration file {target} could not be created. "
+                              f"Set {paths.HOME_VARIABLE} to a writable folder and restart.") from None
+        try:
+            view = update_configuration_file(target, values)
+        except BaseException:
+            target.unlink(missing_ok=True)
+            raise
+        self.config_path = target
+        return view
 
     # ---- demo ----
     def run_demo(self, use_llm: bool = False, redact: bool = False, model=None, progress=None) -> dict:
@@ -407,6 +430,12 @@ class Dashboard:
         keylog_path = body.get("keylog_path") or None
         if keylog_path is not None and not isinstance(keylog_path, str):
             raise ValueError("keylog_path must be text")
+        if keylog_path is not None:
+            # "~/sslkeys.log" means the user's home. A relative path would be
+            # read against wherever the server happened to be started.
+            keylog_path = os.path.expanduser(keylog_path.strip())
+            if not os.path.isabs(keylog_path):
+                raise ValueError("keylog_path must be a full path (it may start with ~)")
         clean["keylog_path"] = keylog_path
         store = body.get("store", True)
         if not isinstance(store, bool):
@@ -432,12 +461,18 @@ class Dashboard:
         command = self._dumpcap()
         if command is None:
             raise live.LiveCaptureError("Wireshark's dumpcap was not found")
+        if store:
+            # Fail NOW, like Analyze does, not after an hour of capturing: an
+            # unreadable results DB raises RuntimeError naming the way out.
+            self._options(False, False, store=True)["results_db"].close()
         out_dir = self._new_live_folder()
         stamp = out_dir.name
         capture = live.LiveCapture(command, iface, out_dir, window_s=window_s, max_minutes=max_min,
                                    capture_filter=capture_filter)
         capture.start()
         self._live_capture = capture
+        self._live_params = {"iface": iface, "window_s": window_s, "horizon_min": horizon_min, "max_min": max_min,
+                             "filter": capture_filter, "keylog_path": keylog_path or "", "store": store}
         self._live_stop = threading.Event()
         self._live_started = time.monotonic()
         self._live_stats = live.LiveStats(elapsed_s=0.0, packets=0, windows=0, last_pass_at=None,
@@ -449,6 +484,9 @@ class Dashboard:
             only if it is still the one on display."""
             stop_event.set()
             capture.stop()
+            # Never accepted as a job, so nobody will ever analyze it: the
+            # folder (ours, created a moment ago for this capture) goes too.
+            shutil.rmtree(out_dir, ignore_errors=True)
             if self._live_capture is capture:
                 self._live_capture = None
                 self._live_stats = None
@@ -467,17 +505,25 @@ class Dashboard:
                     self.current_stored_id = None
                     self._live_stats = stats
 
+                def on_status(stats):
+                    self._live_stats = stats
+
                 result = live.run_live_session(capture, horizon_s=horizon_min * 60, keylog_path=keylog_path,
                                                on_preview=on_preview, should_stop=stop_event.is_set,
-                                               scoring=scoring, poll_s=LIVE_POLL_SECONDS)
+                                               scoring=scoring, poll_s=LIVE_POLL_SECONDS, on_status=on_status)
                 stop_event.set()
                 self._live_stats = live.LiveStats(
                     elapsed_s=round(time.monotonic() - self._live_started, 1), packets=result.packets,
                     windows=result.windows, last_pass_at=self._live_stats.last_pass_at,
                     keylog_warning=result.keylog_warning, out_dir=str(out_dir), warnings=result.warnings)
                 keylog, _ = live.read_keylog_safely(keylog_path)
-                final = self.run_analyze(result.merged_path, embedded=False, store=store, progress=progress,
-                                         source_name=f"live {iface} {stamp}", keylog=keylog)
+                try:
+                    final = self.run_analyze(result.merged_path, embedded=False, store=store, progress=progress,
+                                             source_name=f"live {iface} {stamp}", keylog=keylog)
+                except Exception as exc:
+                    # The packets are safe on disk: say where, so the run can
+                    # be repeated with Analyze instead of being captured again.
+                    raise RuntimeError(f"{exc} The capture is kept: analyze {result.merged_path} to try again.") from exc
                 extra = [f"Capture folder (kept): {out_dir}."]
                 if result.error:
                     extra.append(f"dumpcap stopped on its own: {result.error}")
@@ -499,12 +545,11 @@ class Dashboard:
         return work
 
     def _new_live_folder(self) -> Path:
-        """<workdir>/live/<UTC stamp>[-N]: never shared by two captures started in the same second."""
+        """<live_root>/<UTC stamp>[-N]: never shared by two captures started in the same second."""
         from datetime import datetime, timezone
 
-        base = self.workdir / "live"
-        base.mkdir(parents=True, exist_ok=True)
-        # 700: the folder will hold raw packets of the user's own traffic.
+        # 700 (ensure_dir, and mkdir below): raw packets of the user's own traffic.
+        base = paths.ensure_dir(self.live_root)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         for n in range(1, 1000):
             candidate = base / (stamp if n == 1 else f"{stamp}-{n}")
@@ -542,7 +587,7 @@ class Dashboard:
         if self._live_stats is None:
             return None
         running = self._live_stop is not None and not self._live_stop.is_set()
-        status = {**asdict(self._live_stats), "running": running}
+        status = {**asdict(self._live_stats), "running": running, "params": self._live_params}
         if running and self._live_started is not None:
             status["elapsed_s"] = round(time.monotonic() - self._live_started, 1)
         return status

@@ -170,8 +170,7 @@ def test_bundle_records_issuer_and_leaf_hash():
 
 
 def test_module_imports_nothing_outside_the_core():
-    tree = ast.parse(Path("changeling/detection/session_checks.py").read_text())
-    imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
-    imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    for forbidden in ("changeling.reference", "changeling.storage", "changeling.explanation"):
-        assert not any(m and m.startswith(forbidden) for m in imported), forbidden
+    from tests.import_scan import REPO, imports_any
+
+    assert not imports_any(REPO / "changeling" / "detection" / "session_checks.py",
+                           ["changeling.reference", "changeling.storage", "changeling.explanation"])

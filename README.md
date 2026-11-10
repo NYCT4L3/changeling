@@ -115,7 +115,7 @@ nothing else. Two extras are optional:
 |---|---|---|
 | Installed, Linux | `~/.local/share/changeling/` (or `$XDG_DATA_HOME`) | `~/.config/changeling/config.yaml` (or `$XDG_CONFIG_HOME`) |
 | Installed, Windows | `%LOCALAPPDATA%\changeling\` | `%APPDATA%\changeling\config.yaml` |
-| Source checkout | `./data/`, `./out/gui/` | `changeling/config/config.yaml` |
+| Source checkout | `./data/`, `./out/gui/` | `changeling/config/config.yaml` (the shipped defaults) until you save Settings, then `./config.local.yaml` (git-ignored) |
 | `CHANGELING_HOME` set | `$CHANGELING_HOME/data/` | `$CHANGELING_HOME/config.yaml` |
 
 The configuration file is created from the built-in default the first time it is needed. `--db`, `--config`,

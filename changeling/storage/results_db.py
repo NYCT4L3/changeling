@@ -33,6 +33,9 @@ dropped or retyped, so a database written by older code keeps every row):
       labeled-capture importer). No column changes. A read-only open of an
       older file has no labels table; the label readers then return nothing.
       Labels are display/evaluation data only -- never a verdict input.
+  v4  labels.expect: the exact verdict labels.yaml expects for the capture
+      (optional), so the stored-label evaluation lists the same mismatches
+      as `evaluate-captures`. NULL for GUI labels and for rows stored under v3.
 """
 
 import json
@@ -44,7 +47,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional, Union
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
+LABEL_EXPECTATIONS = ("CONSISTENT", "UNCERTAIN", "SUSPICIOUS", "FLAGGED")
 LABELS = ("benign", "spoofed", "anomalous", "unknown")
 LABEL_ORIGINS = ("gui", "labels.yaml")
 MAX_LABEL_CATEGORY = 64
@@ -126,7 +130,8 @@ CREATE TABLE IF NOT EXISTS labels (
     capture_name      TEXT,
     pcap_sha256       TEXT,
     in_scope_sessions TEXT,
-    labeled_at        TEXT NOT NULL
+    labeled_at        TEXT NOT NULL,
+    expect            TEXT
 );
 CREATE INDEX IF NOT EXISTS labels_sha ON labels(pcap_sha256);
 CREATE TABLE IF NOT EXISTS drift_events (
@@ -148,7 +153,36 @@ _ADDED_COLUMNS = (
     ("sessions", "session_check_points", "REAL"),
     ("runs", "summary", "TEXT"),
     ("runs", "summary_source", "TEXT"),
+    ("labels", "expect", "TEXT"),
 )
+
+
+def read_only_uri(path) -> str:
+    """The SQLite URI that opens the absolute `path` read-only.
+
+    The form SQLite documents for every OS: forward slashes, three of them
+    before the path, the drive letter kept on Windows
+    (file:///C:/Users/...), and `?`, `#`, `%` and spaces percent-encoded.
+    Quoting the plain path string, as this did before, gives
+    `file:C%3A%5CUsers...` on Windows, which SQLite reads as a relative file
+    name. Written by hand because `PurePath.as_uri` is deprecated from
+    Python 3.14; pure (takes any PurePath), so the Windows form is tested on
+    Linux."""
+    posix = path.as_posix()
+    if not posix.startswith("/"):
+        posix = "/" + posix            # "C:/Users/..." -> "/C:/Users/..."
+    return f"file://{quote(posix, safe='/:')}?mode=ro"
+
+
+def _utc_iso(now: Optional[datetime]) -> str:
+    """The stored form of a timestamp: ISO 8601 in UTC, always "+00:00".
+    Stored times are compared and sorted as TEXT (runs ORDER BY created_at,
+    "seen in earlier runs"), which is only right when every row uses the same
+    offset. A naive `now` is taken as UTC, as everywhere else in the project."""
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    return now.astimezone(timezone.utc).isoformat()
 
 
 def _migrate(conn: sqlite3.Connection) -> None:
@@ -181,7 +215,7 @@ class ResultsDB:
         from its rows, so readers use `.get()` for them."""
         self.path = Path(path)
         if read_only:
-            self.conn = sqlite3.connect(f"file:{quote(str(self.path.resolve()))}?mode=ro", uri=True)
+            self.conn = sqlite3.connect(read_only_uri(self.path.resolve()), uri=True)
         else:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.conn = sqlite3.connect(str(self.path))
@@ -225,7 +259,7 @@ class ResultsDB:
         """
         bundles, results = list(bundles), list(results)
         run_id = uuid.uuid4().hex
-        created = (now or datetime.now(timezone.utc)).isoformat()
+        created = _utc_iso(now)
         texts = {e.session_id: e for e in explanations}
 
         session_of: dict[str, str] = {}
@@ -298,15 +332,20 @@ class ResultsDB:
 
     def set_label(self, run_id: str, label: str, *, category: Optional[str] = None, note: Optional[str] = None,
                   origin: str = "gui", capture_name: Optional[str] = None, pcap_sha256: Optional[str] = None,
-                  in_scope_sessions: Optional[list] = None, now: Optional[datetime] = None) -> dict:
+                  in_scope_sessions: Optional[list] = None, now: Optional[datetime] = None,
+                  expect: Optional[str] = None) -> dict:
         """Give a stored run its actual label (replacing any earlier one).
         `in_scope_sessions`: the session ids the label is about (None = all of
-        them). ValueError for an unknown run, label or origin, or over-long text.
+        them). `expect`: the exact verdict the labeler expects (optional; only
+        listed as a mismatch by the evaluation, never compared by detection).
+        ValueError for an unknown run, label, origin or expectation, or over-long text.
         Never touches runs/sessions/checks: a label cannot change a verdict."""
         if label not in LABELS:
             raise ValueError(f"label must be one of {', '.join(LABELS)}")
         if origin not in LABEL_ORIGINS:
             raise ValueError(f"origin must be one of {', '.join(LABEL_ORIGINS)}")
+        if expect is not None and expect not in LABEL_EXPECTATIONS:
+            raise ValueError(f"expect must be one of {', '.join(LABEL_EXPECTATIONS)}")
         category = (category or "").strip() or None
         note = (note or "").strip() or None
         if category is not None and len(category) > MAX_LABEL_CATEGORY:
@@ -320,7 +359,7 @@ class ResultsDB:
                 run_id=run_id, label=label, category=category, note=note, origin=origin,
                 capture_name=capture_name, pcap_sha256=pcap_sha256,
                 in_scope_sessions=None if in_scope_sessions is None else _json(list(in_scope_sessions)),
-                labeled_at=(now or datetime.now(timezone.utc)).isoformat()), replace=True)
+                labeled_at=_utc_iso(now), expect=expect), replace=True)
         return self.label(run_id)
 
     def remove_label(self, run_id: str) -> bool:

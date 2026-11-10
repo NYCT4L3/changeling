@@ -187,3 +187,30 @@ def test_include_unlabeled_keeps_the_labeled_copy(tmp_path):
     assert {r["actual_label"] for r in labeled_only.rows} == {"spoofed"}
     assert [r["actual_label"] for r in both.rows] == [r["actual_label"] for r in labeled_only.rows]
     assert {r["run_id"] for r in both.rows} == {later}
+
+
+def test_labeled_only_dataset_has_no_blank_label_rows(tmp_path):
+    """Flows of a labeled run that are outside the label's scope (background
+    traffic) carry no label: a ground-truth dataset leaves them out."""
+    path = tmp_path / "r.db"
+    with ResultsDB(path) as db:
+        out = run_pipeline(_bundles(["spoof_sni_host_mismatch", "benign_honest_curl"], 1), results_db=db)
+        spoof_session = next(r.session_id for r in out.results if r.verdict != "CONSISTENT")
+        db.set_label(out.run_id, "spoofed", origin="labels.yaml", in_scope_sessions=[spoof_session])
+    labeled = _build(path)
+    assert labeled.rows and all(r["actual_label"] == "spoofed" for r in labeled.rows)
+    assert labeled.manifest["dropped_out_of_scope"] >= 1
+    everything = _build(path, include_unlabeled=True)
+    assert any(r["actual_label"] == "" for r in everything.rows)
+    assert everything.manifest["dropped_out_of_scope"] == 0
+    assert len(everything.rows) == len(labeled.rows) + labeled.manifest["dropped_out_of_scope"]
+
+
+def test_writing_one_format_removes_a_stale_export_of_the_other(corpus, tmp_path):
+    path, _ = corpus
+    out = tmp_path / "out"
+    write_dataset(_build(path), out)
+    assert sorted(p.name for p in out.iterdir()) == ["dataset.csv", "dataset.jsonl", "manifest.json"]
+    (out / "notes.txt").write_text("mine")
+    write_dataset(_build(path, seed=7), out, formats=("csv",))
+    assert sorted(p.name for p in out.iterdir()) == ["dataset.csv", "manifest.json", "notes.txt"]

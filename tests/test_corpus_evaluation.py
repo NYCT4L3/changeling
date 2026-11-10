@@ -48,3 +48,45 @@ def test_corpus_eval_needs_no_writes(tmp_path):
         report, _ = evaluate_labeled_runs(db)
         assert report.tn == 1
     assert path.read_bytes() == before
+
+
+def test_a_capture_labeled_twice_is_counted_once(tmp_path):
+    """Analyzed and labeled in History, then imported from labels.yaml: two
+    stored runs of the same flows. The labels.yaml copy is the one counted."""
+    with ResultsDB(tmp_path / "r.db") as db:
+        by_hand = _store(db, "spoof_sni_host_mismatch")
+        imported = _store(db, "spoof_sni_host_mismatch")
+        other = _store(db, "benign_honest_curl")
+        db.set_label(by_hand.run_id, "spoofed")
+        db.set_label(imported.run_id, "spoofed", origin="labels.yaml")
+        db.set_label(other.run_id, "benign")
+        report, runs = evaluate_labeled_runs(db)
+        assert (report.tp, report.tn, report.fp, report.fn) == (1, 1, 0, 0)
+        rows = {r["run_id"]: r for r in runs}
+        assert rows[by_hand.run_id]["sessions_scored"] == 0 and rows[by_hand.run_id]["duplicate_of"] == imported.run_id
+        assert rows[imported.run_id]["sessions_scored"] == 1 and rows[imported.run_id]["duplicate_of"] is None
+        assert rows[other.run_id]["duplicate_of"] is None
+
+
+def test_two_hand_labeled_copies_count_the_earliest(tmp_path):
+    with ResultsDB(tmp_path / "r.db") as db:
+        first = _store(db, "benign_honest_curl")
+        second = _store(db, "benign_honest_curl")
+        db.set_label(first.run_id, "benign")
+        db.set_label(second.run_id, "benign")
+        report, runs = evaluate_labeled_runs(db)
+        assert report.tn == 1 and {r["run_id"]: r["duplicate_of"] for r in runs} == {first.run_id: None,
+                                                                                    second.run_id: first.run_id}
+
+
+def test_the_labels_expected_verdict_is_checked(tmp_path):
+    with ResultsDB(tmp_path / "r.db") as db:
+        out = _store(db, "spoof_sni_host_mismatch")
+        verdict = out.results[0].verdict
+        wrong = "SUSPICIOUS" if verdict == "FLAGGED" else "FLAGGED"
+        db.set_label(out.run_id, "spoofed", origin="labels.yaml", expect=wrong)
+        assert db.label(out.run_id)["expect"] == wrong
+        report, _ = evaluate_labeled_runs(db)
+        assert report.tp == 1 and len(report.verdict_mismatches) == 1
+        db.set_label(out.run_id, "spoofed", origin="labels.yaml", expect=verdict)
+        assert evaluate_labeled_runs(db)[0].verdict_mismatches == []

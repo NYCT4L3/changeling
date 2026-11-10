@@ -67,10 +67,10 @@ def test_report_without_evaluation_omits_section_and_writes_file(tmp_path):
 
 def test_reporting_modules_never_import_reference():
     base = Path(__file__).resolve().parent.parent / "changeling" / "reporting"
+    from tests.import_scan import imports_any
+
     for path in base.glob("*.py"):
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
-            assert not any(m.startswith("changeling.reference") for m in mods)
+        assert not imports_any(path, ["changeling.reference"]), path.name
 
 # ---- report header: application name, source, capture period; unattributed reasons ----
 

@@ -243,23 +243,6 @@ def test_detection_result_summary_is_human_readable():
 # architecture boundary -- the test that makes "no database" a checked fact
 # ---------------------------------------------------------------------------
 
-def _imported_module_names(source: str) -> set[str]:
-    """Parses `source` into an AST and returns every module name actually
-    imported (via `import x` or `from x import y`) -- this looks only at
-    real import statements, not at any mention of a module's name in a
-    comment, docstring, or string literal (a naive substring search would
-    false-positive on this very file's own explanatory docstrings)."""
-    tree = ast.parse(source)
-    names: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                names.add(alias.name)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            names.add(node.module)
-    return names
-
-
 def test_core_detection_path_never_imports_reference_module():
     """Parses the actual source of the three core-detection files and
     asserts none of them contain a real import statement naming
@@ -277,6 +260,7 @@ def test_core_detection_path_never_imports_reference_module():
 
     for path in core_files:
         assert path.exists(), f"expected core detection file not found: {path}"
-        imported = _imported_module_names(path.read_text())
-        offending = {name for name in imported if name == "changeling.reference" or name.startswith("changeling.reference.")}
+        from tests.import_scan import imports_any
+
+        offending = imports_any(path, ["changeling.reference"])     # every spelling, relative imports included
         assert not offending, f"{path.name} imports from changeling.reference ({offending}) -- breaks the no-database boundary"

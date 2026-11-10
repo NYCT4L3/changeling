@@ -12,6 +12,12 @@ export function headline(stats) {
       return r.not_tls ? "Nothing to judge: this capture has no TLS or QUIC traffic."
                        : "Nothing to judge: every flow began mid-connection.";
     }
+    // An empty capture (a live preview before any traffic, or a file with no
+    // TCP/UDP at all) has nothing to weigh: "not enough evidence" would be wrong.
+    if (!(v.UNCERTAIN > 0) && stats && stats.unattributed_flows === 0
+        && Object.keys(stats.flow_verdicts || {}).length === 0) {
+      return "Nothing to judge: the capture holds no TCP or UDP flows.";
+    }
     return "No session had enough visible evidence to judge.";
   }
   if (alerts === 0) {

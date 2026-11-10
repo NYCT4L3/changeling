@@ -77,3 +77,18 @@ test("drawer says past runs are not re-scored", () => {
   assert.match(root.textContent, /Applies to the next run\. Stored runs are never re-scored\./);
   assert.equal(NOTE, "Applies to the next run. Stored runs are never re-scored.");
 });
+
+test("Save is disabled while a save is in flight, and a second click sends nothing", async () => {
+  const root = document.createElement("div");
+  let release, calls = 0;
+  const gate = new Promise((r) => { release = r; });
+  renderSettings(root, VIEW, { onSave: async () => { calls++; await gate; return VIEW; }, onClose: () => {} });
+  const form = root.querySelectorAll("form")[0];
+  form.dispatch("submit");
+  form.dispatch("submit");
+  assert.equal(calls, 1);
+  assert.ok(form.querySelectorAll("button").every((b) => b.disabled));
+  release();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(root.querySelectorAll("button").filter((b) => b.textContent === "Save").every((b) => !b.disabled));
+});

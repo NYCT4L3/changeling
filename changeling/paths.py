@@ -56,9 +56,12 @@ DISTRIBUTION_NAME = "changeling"
 HOME_VARIABLE = f"{APP_NAME.upper()}_HOME"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
-# The read-only default shipped inside the package. In a checkout it is also
-# the live configuration; when installed it only seeds the per-user copy.
+# The read-only default shipped inside the package. When installed it seeds
+# the per-user copy on first use. In a checkout it is read as it is until the
+# Settings drawer saves something, which goes to CHECKOUT_CONFIG_NAME at the
+# repository root (git-ignored), so personal tuning can never be committed.
 PACKAGED_CONFIG = PACKAGE_DIR / "config" / "config.yaml"
+CHECKOUT_CONFIG_NAME = "config.local.yaml"
 PACKAGED_REFERENCE = PACKAGE_DIR / "reference" / "reference_table.json"
 
 _PROJECT_NAME = re.compile(r'^\s*name\s*=\s*["\']' + re.escape(DISTRIBUTION_NAME) + r'["\']\s*$', re.M)
@@ -97,7 +100,7 @@ def resolve_dirs(system: str, env: Mapping[str, str], home: PurePath,
         return Dirs(data=root / "data", config_file=root / "config.yaml", gui_workdir=root / "data" / "gui")
     if checkout_root is not None:
         return Dirs(data=checkout_root / "data",
-                    config_file=checkout_root / APP_NAME / "config" / "config.yaml",
+                    config_file=checkout_root / CHECKOUT_CONFIG_NAME,
                     gui_workdir=checkout_root / "out" / "gui")
     if system == "Windows":
         local = env.get("LOCALAPPDATA")
@@ -127,7 +130,20 @@ def dirs() -> Dirs:
         # message that says so.
         home = Path(os.sep) / "nonexistent-home"
     checkout_root = PACKAGE_DIR.parent if is_checkout(PACKAGE_DIR) else None
-    return resolve_dirs(platform.system(), os.environ, home, checkout_root)
+    env = dict(os.environ)
+    if env.get(HOME_VARIABLE):
+        # `~/x` and a relative folder mean what a shell user expects, and the
+        # result no longer moves when the process changes directory.
+        env[HOME_VARIABLE] = str(Path(os.path.abspath(os.path.expanduser(env[HOME_VARIABLE]))))
+    return resolve_dirs(platform.system(), env, home, checkout_root)
+
+
+def uses_checkout_config() -> bool:
+    """True when the configuration location is the checkout's local file (a
+    source tree, no CHANGELING_HOME): that file is created by the first
+    Settings save, never seeded, so the tracked default stays in force and a
+    developer's edit to it is not shadowed by a stale copy."""
+    return not os.environ.get(HOME_VARIABLE) and is_checkout(PACKAGE_DIR)
 
 
 def results_db() -> Path:
@@ -203,12 +219,18 @@ def ensure_user_config() -> Path:
     """The configuration file to use, created from the packaged default the
     first time it is needed. The packaged default is never written to.
 
+    A checkout is the exception to "created": its local file exists only once
+    Settings were saved (see uses_checkout_config); until then the packaged
+    default is returned and nothing is written.
+
     If the per-user copy cannot be created (read-only home), the packaged
     default is returned: analysis still works with default settings, and the
     Settings drawer reports the write error when the user tries to save."""
     target = config_file()
-    if target == PACKAGED_CONFIG or target.is_file():
+    if target.is_file():
         return target
+    if uses_checkout_config():
+        return PACKAGED_CONFIG
     try:
         ensure_dir(target.parent)
         shutil.copyfile(PACKAGED_CONFIG, target)

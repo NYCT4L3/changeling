@@ -31,7 +31,7 @@ def test_changeling_home_wins_over_everything():
 def test_checkout_keeps_the_project_folders():
     dirs = paths.resolve_dirs("Linux", {"XDG_DATA_HOME": "/d"}, HOME, Path("/repo"))
     assert dirs.data == Path("/repo/data")
-    assert dirs.config_file == Path("/repo/changeling/config/config.yaml")
+    assert dirs.config_file == Path("/repo/config.local.yaml")
     assert dirs.gui_workdir == Path("/repo/out/gui")
 
 
@@ -161,13 +161,9 @@ def test_a_corrupt_user_config_names_the_file(odd_home):
 
 
 def test_paths_module_is_standard_library_only():
-    tree = ast.parse((REPO / "changeling" / "paths.py").read_text(encoding="utf-8"))
-    imported = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            imported.update(alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom):
-            imported.add((node.module or "").split(".")[0])
+    from tests.import_scan import imported_modules
+
+    imported = {name.split(".")[0] for name in imported_modules(REPO / "changeling" / "paths.py")}
     assert "changeling" not in imported
     assert imported <= {"os", "platform", "shutil", "pathlib", "typing", "dataclasses", "re", "__future__"}
 
@@ -255,3 +251,64 @@ def test_settings_never_write_into_the_packaged_default(tmp_path, monkeypatch):
         dashboard.save_settings({"flagged_min_score": 45})
     assert "CHANGELING_HOME" in str(error.value)
     assert paths.PACKAGED_CONFIG.read_bytes() == before
+
+
+# ---- checkout: Settings go to an ignored config.local.yaml, never the tracked default ----
+
+def test_checkout_configuration_is_a_local_ignored_file():
+    dirs = paths.resolve_dirs("Linux", {}, HOME, Path("/repo"))
+    assert dirs.config_file == Path("/repo/config.local.yaml")
+    ignored = (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "/config.local.yaml" in ignored
+
+
+@pytest.fixture
+def fake_checkout(tmp_path, monkeypatch):
+    """paths.dirs() as in a source checkout rooted at tmp_path/repo."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    real = paths.resolve_dirs
+    monkeypatch.delenv("CHANGELING_HOME", raising=False)
+    monkeypatch.setattr(paths, "resolve_dirs",
+                        lambda system, env, home, checkout_root, flavour=Path: real(system, env, home, root, flavour))
+    monkeypatch.setattr(paths, "is_checkout", lambda package_dir: True)
+    return root
+
+
+def test_checkout_reads_the_packaged_default_until_settings_are_saved(fake_checkout):
+    assert paths.ensure_user_config() == paths.PACKAGED_CONFIG
+    assert not (fake_checkout / "config.local.yaml").exists()      # nothing is seeded by reading
+    (fake_checkout / "config.local.yaml").write_text("thresholds:\n  flagged_min_score: 55\n", encoding="utf-8")
+    assert paths.ensure_user_config() == fake_checkout / "config.local.yaml"
+
+
+def test_checkout_settings_save_writes_the_local_file_not_the_packaged_one(fake_checkout, tmp_path, monkeypatch):
+    from changeling.config_manager.config_loader import ConfigError
+    from changeling.gui import service
+
+    monkeypatch.setattr(service, "DEFAULT_CONFIG_PATH", None)
+    before = paths.PACKAGED_CONFIG.read_bytes()
+    dashboard = service.Dashboard(tmp_path / "gui", results_db_path=tmp_path / "r.db")
+    assert dashboard.config_path == paths.PACKAGED_CONFIG
+    local = fake_checkout / "config.local.yaml"
+    with pytest.raises(ConfigError):
+        dashboard.save_settings({"flagged_min_score": -1})
+    assert not local.exists() and dashboard.config_path == paths.PACKAGED_CONFIG     # a refused save leaves nothing
+    dashboard.save_settings({"flagged_min_score": 45})
+    assert paths.PACKAGED_CONFIG.read_bytes() == before
+    assert dashboard.config_path == local
+    assert load_scoring_config_from_file(local).flagged_min_score == 45
+    assert {f["name"]: f["value"] for f in dashboard.settings()["fields"]}["flagged_min_score"] == 45
+    # a new dashboard (the next start) picks the local file up
+    assert service.Dashboard(tmp_path / "gui2", results_db_path=tmp_path / "r.db").config_path == local
+
+
+# ---- CHANGELING_HOME given as ~ or a relative path ----
+
+def test_home_override_is_expanded_and_made_absolute(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("CHANGELING_HOME", "~/cl")
+    assert paths.results_db() == tmp_path / "cl" / "data" / "results.db"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CHANGELING_HOME", "rel/home")
+    assert paths.config_file() == tmp_path / "rel" / "home" / "config.yaml"

@@ -139,3 +139,60 @@ def test_setup_reports_the_config_path_without_creating_it(tmp_path, monkeypatch
     config = {line.label: line for line in lines}["Config file"]
     assert str(paths.config_file()) in config.detail and "created on first use" in config.detail
     assert not (tmp_path / "fresh").exists()
+
+
+def test_setup_says_when_the_data_folder_cannot_be_written(tmp_path, monkeypatch):
+    blocker = tmp_path / "a-file"
+    blocker.write_text("x", encoding="utf-8")
+    monkeypatch.setenv("CHANGELING_HOME", str(blocker / "below"))
+    lines = setup_check.collect(probe_ollama=lambda: (None, "x"), readiness=_not_ready)
+    data = {line.label: line for line in lines}["Data folder"]
+    assert data.ok is False and "cannot be created or written" in data.detail
+    assert any("CHANGELING_HOME" in fix for fix in data.fixes)
+
+
+def test_setup_data_folder_ok_when_it_can_be_created(tmp_path, monkeypatch):
+    monkeypatch.setenv("CHANGELING_HOME", str(tmp_path / "fresh"))
+    lines = setup_check.collect(probe_ollama=lambda: (None, "x"), readiness=_not_ready)
+    assert {line.label: line for line in lines}["Data folder"].ok is True
+    assert not (tmp_path / "fresh").exists()
+
+
+def test_local_ollama_is_asked_directly_not_through_a_proxy(monkeypatch):
+    """http_proxy must not swallow a request to 127.0.0.1 (the proxy would
+    answer for its own localhost, or refuse)."""
+    import http.server
+    import threading
+
+    from changeling.explanation.llm_explainer import OllamaClient
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def _send(self, body):
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            self._send(b'{"models": [{"name": "qwen2.5:14b"}]}')
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self._send(b'{"message": {"content": "{}"}}')
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        host = f"http://127.0.0.1:{server.server_address[1]}"
+        monkeypatch.setenv("http_proxy", "http://127.0.0.1:9")      # discard port: nothing listens
+        monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:9")
+        monkeypatch.delenv("no_proxy", raising=False)
+        monkeypatch.delenv("NO_PROXY", raising=False)
+        assert setup_check.ollama_status(host, "qwen2.5:14b")[0] is True
+        assert OllamaClient(host, timeout=5).chat({"model": "x"}) == {"message": {"content": "{}"}}
+    finally:
+        server.shutdown()
+        server.server_close()

@@ -417,6 +417,8 @@ def make_handler(dashboard: Dashboard, runner: JobRunner):
                     work = dashboard.begin_live(**params)
                 except LiveCaptureError as exc:
                     return self._json(400, {"error": f"dumpcap could not start: {exc}"})
+                except RuntimeError as exc:      # an unreadable results DB, found before dumpcap starts
+                    return self._json(400, {"error": str(exc)})
                 try:
                     job_id = runner.start("live", work)
                 except Busy:      # a non-live job slipped in: never leave this dumpcap running
@@ -469,8 +471,9 @@ def make_handler(dashboard: Dashboard, runner: JobRunner):
 
 
 def create_server(workdir: Path, port: int = 8765, results_db_path=None, labels_path=None,
-                  dumpcap=None) -> ThreadingHTTPServer:
-    dashboard = Dashboard(workdir, results_db_path=results_db_path, labels_path=labels_path, dumpcap=dumpcap)
+                  dumpcap=None, live_root=None) -> ThreadingHTTPServer:
+    dashboard = Dashboard(workdir, results_db_path=results_db_path, labels_path=labels_path, dumpcap=dumpcap,
+                          live_root=live_root)
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(dashboard, JobRunner()))
     server.dashboard = dashboard      # main() stops a live capture on exit through it
     return server
@@ -500,7 +503,12 @@ def main(argv=None) -> int:
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args(argv)
     try:
-        server = create_server(Path(args.workdir) if args.workdir else paths.gui_workdir(), args.port)
+        # Default folders: live captures share <data>/live with `changeling
+        # live-capture`. An explicit --workdir keeps everything inside it.
+        if args.workdir:
+            server = create_server(Path(args.workdir), args.port)
+        else:
+            server = create_server(paths.gui_workdir(), args.port, live_root=paths.live_dir())
     except paths.PathsError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

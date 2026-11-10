@@ -143,9 +143,17 @@ _LINUX_GROUP = [
 def fix_lines_for(problem: str, system: str, os_release: dict) -> list[str]:
     """What the user must do, for this problem on this OS. Pure (tested
     without each OS). problem ∈ dumpcap_missing / no_interfaces /
-    no_permission / bad_interface."""
+    no_permission / bad_interface / probe_failed.
+
+    probe_failed is every failure dumpcap did not describe as a permission or
+    a missing-device problem ("That device is not up", a busy adapter): the
+    permission steps would send the user the wrong way, so the advice is the
+    interface, with dumpcap's own message shown beside it."""
     if problem == "bad_interface":
         return ["pick an interface from the list (it may have gone down or been renamed)"]
+    if problem == "probe_failed":
+        return ["read dumpcap's message above: bring that interface up, or pick another one",
+                "if the message is about permission, run `changeling check-capture` for your system's steps"]
     if system == "Windows":
         if problem == "dumpcap_missing":
             return ["install Wireshark from https://www.wireshark.org/download.html (it includes Npcap)",
@@ -214,6 +222,12 @@ _PERMISSION_WORDS = ("permission", "operation not permitted", "access is denied"
 _BAD_IFACE_WORDS = ("no such device", "there is no device", "no such interface")
 
 
+# dumpcap writes UTF-8 on every OS (interface descriptions on Windows are often
+# non-ASCII); the locale's encoding, which `text=True` would use, is a legacy
+# code page there. A byte that still does not decode is shown as U+FFFD.
+_TEXT = {"encoding": "utf-8", "errors": "replace"}
+
+
 def _classify_dumpcap_error(text: str) -> str:
     low = text.lower()
     if any(word in low for word in _PERMISSION_WORDS):
@@ -244,7 +258,7 @@ def list_interfaces(dumpcap: Optional[Sequence[str]] = None) -> list[Interface]:
     if not prefix:
         return []
     try:
-        done = subprocess.run([*prefix, "-D"], capture_output=True, text=True, timeout=10)
+        done = subprocess.run([*prefix, "-D"], capture_output=True, timeout=10, **_TEXT)
     except (OSError, subprocess.SubprocessError):
         return []
     return parse_interfaces(done.stdout) if done.returncode == 0 else []
@@ -259,13 +273,13 @@ def capture_readiness(iface: Optional[str] = None, dumpcap: Optional[Sequence[st
     4. a 1-second probe capture on iface (the first listed one when None,
        because listing interfaces works without capture permission on Linux):
        permission text → no_permission, no-such-device text → bad_interface,
-       any other failure → probe_failed (the permission fixes are shown, as
-       that's by far the usual cause; detail carries dumpcap's message)."""
+       any other failure → probe_failed (detail carries dumpcap's message;
+       the fix lines point at the interface, not at permissions)."""
     system = platform.system()
     os_release = read_os_release() if system == "Linux" else {}
 
     def fail(problem: str, detail: str) -> Readiness:
-        fix_problem = "no_permission" if problem in ("probe_failed", "no_interfaces") else problem
+        fix_problem = "no_permission" if problem == "no_interfaces" else problem
         return Readiness(False, problem, detail, fix_lines_for(fix_problem, system, os_release), system)
 
     prefix = _dumpcap_prefix(dumpcap)
@@ -286,7 +300,7 @@ def capture_readiness(iface: Optional[str] = None, dumpcap: Optional[Sequence[st
         try:
             done = subprocess.run([*prefix, "-i", probe_iface, "-a", "duration:1", "-q",
                                    "-w", str(Path(tmp) / "probe.pcapng")],
-                                  capture_output=True, text=True, timeout=10)
+                                  capture_output=True, timeout=10, **_TEXT)
         except (OSError, subprocess.SubprocessError) as exc:
             return fail("probe_failed", f"dumpcap probe failed: {exc}")
     if done.returncode != 0:
@@ -420,6 +434,7 @@ def read_keylog_safely(path: Optional[str]) -> tuple[Optional[KeyLog], Optional[
     key log and a warning; the capture goes on without decryption."""
     if not path:
         return None, None
+    path = os.path.expanduser(path)       # "~/sslkeys.log", as the dashboard's placeholder suggests
     try:
         keylog = load_keylog(path)
     except OSError as exc:
@@ -436,7 +451,7 @@ def _utc_now_iso() -> str:
 def run_live_session(capture: LiveCapture, *, horizon_s: float, keylog_path: Optional[str],
                      on_preview: Callable, should_stop: Callable[[], bool], scoring=DEFAULT_SCORING,
                      poll_s: float = 1.0, clock: Callable[[], float] = time.time,
-                     max_bytes: int = MAX_CAPTURE_BYTES) -> LiveResult:
+                     max_bytes: int = MAX_CAPTURE_BYTES, on_status: Optional[Callable] = None) -> LiveResult:
     """Drive a STARTED LiveCapture until should_stop() or dumpcap exits (its
     -a duration is the max-duration stop).
 
@@ -444,7 +459,9 @@ def run_live_session(capture: LiveCapture, *, horizon_s: float, keylog_path: Opt
     files of the last horizon_s seconds through the unchanged run_pipeline,
     with no DB, audit log or report, and on_preview(out, bundles, stats) gets
     the result. Passes are synchronous, so a slow pass is never queued: the
-    next one simply sees whatever closed since (the newest files).
+    next one simply sees whatever closed since (the newest files). A pass
+    that fails is a warning, and on_status(stats) (when given) gets the status
+    with that warning at once, so it is visible before the capture ends.
 
     At the end dumpcap is stopped and every ring file is merged into
     out_dir/capture.pcap (raw packets sorted by time; load_pcap re-assembles
@@ -456,6 +473,7 @@ def run_live_session(capture: LiveCapture, *, horizon_s: float, keylog_path: Opt
     seen = 0
     counts: dict[Path, int] = {}
     keylog_warning: Optional[str] = None
+    last_pass: Optional[str] = None
     warnings: list[str] = []
 
     while not should_stop() and capture.alive:
@@ -478,14 +496,19 @@ def run_live_session(capture: LiveCapture, *, horizon_s: float, keylog_path: Opt
                 keylog, keylog_warning = read_keylog_safely(keylog_path)
                 bundles = build_flow_fingerprints(create_flows(prepare_packets(raw)).values(), keylog)
                 out = run_pipeline(bundles, scoring=scoring, keylog_used=keylog is not None)
+                last_pass = _utc_now_iso()
                 stats = LiveStats(elapsed_s=round(clock() - started, 1), packets=sum(counts.values()), windows=seen,
-                                  last_pass_at=_utc_now_iso(), keylog_warning=keylog_warning,
+                                  last_pass_at=last_pass, keylog_warning=keylog_warning,
                                   out_dir=str(out_dir), warnings=list(warnings))
                 on_preview(out, bundles, stats)
             except Exception as exc:  # noqa: BLE001 - recorded, shown in the status, capture goes on
                 message = f"preview of window {seen} failed: {type(exc).__name__}: {exc}"
                 if message not in warnings:
                     warnings.append(message)
+                if on_status is not None:
+                    on_status(LiveStats(elapsed_s=round(clock() - started, 1), packets=sum(counts.values()),
+                                        windows=seen, last_pass_at=last_pass, keylog_warning=keylog_warning,
+                                        out_dir=str(out_dir), warnings=list(warnings)))
             continue
         time.sleep(poll_s)
 
@@ -495,7 +518,9 @@ def run_live_session(capture: LiveCapture, *, horizon_s: float, keylog_path: Opt
     all_files = ring_files(out_dir)
     merged = out_dir / "capture.pcap"
     total = _merge_ring_files(all_files, merged, warnings)
-    if keylog_path and keylog_warning is None:
+    if keylog_path:
+        # The state NOW, which is what the final analysis will read: keys
+        # often arrive after the last preview (the browser was started late).
         keylog_warning = read_keylog_safely(keylog_path)[1]
     return LiveResult(merged_path=merged, packets=total, windows=len(all_files), error=error,
                       keylog_warning=keylog_warning, warnings=warnings)

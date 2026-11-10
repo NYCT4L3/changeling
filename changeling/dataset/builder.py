@@ -10,7 +10,10 @@ manifest.json).
   plus the run id, the ground-truth label columns, the label's category,
   `missing_fields` and `split`.
 - Labels: only labeled runs by default (a ground-truth dataset); the label
-  applies to the sessions it is about (labels.in_scope_sessions).
+  applies to the sessions it is about (labels.in_scope_sessions). Flows of a
+  labeled run that are OUTSIDE the label's scope (background traffic) carry
+  no label, so the default dataset leaves them out (`dropped_out_of_scope`);
+  `include_unlabeled` keeps them, blank, with the unlabeled runs.
 - Dedupe keeps a flow's earliest stored copy, except that a LABELED copy
   always beats an unlabeled one (a capture analyzed before it was imported
   must not lose its ground truth when unlabeled runs are included).
@@ -97,6 +100,7 @@ def build_dataset(db, *, include_unlabeled: bool = False, seed: int = 42, test_f
     manifest = {"seed": seed, "test_fraction": test_fraction, "include_unlabeled": include_unlabeled,
                 "runs": len(runs), "labeled_runs": sum(r["run_id"] in labels for r in runs),
                 "dropped_invalid": 0, "dropped_no_fingerprint": 0, "dropped_duplicates": 0,
+                "dropped_out_of_scope": 0,
                 "created_at": datetime.now(timezone.utc).isoformat(), "columns": list(DATASET_COLUMNS)}
     rows, seen = [], {}      # dedupe key -> index in rows
     for run in runs:
@@ -112,6 +116,9 @@ def build_dataset(db, *, include_unlabeled: bool = False, seed: int = 42, test_f
             row = _clean(row)                                                     # clean
             if not any(row[f] for f in FINGERPRINT_ANCHORS):
                 manifest["dropped_no_fingerprint"] += 1
+                continue
+            if not include_unlabeled and not row["actual_label"]:
+                manifest["dropped_out_of_scope"] += 1
                 continue
             row["missing_fields"] = ";".join(sorted(f for f in MISSING_CHECKED if row[f] == ""))   # missing
             key = tuple(row[f] for f in DEDUPE_KEY)                               # dedupe
@@ -136,6 +143,11 @@ def write_dataset(result: DatasetResult, out_dir, formats=("csv", "jsonl")) -> l
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
+    # A format not asked for this time: an older export of it would sit beside
+    # a manifest that describes different rows. Only our own two file names.
+    for name in ("csv", "jsonl"):
+        if name not in formats:
+            (out_dir / f"dataset.{name}").unlink(missing_ok=True)
     if "csv" in formats:
         path = out_dir / "dataset.csv"
         path.write_text(dataset_to_csv(result), encoding="utf-8")

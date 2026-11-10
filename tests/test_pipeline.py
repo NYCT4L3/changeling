@@ -54,9 +54,9 @@ def test_from_flows_uses_the_bundler():
 
 def test_pipeline_never_imports_reference():
     path = Path(__file__).resolve().parent.parent / "changeling" / "pipeline.py"
-    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-        mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
-        assert not any(m.startswith("changeling.reference") for m in mods)
+    from tests.import_scan import imports_any
+
+    assert not imports_any(path, ["changeling.reference"])
 
 # ---- GUI M1: progress callback + stored summary ------------------------------
 

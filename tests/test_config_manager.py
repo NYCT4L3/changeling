@@ -20,7 +20,7 @@ from changeling.detection.scoring import DEFAULT_SCORING, FLAGGED_MIN_SCORE, SEV
 
 def test_load_configuration():
     config = load_configuration(DEFAULT_CONFIG_PATH)
-    assert config["reference_table"]["path"] == "changeling/reference/reference_table.json"
+    assert "path" not in config["reference_table"]      # nothing read it: paths.reference_table() decides
     assert "thresholds" in config and "weights" in config
 
 
@@ -186,3 +186,72 @@ def test_unusual_layout_never_loses_values(tmp_path, text):
     with pytest.raises(ConfigError, match="layout"):
         update_configuration_file(path, {"behavior_weight": 2})
     assert path.read_text() == text
+
+
+# ---- Settings save: values, layouts and the file itself ----
+
+@pytest.mark.parametrize("value", [1e-05, 1e+21, 0.1, 3, 2.5e-7])
+def test_very_small_and_very_large_values_are_saved(tmp_path, value):
+    """repr(1e-05) is '1e-05', which YAML reads back as a string: the save
+    was refused with a vague "layout" error."""
+    from changeling.config_manager.config_loader import update_configuration_file
+
+    path = tmp_path / "config.yaml"
+    path.write_text("weights:\n  tls_weight: 1.0\n")
+    update_configuration_file(path, {"tls_weight": value})
+    assert load_configuration(path)["weights"]["tls_weight"] == value
+
+
+@pytest.mark.parametrize("value", [1.5, 2.000001])
+def test_min_applicable_checks_must_be_a_whole_number(tmp_path, value):
+    from changeling.config_manager.config_loader import update_configuration_file
+
+    path = tmp_path / "config.yaml"
+    path.write_text("thresholds:\n  min_applicable_checks: 2\n")
+    with pytest.raises(ConfigError, match="min_applicable_checks must be a whole number"):
+        update_configuration_file(path, {"min_applicable_checks": value})
+    assert path.read_text() == "thresholds:\n  min_applicable_checks: 2\n"
+    with pytest.raises(ConfigError, match="whole number"):       # a hand-edited file too
+        load_scoring_config({"thresholds": {"min_applicable_checks": value}})
+    update_configuration_file(path, {"min_applicable_checks": 3.0})
+    assert load_scoring_config_from_file(path).min_applicable_checks == 3
+
+
+def test_a_new_key_follows_the_sections_own_indentation(tmp_path):
+    from changeling.config_manager.config_loader import update_configuration_file
+
+    path = tmp_path / "config.yaml"
+    path.write_text("weights:\n    tls_weight: 1.0\n    tcp_weight: 1.0\n")
+    update_configuration_file(path, {"behavior_weight": 2})
+    assert path.read_text() == "weights:\n    tls_weight: 1.0\n    tcp_weight: 1.0\n    behavior_weight: 2\n"
+
+
+def test_a_new_key_lands_inside_its_section_not_under_the_next_sections_comment(tmp_path):
+    from changeling.config_manager.config_loader import update_configuration_file
+
+    path = tmp_path / "config.yaml"
+    path.write_text("weights:\n  tls_weight: 1.0\n\n# Verdict thresholds\n# (two lines of heading)\nthresholds:\n  flagged_min_score: 40\n")
+    update_configuration_file(path, {"behavior_weight": 2})
+    assert path.read_text() == ("weights:\n  tls_weight: 1.0\n  behavior_weight: 2\n\n# Verdict thresholds\n"
+                                "# (two lines of heading)\nthresholds:\n  flagged_min_score: 40\n")
+
+
+@pytest.mark.skipif(__import__("os").name == "nt", reason="POSIX modes and symlinks")
+def test_saving_keeps_the_files_mode_and_writes_through_a_symlink(tmp_path):
+    import os
+
+    from changeling.config_manager.config_loader import update_configuration_file
+
+    real = tmp_path / "dotfiles" / "config.yaml"
+    real.parent.mkdir()
+    real.write_text("weights:\n  tls_weight: 1.0\n")
+    real.chmod(0o644)
+    folder = tmp_path / "home"
+    folder.mkdir()
+    link = folder / "config.yaml"
+    link.symlink_to(real)
+    update_configuration_file(link, {"tls_weight": 2})
+    assert link.is_symlink() and "tls_weight: 2" in real.read_text()
+    assert real.stat().st_mode & 0o777 == 0o644
+    assert os.listdir(folder) == ["config.yaml"]      # no temp file left beside the link
+    assert os.listdir(real.parent) == ["config.yaml"]

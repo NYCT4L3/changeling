@@ -103,10 +103,10 @@ def test_only_single_os_tls_stacks_carry_os_information():
 
 
 def test_table_module_imports_nothing_outside_the_core():
-    tree = ast.parse(Path("changeling/detection/os_stack_table.py").read_text())
-    imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
-    imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    assert not any(name.startswith(("changeling.reference", "changeling.storage", "changeling.explanation")) for name in imported)
+    from tests.import_scan import REPO, imports_any
+
+    assert not imports_any(REPO / "changeling" / "detection" / "os_stack_table.py",
+                           ["changeling.reference", "changeling.storage", "changeling.explanation"])
 
 
 # --- the check ----------------------------------------------------------------

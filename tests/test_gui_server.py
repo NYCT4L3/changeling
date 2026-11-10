@@ -1170,3 +1170,85 @@ def test_live_folder_is_owner_only(tmp_path):
     finally:
         os.umask(old)
     assert folder.stat().st_mode & 0o777 == 0o700
+
+
+# ---- live capture: small behaviours ----
+
+def _dashboard(tmp_path, **kw):
+    from changeling.gui.service import Dashboard
+
+    return Dashboard(tmp_path / "gui", results_db_path=tmp_path / "r.db", dumpcap=FAKE_DUMPCAP, **kw)
+
+
+def test_live_keylog_path_is_expanded_and_must_be_a_full_path(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    dash = _dashboard(tmp_path)
+    body = json.loads(_live_body(keylog_path=" ~/keys.log "))
+    assert dash.validate_live_request(body)["keylog_path"] == str(tmp_path / "keys.log")
+    with pytest.raises(ValueError, match="full path"):
+        dash.validate_live_request(json.loads(_live_body(keylog_path="keys.log")))
+    assert dash.validate_live_request(json.loads(_live_body()))["keylog_path"] is None
+
+
+def test_live_captures_go_to_the_given_live_root(tmp_path):
+    dash = _dashboard(tmp_path, live_root=tmp_path / "data" / "live")
+    assert dash._new_live_folder().parent == tmp_path / "data" / "live"
+
+
+def test_gui_command_shares_the_clis_live_folder(tmp_path, monkeypatch):
+    from changeling import paths
+    from changeling.gui import server as gui_server
+
+    seen = {}
+
+    def fake_create(workdir, port, **kwargs):
+        seen.update(workdir=workdir, **kwargs)
+        raise paths.PathsError("stop here")
+
+    monkeypatch.setattr(gui_server, "create_server", fake_create)
+    assert gui_server.main(["--no-browser"]) == 2
+    assert seen["live_root"] == paths.live_dir()
+    seen.clear()
+    assert gui_server.main(["--no-browser", "--workdir", str(tmp_path / "w")]) == 2
+    assert seen.get("live_root") is None           # an explicit workdir keeps everything inside it
+
+
+def test_live_start_with_an_unreadable_results_db_fails_before_capturing(live_server):
+    base, db, _ = live_server
+    db.write_bytes(b"this is not a sqlite database, " * 40)
+    status, body = _post(base, "/api/live/start", _live_body())
+    assert status == 400 and "untick" in body["error"]
+    assert _get_json(base, "/api/live/status")[1] == {"running": False}
+    assert not list((db.parent / "gui" / "live").glob("*")) if (db.parent / "gui" / "live").exists() else True
+    status, body = _post(base, "/api/live/start", _live_body(store=False))      # without storing it works
+    assert status == 202
+    assert _post(base, "/api/live/stop")[0] == 200
+    _wait(lambda: (lambda j: j if j["done"] else None)(_get_json(base, f"/api/jobs/{body['job_id']}")[1]), timeout=10)
+
+
+def test_live_status_carries_the_running_captures_settings(tmp_path):
+    dash = _dashboard(tmp_path)
+    work = dash.begin_live("wlo1", 10, 5, 1, "tcp port 443", None, False)
+    try:
+        assert dash.live_status()["params"] == {"iface": "wlo1", "window_s": 10, "horizon_min": 5, "max_min": 1,
+                                                "filter": "tcp port 443", "keylog_path": "", "store": False}
+    finally:
+        work.cancel()
+
+
+def test_a_cancelled_live_start_leaves_no_folder(tmp_path):
+    dash = _dashboard(tmp_path)
+    work = dash.begin_live("wlo1", 10, 5, 1, "tcp or udp", None, False)
+    work.cancel()
+    assert list((tmp_path / "gui" / "live").iterdir()) == []
+
+
+def test_a_failed_final_analysis_says_where_the_capture_is(tmp_path, monkeypatch):
+    dash = _dashboard(tmp_path)
+    work = dash.begin_live("wlo1", 10, 5, 1, "tcp or udp", None, False)
+    monkeypatch.setattr(dash, "run_analyze", lambda *a, **k: (_ for _ in ()).throw(ValueError("analysis broke.")))
+    dash.stop_live()
+    with pytest.raises(RuntimeError) as error:
+        work(None)
+    folder = next((tmp_path / "gui" / "live").iterdir())
+    assert "analysis broke." in str(error.value) and str(folder / "capture.pcap") in str(error.value)

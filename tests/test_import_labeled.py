@@ -164,3 +164,54 @@ def test_corrupt_capture_is_an_error_outcome(tmp_path):
         outcomes = import_labeled_captures(labels, db, scoring=ScoringConfig(), loader=broken)
         assert [o.status for o in outcomes] == ["error", "imported"]
         assert "not a pcap" in outcomes[0].error and len(db.runs()) == 1
+
+
+def test_expected_verdict_is_stored_with_the_label(tmp_path):
+    bundles = _scenario_bundles("benign_honest_curl")
+    label = _label(tmp_path, "cap", category="benign", expect="CONSISTENT")
+    with ResultsDB(tmp_path / "r.db") as db:
+        [outcome] = import_labeled_captures([label], db, scoring=ScoringConfig(), loader=_loader(bundles))
+        assert db.label(outcome.run_id)["expect"] == "CONSISTENT"
+
+
+def test_a_run_stored_without_its_label_is_adopted_not_duplicated(tmp_path, monkeypatch):
+    """The label write failing after the run was stored left an unlabeled
+    run; the next import stored the capture again."""
+    from changeling.dataset import import_labeled as module
+
+    bundles = _scenario_bundles("benign_honest_curl")
+    label = _label(tmp_path, "cap", category="benign")
+    with ResultsDB(tmp_path / "r.db") as db:
+        real = module._store_label
+        monkeypatch.setattr(module, "_store_label", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("disk full")))
+        with pytest.raises(RuntimeError):
+            import_labeled_captures([label], db, scoring=ScoringConfig(), loader=_loader(bundles))
+        assert len(db.runs()) == 1 and db.labels() == {}
+        monkeypatch.setattr(module, "_store_label", real)
+        [outcome] = import_labeled_captures([label], db, scoring=ScoringConfig(), loader=_loader(bundles))
+        assert outcome.status == "refreshed" and len(db.runs()) == 1
+        assert db.label(outcome.run_id)["label"] == "benign"
+
+
+def test_an_unrelated_unlabeled_run_is_never_adopted(tmp_path):
+    from changeling.pipeline import run_pipeline
+
+    label = _label(tmp_path, "cap", category="benign")
+    with ResultsDB(tmp_path / "r.db") as db:
+        run_pipeline(_scenario_bundles("spoof_sni_host_mismatch"), results_db=db, source="cap")       # same name, other flows
+        run_pipeline(_scenario_bundles("benign_honest_curl"), results_db=db, source="something.pcap")  # same flows, other name
+        [outcome] = import_labeled_captures([label], db, scoring=ScoringConfig(),
+                                            loader=_loader(_scenario_bundles("benign_honest_curl")))
+        assert outcome.status == "imported" and len(db.runs()) == 3
+
+
+def test_cli_reports_a_broken_config_without_a_traceback(tmp_path, capsys):
+    from changeling.cli import main
+
+    shutil.copy(FOXIO, tmp_path / "fox.pcapng")
+    good = _labels_file(tmp_path, [{"name": "fox", "pcap": "fox.pcapng", "category": "benign", "targets": ["*"]}])
+    config = tmp_path / "broken.yaml"
+    config.write_text("thresholds: [unclosed\n")
+    assert main(["import-labeled", str(good), "--db", str(tmp_path / "r.db"), "--config", str(config)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error:") and "broken.yaml" in err and "Traceback" not in err

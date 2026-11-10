@@ -435,3 +435,91 @@ def test_an_existing_capture_folder_keeps_its_mode(fake_env, tmp_path):
     cap.start()
     cap.stop()
     assert out.stat().st_mode & 0o777 == 0o755
+
+
+# ---- small live-capture behaviours ----
+
+def test_probe_failed_does_not_send_the_user_to_the_permission_steps():
+    for system, release in (("Linux", {"ID": "arch"}), ("Linux", {"ID": "ubuntu"}), ("Windows", {})):
+        lines = " ".join(fix_lines_for("probe_failed", system, release))
+        assert "interface" in lines
+        assert "usermod" not in lines and "dpkg-reconfigure" not in lines and "Npcap installer" not in lines
+
+
+def test_readiness_probe_failure_keeps_dumpcaps_message(fake_env, monkeypatch):
+    monkeypatch.setenv("FAKE_DUMPCAP_MODE", "ok")
+    real = live.subprocess.run
+
+    def run(argv, **kwargs):
+        done = real(argv, **kwargs)
+        if "-a" in argv:
+            done.returncode, done.stderr = 1, "dumpcap: The capture session could not be initiated (That device is not up)."
+        return done
+
+    monkeypatch.setattr(live.subprocess, "run", run)
+    r = capture_readiness("wlo1", FAKE)
+    assert r.ok is False and r.problem == "probe_failed" and "not up" in r.detail
+    assert not any("usermod" in line for line in r.fix_lines)
+
+
+def test_dumpcap_output_is_read_as_utf8_whatever_the_locale(monkeypatch):
+    seen = []
+
+    class Done:
+        returncode, stdout, stderr = 0, "1. wlo1 (Wi-Fi Ünïcode)\n", ""
+
+    def run(argv, **kwargs):
+        seen.append(kwargs)
+        return Done()
+
+    monkeypatch.setattr(live.subprocess, "run", run)
+    assert live.list_interfaces(["dumpcap"])[0].name == "wlo1"
+    assert seen[0].get("encoding") == "utf-8" and seen[0].get("errors") == "replace" and "text" not in seen[0]
+
+
+def test_keylog_path_may_start_with_a_tilde(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / "keys.log").write_text("CLIENT_RANDOM " + "ab" * 32 + " " + "cd" * 48 + "\n")
+    keylog, warning = read_keylog_safely("~/keys.log")
+    assert warning is None and len(keylog) == 1
+
+
+def test_end_of_capture_keylog_warning_is_the_current_state(fake_env, tmp_path):
+    """Keys that arrive after the last preview: the final analysis reads
+    them, so the final warning must not still say "no TLS secrets"."""
+    keys = tmp_path / "keys.log"
+    keys.write_text("")
+    cap, _ = _start(tmp_path)
+    previews = []
+
+    def on_preview(out, bundles, stats):
+        previews.append(stats)
+        keys.write_text("CLIENT_RANDOM " + "ab" * 32 + " " + "cd" * 48 + "\n")
+
+    try:
+        result = run_live_session(cap, horizon_s=600, keylog_path=str(keys), on_preview=on_preview,
+                                  should_stop=lambda: bool(previews), poll_s=0.05)
+    finally:
+        cap.stop()
+    assert previews[0].keylog_warning and result.keylog_warning is None
+
+
+def test_a_failed_preview_is_reported_at_once(fake_env, tmp_path, monkeypatch):
+    real = live.run_pipeline
+    calls, statuses, previews = [], [], []
+
+    def flaky(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 2:
+            raise MemoryError("preview blew up")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(live, "run_pipeline", flaky)
+    cap, _ = _start(tmp_path)
+    try:
+        run_live_session(cap, horizon_s=600, keylog_path=None, on_preview=lambda *a: previews.append(a[2]),
+                         should_stop=lambda: bool(statuses), poll_s=0.05, on_status=statuses.append)
+    finally:
+        cap.stop()
+    assert any("preview blew up" in w for w in statuses[0].warnings)
+    assert statuses[0].last_pass_at == previews[0].last_pass_at      # the last GOOD pass is still shown

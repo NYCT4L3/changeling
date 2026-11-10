@@ -64,13 +64,19 @@ export function renderSettings(root, view, { onSave, onClose }) {
       return el("label", { class: "setting" }, el("span", {}, LABELS[name] || name), input);
     })));
 
+  let saving = false;       // one save at a time: a second click must not race the first one's write
   async function save(values) {
+    if (saving) return;
+    saving = true;
+    for (const b of form.querySelectorAll("button")) b.disabled = true;
     showStatus("Saving…");
     try {
       const fresh = await onSave(values);
       renderSettings(root, fresh || view, { onSave, onClose });
       root.querySelector("p").textContent = "Saved. " + NOTE;
     } catch (err) {
+      saving = false;
+      for (const b of form.querySelectorAll("button")) b.disabled = false;
       showStatus(err.message || String(err), true);
     }
   }

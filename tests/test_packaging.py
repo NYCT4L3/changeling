@@ -144,13 +144,46 @@ def test_gitignore_covers_private_data():
     assert sorted(done.stdout.split()) == sorted(private)
 
 
+def _newest_packaged_source() -> float:
+    """mtime of the newest file that goes into the wheel."""
+    files = [p for p in (ROOT / "changeling").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    files += [ROOT / name for name in ("pyproject.toml", "LICENSE", "NOTICE", "README.md")]
+    return max(p.stat().st_mtime for p in files if p.exists())
+
+
+def _fresh_wheel(dist=None, newest_source=None):
+    """The newest wheel in dist/, or skip. A wheel older than the sources it
+    was built from is skipped too: checking it would pass or fail for what the
+    package USED to contain. (Building one here needs the network for the
+    build backend, which the suite never uses.)"""
+    wheels = sorted((dist or ROOT / "dist").glob("changeling-*.whl"), key=lambda p: p.stat().st_mtime)
+    if not wheels:
+        pytest.skip("no wheel built (run `uv build --wheel`)")
+    newest_source = _newest_packaged_source() if newest_source is None else newest_source
+    if wheels[-1].stat().st_mtime < newest_source:
+        pytest.skip(f"{wheels[-1].name} is older than the sources (run `uv build --wheel` again)")
+    return wheels[-1]
+
+
+def test_a_stale_wheel_is_not_checked(tmp_path):
+    import os
+
+    old, new = tmp_path / "changeling-0.0.1-py3-none-any.whl", tmp_path / "changeling-0.1.0-py3-none-any.whl"
+    for path, when in ((old, 1000), (new, 2000)):
+        path.write_bytes(b"")
+        os.utime(path, (when, when))
+    assert _fresh_wheel(tmp_path, newest_source=1500) == new          # newest by time, and newer than the sources
+    with pytest.raises(pytest.skip.Exception, match="older than the sources"):
+        _fresh_wheel(tmp_path, newest_source=2500)
+    with pytest.raises(pytest.skip.Exception, match="no wheel built"):
+        _fresh_wheel(tmp_path / "empty", newest_source=0)
+
+
 def test_wheel_contains_static_and_config():
     import zipfile
 
-    wheels = sorted((ROOT / "dist").glob("changeling-*.whl"))
-    if not wheels:
-        pytest.skip("no wheel built (run `uv build --wheel`)")
-    names = set(zipfile.ZipFile(wheels[-1]).namelist())
+    wheel = _fresh_wheel()
+    names = set(zipfile.ZipFile(wheel).namelist())
     for needed in ("changeling/gui/static/index.html", "changeling/gui/static/theme.css",
                    "changeling/gui/static/js/app.js", "changeling/gui/static/fonts/ChakraPetch-SemiBold.woff2",
                    "changeling/config/config.yaml", "changeling/reference/reference_table.json",

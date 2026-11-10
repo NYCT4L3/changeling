@@ -31,3 +31,8 @@ test("both reasons", () => assert.equal(headline(none({ not_tls: 1, midstream: 2
   "Nothing to judge: no flow had a TLS or QUIC handshake from its start."));
 test("UNCERTAIN sessions keep the old line", () =>
   assert.equal(headline(none({ midstream: 2 }, 1)), "No session had enough visible evidence to judge."));
+
+test("an empty capture says so instead of 'not enough evidence'", () =>
+  assert.equal(headline({ session_verdicts: { CONSISTENT: 0, SUSPICIOUS: 0, UNCERTAIN: 0, FLAGGED: 0 },
+                          flow_verdicts: {}, unattributed_flows: 0, unattributed_reasons: {} }),
+    "Nothing to judge: the capture holds no TCP or UDP flows."));

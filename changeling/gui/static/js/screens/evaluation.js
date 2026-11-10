@@ -61,7 +61,7 @@ async function corpusPanel() {
       el("thead", {}, el("tr", {}, ["stored", "source", "label", "category", "from", "sessions scored"].map((c) => el("th", {}, c)))),
       el("tbody", {}, data.runs.map((r) => el("tr", {},
         el("td", {}, fmtTime(r.created_at)), el("td", {}, r.source || "—"), el("td", {}, r.label),
-        el("td", {}, r.category || "—"), el("td", {}, r.origin), el("td", {}, String(r.sessions_scored))))))));
+        el("td", {}, r.category || "—"), el("td", {}, r.origin), el("td", {}, r.duplicate_of ? "0 (same capture as another labeled run)" : String(r.sessions_scored))))))));
 }
 
 async function realTab(ctx) {

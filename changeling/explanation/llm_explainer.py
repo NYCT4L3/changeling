@@ -51,6 +51,7 @@ import json
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, replace
 from typing import Any, Iterable, Optional
@@ -281,6 +282,21 @@ def ollama_host() -> str:
     return f"{scheme}://{hostport}"
 
 
+def open_url(request, timeout: float):
+    """urlopen, except that a server on this machine is asked directly.
+
+    urllib sends every http request through `http_proxy` when that variable is
+    set, including one for 127.0.0.1 unless `no_proxy` lists it. A proxy
+    cannot reach OUR loopback, so the local Ollama looked unreachable on any
+    machine with a proxy configured. A remote OLLAMA_HOST keeps the system's
+    proxy settings."""
+    url = request if isinstance(request, str) else request.full_url
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    if host == "localhost" or host == "::1" or host.startswith("127."):
+        return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=timeout)
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
 class OllamaClient:
     """Minimal client for POST /api/chat (non-streaming)."""
 
@@ -292,7 +308,7 @@ class OllamaClient:
         request = urllib.request.Request(self.host + "/api/chat", data=json.dumps(body).encode(),
                                          headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with open_url(request, timeout=self.timeout) as response:
                 return json.loads(response.read())
         except urllib.error.HTTPError as exc:   # e.g. 404 "model ... not found, try pulling it first"
             try:

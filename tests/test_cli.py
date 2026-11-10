@@ -90,11 +90,11 @@ def test_analyze_with_reference_adds_labels_without_changing_verdict(monkeypatch
 
 
 def test_cli_core_imports_stay_off_the_reference_package_at_module_level():
-    tree = ast.parse((ROOT / "changeling" / "cli.py").read_text(encoding="utf-8"))
-    top_level = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
-    for node in top_level:
-        mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module]
-        assert not any(m.startswith("changeling.reference") or m.endswith("reference_enrichment") for m in mods)
+    from tests.import_scan import imported_modules
+
+    mods = imported_modules(ROOT / "changeling" / "cli.py", top_level_only=True)
+    assert not any(m == "changeling.reference" or m.startswith("changeling.reference.")
+                   or "reference_enrichment" in m.split(".") for m in mods)
 
 def test_verify_log_missing_file_is_an_error_not_a_pass(capsys, tmp_path):
     assert main(["verify-log", str(tmp_path / "nope.jsonl")]) == 2
@@ -321,3 +321,12 @@ def test_an_explicit_db_folder_error_names_the_folder_only(tmp_path, capsys):
     assert main(["analyze", str(pcap), "--db", str(blocker / "below" / "r.db")]) == 2
     err = capsys.readouterr().err
     assert "Traceback" not in err and str(blocker / "below") in err and "CHANGELING_HOME" not in err
+
+
+def test_live_capture_refuses_a_folder_that_already_holds_a_capture(fake_dumpcap, capsys, tmp_path):
+    """Every ring file in the folder is merged at the end, so an old
+    capture's files would silently become part of the new run."""
+    assert main(_live_args(tmp_path)) == 0
+    capsys.readouterr()
+    assert main(_live_args(tmp_path)) == 2
+    assert "already holds a capture" in capsys.readouterr().err

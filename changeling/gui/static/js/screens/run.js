@@ -71,6 +71,8 @@ export function liveStatusLine(st) {
                  `${(st.packets || 0).toLocaleString("en-US")} packets`, `${windows} window${windows === 1 ? "" : "s"}`,
                  last, `folder ${st.out_dir || "—"}`];
   if (st.keylog_warning) parts.push(`key log: ${st.keylog_warning}`);
+  const warnings = st.warnings || [];      // e.g. a preview pass that failed: shown now, not only at the end
+  if (warnings.length) parts.push(`warning: ${warnings[warnings.length - 1]}`);
   return parts.join(" · ");
 }
 
@@ -126,6 +128,16 @@ function livePanel(ctx) {
     } catch { /* the next poll tries again */ }
   }
   const setRunning = (on) => { running = on; if (!on) lastWindows = 0; sync(); };
+  // A capture that is already running (page reloaded, screen revisited): show
+  // ITS settings, not the defaults, so what the form says is what is running.
+  const restore = (p) => {
+    if (!p) return;
+    if (p.iface && !Array.from(iface.querySelectorAll("option")).some((o) => o.value === p.iface)) iface.append(el("option", { value: p.iface }, p.iface));
+    if (p.iface) iface.value = p.iface;
+    windowS.value = p.window_s; horizon.value = p.horizon_min; maxMin.value = p.max_min;
+    filter.value = p.filter || "tcp or udp"; keylogPath.value = p.keylog_path || ""; store.checked = !!p.store;
+  };
+  const noStore = () => { store.checked = false; };
 
   iface.addEventListener("change", check);
   btnStop.addEventListener("click", async () => {
@@ -140,6 +152,17 @@ function livePanel(ctx) {
       iface.replaceChildren(...interfaces.map((i) => el("option", { value: i.name },
         i.description ? `${i.description} (${i.name})` : i.name)));
     } catch { /* readiness explains */ }
+    // The readiness probe is a 1-second capture of its own: never run it
+    // beside a capture that is already going (which proves readiness anyway).
+    let st = null;
+    try { st = await getJSON("/api/live/status"); } catch { /* treated as not running */ }
+    if (st && st.running) {
+      restore(st.params);
+      ready = true;
+      readiness.replaceChildren(el("p", {}, "A live capture is running."));
+      sync();
+      return;
+    }
     await check();
   })();
 
@@ -156,7 +179,7 @@ function livePanel(ctx) {
     status);
   const form = () => ({ iface: iface.value, window_s: windowS.value, horizon_min: horizon.value, max_min: maxMin.value,
                         filter: filter.value, keylog_path: keylogPath.value, store: store.checked });
-  return { node, btnStart, form, tick, setRunning, setReady: sync };
+  return { node, btnStart, form, tick, setRunning, setReady: sync, noStore };
 }
 
 // One poller per job, shared by every render of this screen (leaving and coming
@@ -296,6 +319,7 @@ export function render(root, ctx) {
     try { runs = await getJSON("/api/runs"); } catch { return; }
     if (runs.corpus && runs.corpus.startsWith("unreadable")) {
       store.checked = false;
+      live.noStore();          // a live capture would otherwise be refused at Start for the same reason
       storeNote.textContent = "The results DB is unreadable, so this run will not be stored.";
     }
     const job = runs.running_job;
