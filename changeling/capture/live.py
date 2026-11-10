@@ -333,11 +333,11 @@ class LiveCapture:
         LiveCaptureError with its own message (bad filter, vanished interface,
         permission). After START_TIMEOUT_S with neither, the capture is taken
         as started (the loop reports a later exit as an error)."""
-        self.out_dir.mkdir(parents=True, exist_ok=True)
+        _make_private_dir(self.out_dir)
         kwargs = {}
         if _WINDOWS:
             kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
-        with open(self.log_path, "wb") as log:
+        with _open_private(self.log_path) as log:
             self._proc = subprocess.Popen(self.argv(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                           stderr=log, **kwargs)
         deadline = time.monotonic() + self.START_TIMEOUT_S
@@ -501,11 +501,40 @@ def run_live_session(capture: LiveCapture, *, horizon_s: float, keylog_path: Opt
                       keylog_warning=keylog_warning, warnings=warnings)
 
 
+def _make_private_dir(path: Path) -> None:
+    """Create a capture folder that only its owner can enter (mode 700 on
+    POSIX; Windows ignores the mode and the per-user folder's ACL applies).
+    Every folder created on the way gets the same mode. A folder that already
+    exists keeps its permissions: it is the caller's or the user's choice."""
+    missing = []
+    probe = Path(path)
+    while not probe.exists():
+        missing.append(probe)
+        if probe.parent == probe:
+            break
+        probe = probe.parent
+    for folder in reversed(missing):
+        folder.mkdir(mode=0o700, exist_ok=True)
+
+
+def _open_private(path: Path):
+    """Open `path` for binary writing, truncated, readable by its owner only
+    (mode 600 on POSIX, whatever the umask): a live capture is the user's own
+    traffic, and dumpcap's ring files are 600 already. An existing file is
+    re-moded too, since its content is replaced by a capture."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0), 0o600)
+    if not _WINDOWS:
+        os.fchmod(fd, 0o600)
+    return os.fdopen(fd, "wb")
+
+
 def _merge_ring_files(files: list[Path], merged: Path, warnings: list[str]) -> int:
     """Stream every ring file, in dumpcap's sequence order (= capture order, so
     no sort is needed), into one pcap; one file in memory at a time. A
     truncated file contributes its readable prefix and a warning. Nothing
-    captured → an empty but valid pcap. Returns the packet count."""
+    captured → an empty but valid pcap. The merged file is owner-only, like
+    the ring files it copies. Returns the packet count."""
+    _open_private(merged).close()       # PcapWriter then truncates it and keeps the mode
     total = 0
     writer = None
     try:

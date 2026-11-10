@@ -504,11 +504,12 @@ class Dashboard:
 
         base = self.workdir / "live"
         base.mkdir(parents=True, exist_ok=True)
+        # 700: the folder will hold raw packets of the user's own traffic.
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         for n in range(1, 1000):
             candidate = base / (stamp if n == 1 else f"{stamp}-{n}")
             try:
-                candidate.mkdir()
+                candidate.mkdir(mode=0o700)
                 return candidate
             except FileExistsError:
                 continue

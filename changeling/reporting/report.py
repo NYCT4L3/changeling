@@ -14,6 +14,7 @@ from typing import Optional
 
 from changeling.detection.session_scoring import SessionResult
 from changeling.evaluation.metrics import EvaluationReport
+from changeling.paths import DISPLAY_NAME
 from changeling.reporting.explanation import Explanation, explain_session
 
 VERDICT_ORDER = ("FLAGGED", "SUSPICIOUS", "UNCERTAIN", "CONSISTENT")
@@ -29,6 +30,7 @@ def _coverage(bundles) -> list[str]:
     # "http3" on an undecrypted QUIC flow is only a transport label, not a readable request.
     http_visible = sum(1 for b in bundles if b.http_version_family in ("http1", "http2")
                        or (b.http_version_family == "http3" and b.ja4h))
+    times = sorted(b.captured_at for b in bundles if b.captured_at is not None)
     lines = [
         "", "## What the capture showed",
         f"- Flows: {len(bundles)} ({sum(1 for b in bundles if b.protocol == 'tcp')} TCP, "
@@ -37,6 +39,10 @@ def _coverage(bundles) -> list[str]:
         f"- Flows decrypted with a TLS key log: {decrypted}",
         f"- Flows with a readable HTTP layer: {http_visible}",
     ]
+    if times:
+        # Each flow's first packet: the period the capture covers, give or
+        # take the length of its last flow (a bundle records no end time).
+        lines.insert(2, f"- Flows began between {times[0].isoformat()} and {times[-1].isoformat()}")
     if tls and not decrypted:
         lines.append("- Without a key log the HTTP layer of encrypted flows is not visible, so verdicts on those "
                      "flows rest on the TCP/TLS/DNS checks only.")
@@ -47,6 +53,22 @@ def _fmt(value, suffix="") -> str:
     return "n/a" if value is None else f"{value:g}{suffix}"
 
 
+def _unattributed(stats: dict) -> str:
+    """The count of flows no session could take, with the reason(s) from
+    statistics.unattributed_reasons -- the same wording as the dashboard."""
+    n, reasons = stats["unattributed_flows"], stats.get("unattributed_reasons") or {}
+    not_tls, midstream = reasons.get("not_tls"), reasons.get("midstream")
+    if not n:
+        return str(n)
+    if not_tls and midstream:
+        return f"{n} ({not_tls} no TLS or QUIC handshake, {midstream} began mid-connection)"
+    if not_tls:
+        return f"{n} (no TLS or QUIC handshake)"
+    if midstream:
+        return f"{n} (began mid-connection)"
+    return str(n)
+
+
 def _statistics(stats: dict) -> list[str]:
     """Spec 21/22 statistics, from reporting/statistics.compute_statistics."""
     if not stats:
@@ -55,7 +77,7 @@ def _statistics(stats: dict) -> list[str]:
     rate = stats["alert_rate"]
     lines = ["", "## Statistics",
              f"- Flows decrypted: {dec['decrypted']} of {dec['tls_flows']} TLS/QUIC flows ({_fmt(dec['percent'], '%')})",
-             f"- Unattributed flows (not judged): {stats['unattributed_flows']}",
+             f"- Unattributed flows (not judged): {_unattributed(stats)}",
              f"- Session score: mean {_fmt(score['mean'])}, median {_fmt(score['median'])}, max {_fmt(score['max'])}",
              f"- Sessions alerted -- alert rate (no labels; not a detection rate): "
              f"{'n/a' if rate is None else f'{rate * 100:.1f}%'} of judged sessions"]
@@ -94,13 +116,16 @@ def render_report(
     by_session = {e.session_id: e for e in (explanations or [])}
     used_llm = any(e.source == "llm" for e in by_session.values())
     lines = [
-        "# Cross-Layer Fingerprint Impersonation Report",
+        f"# {DISPLAY_NAME} Cross-Layer Fingerprint Impersonation Report",
         f"_Generated {now.isoformat()}_",
         "",
         "## Summary",
     ]
     if summary:
         lines += [summary, ""]
+    source = " ".join(str(getattr(view, "source", None) or "").split())    # one line, whatever the name holds
+    if source:
+        lines.append(f"- Source: {source}")
     lines.append(f"- Sessions analysed: {len(results)}")
     lines += [f"- {v}: {counts.get(v, 0)}" for v in VERDICT_ORDER]
     lines += [

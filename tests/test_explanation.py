@@ -4,6 +4,8 @@ import ast
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pytest
+
 from changeling.dataset.scenarios import build_scenarios
 from changeling.detection.session_grouping import group_into_sessions
 from changeling.detection.session_scoring import analyze_session
@@ -69,3 +71,52 @@ def test_reporting_modules_never_import_reference():
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
             assert not any(m.startswith("changeling.reference") for m in mods)
+
+# ---- report header: application name, source, capture period; unattributed reasons ----
+
+def _report_stats(**overrides):
+    stats = {"decryption": {"decrypted": 0, "tls_flows": 0, "percent": None},
+             "score": {"mean": None, "median": None, "max": None}, "alert_rate": None,
+             "unattributed_flows": 0, "unattributed_reasons": {}, "mismatch_distribution": {},
+             "fingerprints": {"distinct_ja4": 0, "distinct_ja4q": 0, "distinct_ja4t": 0, "distinct_ja4h2": 0,
+                              "seen_before": None, "top_client_hellos": []}}
+    stats.update(overrides)
+    return stats
+
+
+def _report_view(source=None, **stats):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(source=source, statistics=_report_stats(**stats))
+
+
+def test_report_title_carries_the_application_name():
+    from changeling.paths import DISPLAY_NAME
+
+    assert render_report([], now=NOW).splitlines()[0] == f"# {DISPLAY_NAME} Cross-Layer Fingerprint Impersonation Report"
+
+
+def test_report_names_its_source_and_the_capture_period():
+    bundles = [b for s in build_scenarios()[:3] for b in s.bundles]
+    times = sorted(b.captured_at for b in bundles)
+    text = render_report([], now=NOW, bundles=bundles, view=_report_view(source="live wlo1 20261110T093809Z"))
+    assert "- Source: live wlo1 20261110T093809Z" in text
+    assert f"- Flows began between {times[0].isoformat()} and {times[-1].isoformat()}" in text
+    # no source known (a bare render): no empty line about it
+    assert "Source:" not in render_report([], now=NOW, bundles=bundles, view=_report_view())
+
+
+def test_report_source_cannot_break_out_of_its_line():
+    text = render_report([], now=NOW, view=_report_view(source="evil\n# Injected heading"))
+    assert "\n# Injected heading" not in text and "- Source: evil # Injected heading" in text
+
+
+@pytest.mark.parametrize("reasons, expected", [
+    ({"not_tls": 300, "midstream": 23}, "323 (300 no TLS or QUIC handshake, 23 began mid-connection)"),
+    ({"not_tls": 323}, "323 (no TLS or QUIC handshake)"),
+    ({"midstream": 323}, "323 (began mid-connection)"),
+    ({}, "323"),
+])
+def test_report_says_why_flows_were_not_judged(reasons, expected):
+    text = render_report([], now=NOW, view=_report_view(unattributed_flows=323, unattributed_reasons=reasons))
+    assert f"- Unattributed flows (not judged): {expected}\n" in text

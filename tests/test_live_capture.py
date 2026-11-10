@@ -395,3 +395,43 @@ def test_dumpcap_installed_but_not_executable_is_a_permission_problem(monkeypatc
     assert "wireshark" in ready.detail and any("usermod" in line for line in ready.fix_lines)
     monkeypatch.setattr(live, "DUMPCAP_INSTALL_PATHS", (str(tmp_path / "absent"),))
     assert capture_readiness("wlo1").problem == "dumpcap_missing"
+
+
+# ---- privacy: a live capture is the user's own traffic ----
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+def test_live_capture_files_are_owner_only(fake_env, tmp_path):
+    """dumpcap writes its ring files 600; the merged capture.pcap (the same
+    packets) and the log must not be more readable than they are, whatever the
+    umask, and a folder LiveCapture creates is private too."""
+    old = os.umask(0o022)
+    try:
+        cap, out_dir = _start(tmp_path)
+        result, _ = _session(cap, stop_after=1)
+    finally:
+        os.umask(old)
+    assert result.merged_path.stat().st_mode & 0o777 == 0o600
+    assert cap.log_path.stat().st_mode & 0o777 == 0o600
+    assert out_dir.stat().st_mode & 0o777 == 0o700
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+def test_empty_live_capture_file_is_owner_only_too(tmp_path):
+    old = os.umask(0o022)
+    try:
+        merged = tmp_path / "capture.pcap"
+        assert live._merge_ring_files([], merged, []) == 0
+    finally:
+        os.umask(old)
+    assert merged.stat().st_mode & 0o777 == 0o600 and rdpcap(str(merged)) is not None
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+def test_an_existing_capture_folder_keeps_its_mode(fake_env, tmp_path):
+    out = tmp_path / "mine"
+    out.mkdir(mode=0o755)
+    out.chmod(0o755)
+    cap = LiveCapture(FAKE, "wlo1", out)
+    cap.start()
+    cap.stop()
+    assert out.stat().st_mode & 0o777 == 0o755

@@ -19,7 +19,7 @@ def test_runs_whole_dataset_and_counts_verdicts():
     # the dataset's bundles share one src_ip, so sessions merge by (ip, JA4T, JA4); just check coherence
     assert len(out.results) == len(out.explanations) >= 1
     assert sum(out.verdict_counts().values()) == len(out.results)
-    assert "# Cross-Layer Fingerprint Impersonation Report" in out.report_text
+    assert "Cross-Layer Fingerprint Impersonation Report" in out.report_text
 
 
 def test_scenario_by_scenario_matches_expected_verdicts():

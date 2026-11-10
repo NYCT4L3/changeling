@@ -1157,3 +1157,16 @@ def test_live_folders_never_collide(tmp_path):
     dash = Dashboard(tmp_path / "gui", dumpcap=FAKE_DUMPCAP)
     first, second = dash._new_live_folder(), dash._new_live_folder()
     assert first != second and first.parent == second.parent == tmp_path / "gui" / "live"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+def test_live_folder_is_owner_only(tmp_path):
+    """It will hold raw packets of the user's own traffic."""
+    from changeling.gui.service import Dashboard
+
+    old = os.umask(0o022)
+    try:
+        folder = Dashboard(tmp_path / "gui", dumpcap=FAKE_DUMPCAP)._new_live_folder()
+    finally:
+        os.umask(old)
+    assert folder.stat().st_mode & 0o777 == 0o700
