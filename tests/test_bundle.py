@@ -404,3 +404,100 @@ def test_certificate_signature_fields_in_bundle(tmp_path):
     bundle = build_flow_fingerprint(flow)
     assert isinstance(bundle.cert_signature_algorithm, str) and bundle.cert_signature_algorithm
     assert bundle.cert_public_key.startswith(("RSA-", "EC-"))
+
+
+# ---------------------------------------------------------------------------
+# certificate chain result on the flow record
+# ---------------------------------------------------------------------------
+
+def _tls12_flow_with_chain(ders: list) -> Flow:
+    from tests.chain_fixtures import tls12_certificate_record
+
+    flow = _make_tcp_flow()
+    flow.packets.append(_syn_packet())
+    flow.packets.append(_syn_ack_packet())
+    flow.packets.append(_client_data_packet(_build_client_hello_record("site.example", tls13=False)))
+    flow.packets.append(_server_data_packet(_build_server_hello_record(tls13=False)))
+    flow.packets.append(_server_data_packet(tls12_certificate_record(ders)))
+    return flow
+
+
+def _test_roots(hierarchy):
+    from changeling.fingerprinting.cert_chain import RootStore
+
+    return RootStore.from_certificates([hierarchy.root], version="2026.07.22", date=datetime.date(2026, 7, 22))
+
+
+def test_bundle_records_the_chain_result():
+    from tests.chain_fixtures import der, make_hierarchy
+
+    h = make_hierarchy()
+    flow = _tls12_flow_with_chain([der(h.leaf), der(h.intermediate)])
+    bundle = build_flow_fingerprint(flow, roots=_test_roots(h))
+    assert bundle.cert_chain_status == "trusted" and bundle.cert_chain_end is None
+    assert bundle.cert_chain_sent == 2
+    assert (bundle.root_store_version, bundle.root_store_date) == ("2026.07.22", "2026-07-22")
+
+    alone = build_flow_fingerprint(_tls12_flow_with_chain([der(h.leaf)]), roots=_test_roots(h))
+    assert (alone.cert_chain_status, alone.cert_chain_sent) == ("incomplete", 1)
+    assert alone.cert_chain_end == h.leaf.issuer.rfc4514_string()
+
+
+def test_bundle_skips_an_unparseable_sent_certificate():
+    from tests.chain_fixtures import der, make_hierarchy
+
+    h = make_hierarchy()
+    flow = _tls12_flow_with_chain([der(h.leaf), b"\x30\x03junk", der(h.intermediate)])
+    bundle = build_flow_fingerprint(flow, roots=_test_roots(h))
+    assert (bundle.cert_chain_status, bundle.cert_chain_sent) == ("trusted", 3)
+
+
+def test_bundle_without_a_root_store_leaves_the_fields_none():
+    from tests.chain_fixtures import der, make_hierarchy
+
+    h = make_hierarchy()
+    bundle = build_flow_fingerprint(_tls12_flow_with_chain([der(h.leaf), der(h.intermediate)]), roots=None)
+    assert bundle.ja4x is not None                                  # the leaf is still read
+    assert (bundle.cert_chain_status, bundle.cert_chain_end, bundle.cert_chain_sent,
+            bundle.root_store_version, bundle.root_store_date) == (None, None, None, None, None)
+
+
+def test_self_signed_leaf_gets_no_chain_result():
+    from tests.chain_fixtures import make_hierarchy
+
+    flow = _make_tcp_flow()
+    flow.packets.append(_syn_packet())
+    flow.packets.append(_syn_ack_packet())
+    flow.packets.append(_client_data_packet(_build_client_hello_record("legacy-site.example", tls13=False)))
+    flow.packets.append(_server_data_packet(_build_server_hello_record(tls13=False)))
+    flow.packets.append(_server_data_packet(_build_certificate_message(_build_self_signed_cert("legacy-site.example"))))
+    bundle = build_flow_fingerprint(flow, roots=_test_roots(make_hierarchy()))
+    assert bundle.cert_is_self_signed is True
+    assert bundle.cert_chain_status is None and bundle.root_store_version is None
+
+
+def test_default_roots_come_from_the_root_store(monkeypatch):
+    from changeling.fingerprinting import bundle as bundle_module
+    from tests.chain_fixtures import der, make_hierarchy
+
+    h = make_hierarchy()
+    monkeypatch.setattr(bundle_module.root_store, "load", lambda: _test_roots(h))
+    flow = _tls12_flow_with_chain([der(h.leaf), der(h.intermediate)])
+    assert bundle_module.build_flow_fingerprints([flow])[0].cert_chain_status == "trusted"
+    monkeypatch.setattr(bundle_module.root_store, "load", lambda: None)
+    assert bundle_module.build_flow_fingerprints([flow])[0].cert_chain_status is None
+
+
+def test_stored_bundle_round_trips_the_new_fields(tmp_path):
+    from changeling.pipeline import run_pipeline
+    from changeling.storage.results_db import ResultsDB
+    from tests.chain_fixtures import der, make_hierarchy
+
+    h = make_hierarchy()
+    bundle = build_flow_fingerprint(_tls12_flow_with_chain([der(h.leaf)]), roots=_test_roots(h))
+    with ResultsDB(tmp_path / "r.db") as db:
+        out = run_pipeline([bundle], results_db=db, source="unit")
+        stored = db.run_flows(out.run_id)[0]["bundle"]
+    assert stored["cert_chain_status"] == "incomplete" and stored["cert_chain_sent"] == 1
+    assert stored["cert_chain_end"] == h.leaf.issuer.rfc4514_string()
+    assert (stored["root_store_version"], stored["root_store_date"]) == ("2026.07.22", "2026-07-22")

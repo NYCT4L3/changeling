@@ -26,6 +26,9 @@ dependencies = [
     "cryptography>=42.0.0",
     "hpack>=4.0.0",
     "brotli>=1.1.0",
+    # The trusted root list for certificate chain validation. No upper bound on purpose:
+    # the list must stay current through ordinary upgrades (its version is its date).
+    "certifi",
     "PyYAML>=6.0",
     "matplotlib>=3.8.0",
 ]

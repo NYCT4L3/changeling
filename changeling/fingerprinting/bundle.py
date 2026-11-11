@@ -38,6 +38,8 @@ from changeling.fingerprinting.packet_utils import packet_src_ip, packet_ttl
 from changeling.fingerprinting.quic_decrypt import decrypt_quic_flow
 from changeling.fingerprinting.quic_fingerprint import extract_ja4q, extract_quic_client_hello, extract_quic_server_hello
 from changeling.fingerprinting.tcp_fingerprint import extract_ja4t
+from changeling.fingerprinting import root_store
+from changeling.fingerprinting.cert_chain import RootStore, build_chain
 from changeling.fingerprinting.tls_decrypt import KeyLog, decrypt_flow
 from changeling.fingerprinting.tls_fingerprint import (
     analyze_server_hello,
@@ -56,6 +58,7 @@ from changeling.fingerprinting.x509_fingerprint import (
     describe_public_key,
     describe_signature_algorithm,
     ja4x_from_certificate,
+    parse_certificate_chain_der,
     parse_leaf_certificate,
 )
 from changeling.models.flow import Flow, Protocol
@@ -106,7 +109,47 @@ def _apply_server_hello(bundle: FlowFingerprint, server_hello: ServerHello) -> N
     bundle.server_extension_types = [ext_type for ext_type, _ in server_hello.extensions]
 
 
-def _apply_certificate(bundle: FlowFingerprint, cert: x509.Certificate) -> None:
+# Default for `roots=`: "use the real root store" (root_store.load(), which
+# may itself be None). An explicit None means "no chain validation".
+DEFAULT_ROOTS = object()
+
+
+def _resolve_roots(roots) -> Optional[RootStore]:
+    return root_store.load() if roots is DEFAULT_ROOTS else roots
+
+
+def _apply_chain(bundle: FlowFingerprint, cert: x509.Certificate, chain_der: Optional[list],
+                 roots: Optional[RootStore]) -> None:
+    """Record whether the server's chain reaches a trusted root (see
+    cert_chain.py for the statuses and their limits). Nothing is recorded --
+    so nothing is judged -- without a root store, without a complete
+    certificate list, or for a self-signed leaf. A sent certificate that does
+    not parse is skipped (it can then only make the chain look incomplete,
+    exactly as if the server had not sent it); it is still counted in
+    `cert_chain_sent`."""
+    if roots is None or not chain_der:
+        return
+    sent = []
+    for der in chain_der[1:]:
+        try:
+            sent.append(x509.load_der_x509_certificate(der))
+        except Exception:
+            continue
+    try:
+        result = build_chain(cert, sent, roots, bundle.captured_at)
+    except Exception:
+        return      # a certificate the library chokes on: no result, never a guess
+    if result is None:
+        return
+    bundle.cert_chain_status = result.status
+    bundle.cert_chain_end = result.end
+    bundle.cert_chain_sent = len(chain_der)
+    bundle.root_store_version = roots.version
+    bundle.root_store_date = roots.date.isoformat() if roots.date is not None else None
+
+
+def _apply_certificate(bundle: FlowFingerprint, cert: x509.Certificate, chain_der: Optional[list] = None,
+                       roots: Optional[RootStore] = None) -> None:
     bundle.ja4x = ja4x_from_certificate(cert)
     validity = analyze_certificate_validity(cert, at=bundle.captured_at)
     bundle.cert_is_self_signed = validity["is_self_signed"]
@@ -120,9 +163,11 @@ def _apply_certificate(bundle: FlowFingerprint, cert: x509.Certificate) -> None:
     bundle.cert_sha256 = cert.fingerprint(hashes.SHA256()).hex()
     bundle.cert_signature_algorithm = describe_signature_algorithm(cert)
     bundle.cert_public_key = describe_public_key(cert)
+    _apply_chain(bundle, cert, chain_der, roots)
 
 
-def _apply_decryption(bundle: FlowFingerprint, flow: Flow, keylog: KeyLog) -> None:
+def _apply_decryption(bundle: FlowFingerprint, flow: Flow, keylog: KeyLog,
+                      roots: Optional[RootStore] = None) -> None:
     decrypted = decrypt_flow(flow, keylog)
     if decrypted is None or not decrypted.ok:
         return
@@ -138,12 +183,14 @@ def _apply_decryption(bundle: FlowFingerprint, flow: Flow, keylog: KeyLog) -> No
         bundle.user_agent = http["user_agent"]
     if bundle.ja4x is None and decrypted.leaf_certificate_der:
         try:
-            _apply_certificate(bundle, x509.load_der_x509_certificate(decrypted.leaf_certificate_der))
+            _apply_certificate(bundle, x509.load_der_x509_certificate(decrypted.leaf_certificate_der),
+                               decrypted.certificate_chain_der, roots)
         except ValueError:
             pass
 
 
-def _apply_quic_decryption(bundle: FlowFingerprint, flow: Flow, keylog: KeyLog) -> None:
+def _apply_quic_decryption(bundle: FlowFingerprint, flow: Flow, keylog: KeyLog,
+                           roots: Optional[RootStore] = None) -> None:
     """QUIC with a key log: the server's ALPN (EncryptedExtensions in
     Handshake packets), its certificate, and the first HTTP/3 request --
     the same fields the TCP path fills, so the same checks apply."""
@@ -163,17 +210,23 @@ def _apply_quic_decryption(bundle: FlowFingerprint, flow: Flow, keylog: KeyLog) 
         bundle.user_agent = http["user_agent"]
     if bundle.ja4x is None and decrypted.leaf_certificate_der:
         try:
-            _apply_certificate(bundle, x509.load_der_x509_certificate(decrypted.leaf_certificate_der))
+            _apply_certificate(bundle, x509.load_der_x509_certificate(decrypted.leaf_certificate_der),
+                               decrypted.certificate_chain_der, roots)
         except ValueError:
             pass
 
 
-def build_flow_fingerprint(flow: Flow, keylog: Optional[KeyLog] = None) -> FlowFingerprint:
+def build_flow_fingerprint(flow: Flow, keylog: Optional[KeyLog] = None, roots=DEFAULT_ROOTS) -> FlowFingerprint:
     """Assemble one flow's complete cross-layer fingerprint record. Every
     extract step is independent and failure-tolerant -- a flow missing one
     layer (e.g. a TLS 1.3 flow with no visible certificate, or a QUIC flow
     with no TCP layer at all) still produces a usable record with those
-    fields left as None, rather than raising or returning nothing."""
+    fields left as None, rather than raising or returning nothing.
+
+    `roots` is the trusted root list for certificate chain validation: by
+    default the real one (root_store.load()), a RootStore to use another
+    (tests inject their own CA), or None for no chain validation."""
+    roots = _resolve_roots(roots)
     bundle = FlowFingerprint(
         flow_id=flow.flow_id,
         protocol=flow.protocol.value,
@@ -236,22 +289,25 @@ def build_flow_fingerprint(flow: Flow, keylog: Optional[KeyLog] = None) -> FlowF
     # --- Plaintext certificate (TLS 1.2 and earlier)
     cert = parse_leaf_certificate(flow)
     if cert is not None:
-        _apply_certificate(bundle, cert)
+        _apply_certificate(bundle, cert, parse_certificate_chain_der(flow), roots)
 
     # --- Encrypted layers, only with a key log for this flow
     if keylog is not None and flow.protocol == Protocol.TCP and bundle.ja4 is not None:
-        _apply_decryption(bundle, flow, keylog)
+        _apply_decryption(bundle, flow, keylog, roots)
     elif keylog is not None and flow.protocol == Protocol.UDP and bundle.ja4q is not None:
-        _apply_quic_decryption(bundle, flow, keylog)
+        _apply_quic_decryption(bundle, flow, keylog, roots)
 
     return bundle
 
 
-def build_flow_fingerprints(flows: Iterable[Flow], keylog: Optional[KeyLog] = None) -> list[FlowFingerprint]:
+def build_flow_fingerprints(flows: Iterable[Flow], keylog: Optional[KeyLog] = None,
+                            roots=DEFAULT_ROOTS) -> list[FlowFingerprint]:
     """Bundle every flow of a capture, then attach capture-level context:
-    the DNS answers each client received for the name in its SNI."""
+    the DNS answers each client received for the name in its SNI. `roots` as
+    in build_flow_fingerprint (resolved once for the whole capture)."""
     flows = list(flows)
-    bundles = [build_flow_fingerprint(flow, keylog) for flow in flows]
+    roots = _resolve_roots(roots)
+    bundles = [build_flow_fingerprint(flow, keylog, roots) for flow in flows]
     dns = collect_dns_answers(flows)
     if dns:
         for bundle in bundles:

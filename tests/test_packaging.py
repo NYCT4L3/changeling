@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "changeling"
 PYPROJECT = ROOT / "pyproject.toml"
 
-APPROVED_RUNTIME_DEPENDENCIES = {"scapy", "cryptography", "hpack", "brotli", "pyyaml", "matplotlib"}
+APPROVED_RUNTIME_DEPENDENCIES = {"certifi", "scapy", "cryptography", "hpack", "brotli", "pyyaml", "matplotlib"}
 
 # import name -> distribution name, where they differ
 IMPORT_TO_DISTRIBUTION = {"yaml": "pyyaml"}
@@ -77,7 +77,7 @@ def test_version():
     assert changeling.__version__ == "0.1.0"
 
 
-def test_runtime_dependencies_are_the_approved_six():
+def test_runtime_dependencies_are_the_approved_seven():
     assert _declared_dependencies() == APPROVED_RUNTIME_DEPENDENCIES
 
 

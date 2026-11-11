@@ -92,6 +92,20 @@ class FlowFingerprint:
     # "EC-secp256r1", "Ed25519"). Display/CSV only (spec 6); no check uses them.
     cert_signature_algorithm: Optional[str] = None
     cert_public_key: Optional[str] = None
+    # Certificate chain (fingerprinting/cert_chain.py): does the server's
+    # chain reach a trusted root? Status is "trusted", "unknown_root",
+    # "incomplete", "bad_signature", "expired_chain" or "unverifiable"; None =
+    # no result (no visible certificate list, a self-signed leaf, a damaged
+    # list, or no root store). `cert_chain_end` names where a failed path
+    # stopped; `cert_chain_sent` counts the certificates the server sent, leaf
+    # included. The root list's version and date (ISO) are recorded beside
+    # every result because the answer depends on which list was used. Read by
+    # certificate_chains_to_trusted_root.
+    cert_chain_status: Optional[str] = None
+    cert_chain_end: Optional[str] = None
+    cert_chain_sent: Optional[int] = None
+    root_store_version: Optional[str] = None
+    root_store_date: Optional[str] = None
 
     # --- Visible-layer handshake detail (for the database-free checks that
     # work WITHOUT decryption). Raw wire lists, GREASE values kept, original
