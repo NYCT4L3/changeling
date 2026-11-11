@@ -33,9 +33,9 @@ def _fake_capture(monkeypatch, bundles):
 
 def test_demo_returns_sessions_counts_and_both_policies(tmp_path):
     run = Dashboard(tmp_path).run_demo()
-    assert len(run["sessions"]) == 20
-    assert run["counts"] == {"CONSISTENT": 7, "FLAGGED": 6, "SUSPICIOUS": 6, "UNCERTAIN": 1}
-    assert run["evaluation"]["lenient"]["tp"] == 11 and run["evaluation"]["strict"]["fn"] == 5
+    assert len(run["sessions"]) == 22
+    assert run["counts"] == {"CONSISTENT": 8, "FLAGGED": 6, "SUSPICIOUS": 7, "UNCERTAIN": 1}
+    assert run["evaluation"]["lenient"]["tp"] == 12 and run["evaluation"]["strict"]["fn"] == 6
     flagged = next(s for s in run["sessions"] if s["label"] == "spoof_sni_host_mismatch")
     assert flagged["verdict"] == "FLAGGED" and flagged["reasons"][0]["source"] == "sni_matches_host_header"
     assert "Evaluation" in run["report_markdown"]
@@ -45,7 +45,7 @@ def test_verify_then_tamper_demo_leaves_real_log_intact(tmp_path):
     dash = Dashboard(tmp_path)
     assert "error" in dash.tamper_demo()          # nothing logged yet
     dash.run_demo()
-    assert dash.verify() == {"ok": True, "bad_line": None, "records": 20, "log": "audit.jsonl"}
+    assert dash.verify() == {"ok": True, "bad_line": None, "records": 22, "log": "audit.jsonl"}
     result = dash.tamper_demo()
     assert result["ok"] is False and result["bad_line"] == result["edited_line"]
     assert result["original_log_still_ok"] is True and dash.verify()["ok"] is True
@@ -72,7 +72,7 @@ def test_demo_reports_pipeline_stages_and_keeps_live_view(tmp_path):
     run = dash.run_demo(progress=stages.append)
     assert stages == ["decide", "audit", "explain", "report"]          # no "remember": demo is never stored
     assert run["run_id"] == "current" and run["stored"] is False
-    assert dash.current_view is not None and len(dash.current_view.sessions) == 20
+    assert dash.current_view is not None and len(dash.current_view.sessions) == 22
     assert dash.current_stored_id is None
 
 
@@ -193,7 +193,7 @@ def test_demo_over_http_then_verify(server):
     status, body = _post(server, "/api/demo")
     assert status == 202
     run = wait_job(server, body["job_id"])["result"]
-    assert len(run["sessions"]) == 20
+    assert len(run["sessions"]) == 22
     status, check = _post(server, "/api/verify")
     assert status == 200 and check["ok"] is True
     status, tamper = _post(server, "/api/tamper-demo")

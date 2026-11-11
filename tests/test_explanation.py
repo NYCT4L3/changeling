@@ -55,7 +55,7 @@ def test_report_contains_counts_sessions_and_evaluation():
     results = _results()
     text = render_report(results, evaluate(build_scenarios()), now=NOW)
     assert f"Sessions analysed: {len(results)}" in text
-    assert "## Evaluation" in text and "TP=11" in text
+    assert "## Evaluation" in text and "TP=12" in text
     assert text.index("FLAGGED") < text.index("CONSISTENT")  # worst first
     assert "No reference database is used" in text
 
@@ -120,3 +120,31 @@ def test_report_source_cannot_break_out_of_its_line():
 def test_report_says_why_flows_were_not_judged(reasons, expected):
     text = render_report([], now=NOW, view=_report_view(unattributed_flows=323, unattributed_reasons=reasons))
     assert f"- Unattributed flows (not judged): {expected}\n" in text
+
+
+def test_report_names_the_root_store():
+    """Two machines with different root lists can disagree about one
+    capture; the report says which list this run used."""
+    from changeling.models.flow_fingerprint import FlowFingerprint
+
+    judged = FlowFingerprint("f1", "tcp", NOW, cert_chain_status="trusted", root_store_version="2026.07.22")
+    plain = FlowFingerprint("f2", "tcp", NOW)
+    text = render_report([], now=NOW, bundles=[plain, judged], view=_report_view(source="capture.pcap"))
+    lines = text.splitlines()
+    assert "- Root store: certifi 2026.07.22" in lines
+    assert lines.index("- Root store: certifi 2026.07.22") == lines.index("- Source: capture.pcap") + 1
+    assert "Root store" not in render_report([], now=NOW, bundles=[plain])
+    other = FlowFingerprint("f3", "tcp", NOW, cert_chain_status="incomplete", root_store_version="2025.01.31")
+    assert "- Root store: certifi 2025.01.31, 2026.07.22" in render_report([], now=NOW, bundles=[judged, other])
+
+
+def test_new_chain_scenarios_are_in_the_demo():
+    from changeling.dataset.scenarios import build_scenarios
+
+    by_id = {s.scenario_id: s for s in build_scenarios()}
+    assert len(by_id) == 21
+    spoof, benign = by_id["spoof_interception_unknown_root"], by_id["benign_trusted_chain"]
+    assert (spoof.category, spoof.expected_verdict) == ("spoofed", "SUSPICIOUS")
+    assert (benign.category, benign.expected_verdict) == ("benign", "CONSISTENT")
+    assert spoof.bundles[0].cert_chain_status == "unknown_root"
+    assert benign.bundles[0].cert_chain_status == "trusted"

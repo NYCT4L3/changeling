@@ -116,7 +116,7 @@ def test_demo_job_over_http(server):
     status, body = _post(server, "/api/demo")
     assert status == 202
     job = wait_job(server, body["job_id"])
-    assert job["error"] is None and job["stages"][-1] == "report" and len(job["result"]["sessions"]) == 20
+    assert job["error"] is None and job["stages"][-1] == "report" and len(job["result"]["sessions"]) == 22
     assert "load" not in job["stages"] and "remember" not in job["stages"]
 
 
@@ -228,7 +228,7 @@ def test_current_run_after_demo(server):
     assert runs["current"]["source"] == "demo"
     status, view = _get_json(server, "/api/runs/current")
     assert status == 200 and view["stored"] is False
-    assert len(view["sessions"]) == 20 and view["statistics"]["session_verdicts"]["FLAGGED"] == 6
+    assert len(view["sessions"]) == 22 and view["statistics"]["session_verdicts"]["FLAGGED"] == 6
 
 
 def test_stored_run_listed_and_reopened(server_with_db_path, monkeypatch):
@@ -580,9 +580,9 @@ def eval_server(tmp_path):
 
 def test_synthetic_evaluation_matches_demo(server):
     status, body = _get_json(server, "/api/evaluation?kind=synthetic")
-    assert status == 200 and body["kind"] == "synthetic" and body["scenarios"] == 19
-    assert (body["lenient"]["tp"], body["lenient"]["tn"], body["lenient"]["fp"], body["lenient"]["fn"]) == (11, 7, 0, 0)
-    assert body["strict"]["fn"] == 5
+    assert status == 200 and body["kind"] == "synthetic" and body["scenarios"] == 21
+    assert (body["lenient"]["tp"], body["lenient"]["tn"], body["lenient"]["fp"], body["lenient"]["fn"]) == (12, 8, 0, 0)
+    assert body["strict"]["fn"] == 6
     assert body["caveat"] == "Synthetic labeled scenarios: this checks the rule logic, not real-world accuracy."
 
 

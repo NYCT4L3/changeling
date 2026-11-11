@@ -30,7 +30,7 @@ def test_abstention_rate():
 
 def test_real_dataset_lenient_policy():
     r = evaluate(build_scenarios())
-    assert (r.tp, r.fp, r.tn, r.fn) == (11, 0, 7, 0)
+    assert (r.tp, r.fp, r.tn, r.fn) == (12, 0, 8, 0)
     assert r.precision == 1.0 and r.recall == 1.0 and r.false_positive_rate == 0.0
     assert r.anomalous_alerted == r.anomalous_total == 1
     assert r.unknown_abstained == r.unknown_total == 1
@@ -40,8 +40,8 @@ def test_real_dataset_lenient_policy():
 def test_strict_policy_misses_suspicious_only_cases():
     r = evaluate(build_scenarios(), strict=True)
     # legacy-TLS, single-drift, SNI-vs-DNS and the two OS-mismatch spoofs only reach SUSPICIOUS, so strict mode misses them
-    assert r.fn == 5 and r.tp == 6 and r.fp == 0
-    assert r.recall == pytest.approx(6 / 11)
+    assert r.fn == 6 and r.tp == 6 and r.fp == 0
+    assert r.recall == pytest.approx(6 / 12)
 
 
 def test_wrong_detection_shows_up_as_false_negative_and_mismatch():

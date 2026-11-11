@@ -103,7 +103,7 @@ def test_verdicts_unchanged_by_record_fields():
     from changeling.evaluation.metrics import evaluate
 
     report = evaluate(build_scenarios())
-    assert (report.tp, report.tn, report.fp, report.fn) == (11, 7, 0, 0)
+    assert (report.tp, report.tn, report.fp, report.fn) == (12, 8, 0, 0)
 
 
 # ---- GUI M4: behavior_weight -------------------------------------------------
@@ -148,7 +148,11 @@ def test_behavior_weight_one_is_byte_identical(tmp_path):
     now = datetime.datetime(2026, 11, 5, 12, 0, tzinfo=datetime.timezone.utc)
     pcap = "tests/data/foxio_ja4/pcap/chrome-cloudflare-quic-with-secrets.pcapng"
     inputs = {
-        "demo": [b for s in build_scenarios() for b in s.bundles],
+        # The two chain-validation scenarios were added later; leaving them out
+        # keeps the ORIGINAL golden bytes, which also proves that adding the
+        # check certificate_chains_to_trusted_root changed no existing record.
+        "demo": [b for s in build_scenarios() for b in s.bundles
+                 if s.scenario_id not in ("spoof_interception_unknown_root", "benign_trusted_chain")],
         "fox": build_flow_fingerprints(list(create_flows(load_pcap(pcap)).values()), embedded_keylog(pcap)),
     }
     for name, bundles in inputs.items():

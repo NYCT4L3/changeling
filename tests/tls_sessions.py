@@ -35,16 +35,23 @@ class TLSSession:
     version: str
 
 
-def _write_cert(directory: Path, hostname: str) -> tuple[Path, Path]:
+def _write_cert(directory: Path, hostname: str, ca_signed: bool = False) -> tuple[Path, Path]:
+    """The server's certificate: self-signed by default. `ca_signed` issues
+    it from a throwaway private CA instead and, like mitmproxy, the server
+    then sends ONLY the leaf (its issuer is nobody a root list knows)."""
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, hostname)])
     now = datetime.datetime.now(datetime.timezone.utc)
+    signing_key, issuer = key, name
+    if ca_signed:
+        signing_key = ec.generate_private_key(ec.SECP256R1())
+        issuer = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Throwaway Interception CA")])
     cert = (
-        x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+        x509.CertificateBuilder().subject_name(name).issuer_name(issuer).public_key(key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(now - datetime.timedelta(days=1)).not_valid_after(now + datetime.timedelta(days=30))
         .add_extension(x509.SubjectAlternativeName([x509.DNSName(hostname)]), critical=False)
-        .sign(key, hashes.SHA256())
+        .sign(signing_key, hashes.SHA256())
     )
     cert_path, key_path = directory / "cert.pem", directory / "key.pem"
     cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
@@ -100,9 +107,9 @@ def _packets(chunks: list, mss: int) -> list:
 def make_tls_session(tmp_path: Path, *, version: str = "1.3", alpn=("http/1.1",), server_alpn=None,
                      request: bytes = b"GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: test-agent/1.0\r\n\r\n",
                      sni: str = "example.com", cert_host: Optional[str] = None, cipher: Optional[str] = None,
-                     mss: int = 400) -> TLSSession:
+                     mss: int = 400, ca_signed: bool = False) -> TLSSession:
     tmp_path.mkdir(parents=True, exist_ok=True)
-    cert_path, key_path = _write_cert(tmp_path, cert_host or sni)
+    cert_path, key_path = _write_cert(tmp_path, cert_host or sni, ca_signed)
     keylog_path = tmp_path / "keys.log"
 
     tls_version = ssl.TLSVersion.TLSv1_3 if version == "1.3" else ssl.TLSVersion.TLSv1_2

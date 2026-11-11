@@ -136,7 +136,7 @@ node --test tests/js/*.test.mjs          # GUI unit tests (optional, needs Node)
 ## Usage
 
 ```bash
-changeling demo [--report R.md] [--llm]                     # 19 synthetic labeled scenarios + metrics
+changeling demo [--report R.md] [--llm]                     # 21 synthetic labeled scenarios + metrics
 changeling analyze capture.pcap [--keylog keys.log] [--report R.md] [--llm] [--no-db]
 changeling gui [--port 8765] [--no-browser]                 # local dashboard on http://localhost:8765
 changeling setup                                            # what works on this machine
@@ -224,15 +224,17 @@ Working end to end:
 - JA4 / JA4S / JA4T / JA4H / JA4H2 / JA4X extraction and the QUIC variant of JA4, validated against FoxIO's
   reference outputs (`tests/test_foxio_vectors.py`)
 - decryption of your own captures with a TLS key log: TLS 1.2 and 1.3, QUIC, HTTP/1.1, HTTP/2, HTTP/3
-- 13 per-flow consistency checks and 1 cross-flow session check, static configurable scoring, four verdicts
+- 14 per-flow consistency checks and 1 cross-flow session check, including certificate chain validation
+  against the public root list (the `certifi` package, with real signature verification), static configurable scoring, four verdicts
   (CONSISTENT / UNCERTAIN / SUSPICIOUS / FLAGGED)
 - hash-chained audit log, SQLite results database, labeling, dataset builder
 - evaluation metrics, Markdown report with charts, optional explanations written by a local model
 - live capture in rolling windows, CLI and local web dashboard
 
 Known limits (details in [`docs/limitations.md`](docs/limitations.md)): an impersonator running on the same operating
-system it claims is not caught; without a key log only the visible-layer checks run; there is no certificate
-chain validation; the labeled real captures all come from one Linux laptop, so the measured numbers show that
+system it claims is not caught; without a key log only the visible-layer checks run (a TLS 1.3 certificate chain
+is not visible either); chain failures are judged only for captures within a year of the root list's date; the
+labeled real captures all come from one Linux laptop, so the measured numbers show that
 the checks work on real traffic, not a real-world detection rate.
 
 ## Licence

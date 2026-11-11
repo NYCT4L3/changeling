@@ -34,5 +34,11 @@ Chakra Petch (font, vendored in changeling/gui/static/fonts/)
   * Copyright the Chakra Petch Project Authors, SIL Open Font License 1.1:
     licenses/OFL-Chakra-Petch.txt
 
+certifi (dependency, not bundled)
+
+  * The trusted root list used for certificate chain validation comes from the
+    `certifi` package (Mozilla's CA bundle, Mozilla Public License 2.0). It is
+    installed as a dependency; no copy of it is shipped in this project.
+
 "JA4" and "JA4+" are names used by FoxIO, LLC. This project is not affiliated
 with or endorsed by FoxIO.

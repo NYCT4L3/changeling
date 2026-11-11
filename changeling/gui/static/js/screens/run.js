@@ -307,7 +307,7 @@ export function render(root, ctx) {
       el("div", { class: "form-row" }, refLabel, embLabel, storeLabel, storeNote),
       el("div", { class: "form-row" }, llmLabel, redactLabel, el("label", {}, "Model ", model)),
       el("div", { class: "form-row" }, btnAnalyze, btnDemo, btnImport),
-      el("p", { class: "muted" }, "The demo runs the 19 labeled synthetic scenarios. It checks rule logic, not real-world " +
+      el("p", { class: "muted" }, "The demo runs the 21 labeled synthetic scenarios. It checks rule logic, not real-world " +
         "accuracy, and is never stored in the results DB."),
       progress),
     live.node);

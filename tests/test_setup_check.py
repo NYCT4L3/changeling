@@ -11,7 +11,7 @@ from changeling import setup_check
 from changeling.capture.live import Readiness
 from changeling.cli import main
 
-LABELS = ["Python", "changeling", "Data folder", "Config file", "zstd certificates", "Live capture",
+LABELS = ["Python", "changeling", "Data folder", "Config file", "zstd certificates", "Root store", "Live capture",
           "Local LLM (Ollama)"]
 
 
@@ -196,3 +196,56 @@ def test_local_ollama_is_asked_directly_not_through_a_proxy(monkeypatch):
     finally:
         server.shutdown()
         server.server_close()
+
+
+# ---------------------------------------------------------------------------
+# root store line (certificate chain validation)
+# ---------------------------------------------------------------------------
+
+def _roots(version="2026.07.22", date=None):
+    import datetime
+
+    from changeling.fingerprinting.cert_chain import RootStore
+    from tests.chain_fixtures import make_hierarchy
+
+    date = datetime.date(2026, 7, 22) if date is None and version == "2026.07.22" else date
+    return RootStore.from_certificates([make_hierarchy().root], version=version, date=date)
+
+
+def _root_line(**kwargs):
+    import datetime
+
+    kwargs.setdefault("today", datetime.date(2026, 11, 11))
+    lines = setup_check.collect(probe_ollama=lambda: (None, "off"), readiness=_not_ready, **kwargs)
+    return {line.label: line for line in lines}["Root store"]
+
+
+def test_setup_reports_the_root_store():
+    line = _root_line(roots=_roots)
+    assert line.ok is True
+    assert "certifi 2026.07.22" in line.detail and "1 trusted root" in line.detail
+
+
+def test_setup_warns_when_the_root_list_is_over_a_year_old():
+    import datetime
+
+    line = _root_line(roots=_roots, today=datetime.date(2027, 7, 23))
+    assert line.ok is None and "more than a year old" in line.detail
+    assert any("certifi" in fix and "upgrade" in fix for fix in line.fixes)
+    assert _root_line(roots=_roots, today=datetime.date(2027, 7, 22)).ok is True      # day 365: still inside
+
+
+def test_setup_root_list_without_a_date():
+    line = _root_line(roots=lambda: _roots(version="custom-build"))
+    assert line.ok is None and "not judged" in line.detail
+
+
+def test_setup_without_certifi():
+    line = _root_line(roots=lambda: None)
+    assert line.ok is None and "chain check not judged" in line.detail
+    assert "Traceback" not in setup_check.render([line])
+
+    def broken():
+        raise RuntimeError("boom")
+
+    assert _root_line(roots=broken).ok is None

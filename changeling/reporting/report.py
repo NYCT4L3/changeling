@@ -126,6 +126,11 @@ def render_report(
     source = " ".join(str(getattr(view, "source", None) or "").split())    # one line, whatever the name holds
     if source:
         lines.append(f"- Source: {source}")
+    # Which trusted root list the certificate chain check used. Two machines
+    # with different lists can honestly disagree about the same capture.
+    root_lists = sorted({str(b.root_store_version) for b in bundles if getattr(b, "root_store_version", None)})
+    if root_lists:
+        lines.append(f"- Root store: certifi {', '.join(root_lists)}")
     lines.append(f"- Sessions analysed: {len(results)}")
     lines += [f"- {v}: {counts.get(v, 0)}" for v in VERDICT_ORDER]
     lines += [

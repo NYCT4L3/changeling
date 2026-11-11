@@ -18,9 +18,9 @@ def test_demo_prints_verdicts_and_metrics(capsys, tmp_path):
     code = main(["demo", "--audit", str(tmp_path / "a.jsonl"), "--report", str(tmp_path / "r.md")])
     out = capsys.readouterr().out
     assert code == 0
-    assert "Sessions analysed: 20" in out and "TP=11" in out and "FLAGGED" in out
+    assert "Sessions analysed: 22" in out and "TP=12" in out and "FLAGGED" in out
     assert "[spoof_sni_host_mismatch]" in out and "[benign_chrome_http1]" in out
-    assert out.count("CONSISTENT (") == 7 and out.count("UNCERTAIN (") == 1
+    assert out.count("CONSISTENT (") == 8 and out.count("UNCERTAIN (") == 1
     assert (tmp_path / "a.jsonl").exists() and (tmp_path / "r.md").exists()
 
 

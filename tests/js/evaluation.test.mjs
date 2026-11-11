@@ -38,7 +38,7 @@ const links = (root) => root.querySelector(".tabs").querySelectorAll("a");
 
 test("two tabs, synthetic shows tiles, matrix, metrics and caveat", async () => {
   const { root } = await mount({ tab: "synthetic" }, { "/api/evaluation?kind=synthetic": SYN });
-  assert.deepEqual(links(root).map((a) => a.textContent), ["Real labeled captures", "Synthetic scenarios (19)"]);
+  assert.deepEqual(links(root).map((a) => a.textContent), ["Real labeled captures", "Synthetic scenarios (21)"]);
   assert.equal(links(root)[1].getAttribute("aria-current"), "page");
   assert.match(root.textContent, /TP 11/); assert.match(root.textContent, /TN 7/);
   assert.match(root.textContent, /1\/1anomalous alerted/);

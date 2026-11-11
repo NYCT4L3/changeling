@@ -87,6 +87,12 @@ def _good_cert(**kw):
     return dict(cert_subject_common_name="example.com", cert_is_self_signed=False, cert_is_expired=False, **kw)
 
 
+# Certificate chain result as the bundle would carry it (cert_chain.py). The
+# root list's date sits a month before the scenarios' capture time, so a
+# chain failure is inside the one-year window and is judged.
+_ROOT_LIST = dict(root_store_version="2025.12.02", root_store_date="2025-12-02")
+
+
 def build_scenarios() -> list[LabeledScenario]:
     S = LabeledScenario
     return [
@@ -141,6 +147,14 @@ def build_scenarios() -> list[LabeledScenario]:
           "benign", "CONSISTENT", 1,
           (_b("s1", ja4t=JA4T_MAC, ja4=SAFARI_JA4, user_agent=SAFARI_UA, originator_ttls=[58],
               originator_packet_count=10),)),
+        S("spoof_interception_unknown_root", "TLS interception: right name, valid dates, but the chain ends at a "
+          "private certificate authority no public root vouches for", "spoofed", "SUSPICIOUS", 1,
+          (_b("u1", cert_chain_status="unknown_root", cert_chain_end="CN=Inspection Proxy CA,O=Example Corp",
+              cert_chain_sent=2, cert_age_seconds=3 * 86400.0, **_ROOT_LIST, **_good_cert()),)),
+        S("benign_trusted_chain", "Ordinary site: the certificate chain verifies up to a public trusted root",
+          "benign", "CONSISTENT", 1,
+          (_b("v1", cert_chain_status="trusted", cert_chain_sent=3, cert_age_seconds=30 * 86400.0,
+              **_ROOT_LIST, **_good_cert()),)),
     ]
 
 

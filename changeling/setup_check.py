@@ -22,6 +22,7 @@ with a 2-second timeout.
 
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import platform
@@ -52,6 +53,45 @@ def zstd_is_available() -> bool:
     except ImportError:
         return False
     return True
+
+
+# Same number as consistency.ROOT_LIST_WINDOW_DAYS: past it, a chain failure
+# on a capture taken today is no longer judged.
+ROOT_LIST_STALE_DAYS = 365
+
+
+def root_store_here():
+    from changeling.fingerprinting import root_store
+
+    return root_store.load()
+
+
+def root_store_line(load: Optional[Callable] = None, today: Optional[datetime.date] = None) -> "Line":
+    """The trusted root list the certificate chain check uses: its version
+    and size; a warning once it is over a year old (new captures' chain
+    failures stop being judged) or when it is missing. Never an error: the
+    chain check is then simply not judged and everything else works."""
+    try:
+        store = (load or root_store_here)()
+    except Exception as error:
+        store, problem = None, f" ({error})"
+    else:
+        problem = ""
+    upgrade = ("pip install --upgrade certifi   (pipx: pipx upgrade changeling, or "
+               "pipx runpip changeling install --upgrade certifi)",)
+    if store is None:
+        return Line("Root store", None, f"certifi is not available{problem}: certificate chain check not judged",
+                    ("pip install certifi",))
+    count = len(store)
+    described = f"certifi {store.version}, {count} trusted root{'' if count == 1 else 's'}"
+    if store.date is None:
+        return Line("Root store", None, f"{described}, but its date cannot be read from the version: "
+                                        "certificate chain failures are not judged")
+    age = ((today or datetime.date.today()) - store.date).days
+    if age > ROOT_LIST_STALE_DAYS:
+        return Line("Root store", None, f"{described}; the list is more than a year old, so chain failures in "
+                                        "captures taken now are not judged", ("upgrade certifi: " + upgrade[0],))
+    return Line("Root store", True, f"{described} (certificate chain check)")
 
 
 def capture_readiness_here():
@@ -96,7 +136,8 @@ def ollama_here() -> tuple:
 
 
 def collect(probe_ollama: Optional[Callable] = None, readiness: Optional[Callable] = None,
-            zstd_available: Optional[bool] = None) -> list:
+            zstd_available: Optional[bool] = None, roots: Optional[Callable] = None,
+            today: Optional[datetime.date] = None) -> list:
     """Every line of the report, in display order. The probes are injectable
     so the report is testable without dumpcap or Ollama; a probe that raises
     becomes a line, never a crash."""
@@ -125,6 +166,7 @@ def collect(probe_ollama: Optional[Callable] = None, readiness: Optional[Callabl
                       "readable" if has_zstd else
                       "zstd-compressed TLS 1.3 certificates are skipped on Python older than 3.14 "
                       "(zlib and brotli ones are read)"))
+    lines.append(root_store_line(roots, today))
 
     try:
         ready = (readiness or capture_readiness_here)()

@@ -112,7 +112,7 @@ export async function render(root, ctx) {
   const tab = ctx.route.query.tab === "synthetic" ? "synthetic" : "real";
   const tabs = el("nav", { class: "tabs", "aria-label": "Evaluation sets" },
     el("a", { href: "#/evaluation?tab=real", "aria-current": tab === "real" ? "page" : null }, "Real labeled captures"),
-    el("a", { href: "#/evaluation?tab=synthetic", "aria-current": tab === "synthetic" ? "page" : null }, "Synthetic scenarios (19)"));
+    el("a", { href: "#/evaluation?tab=synthetic", "aria-current": tab === "synthetic" ? "page" : null }, "Synthetic scenarios (21)"));
   const body = tab === "real" ? await realTab(ctx) : await syntheticTab();
   root.append(el("h1", { class: "headline" }, "Evaluation"), tabs, ...body.filter(Boolean));
 }

@@ -27,14 +27,27 @@ What this detector does not do, and where its results should not be over-read.
   - Evasion: a client that does no plain lookup (DoH, hard-coded IP) is never judged.
   - Only the client's OWN lookups clear a mismatch. An attacker who forges replies to the
     client itself defeats any passive DNS check, though the forged reply stays in the capture.
-- **No certificate chain validation.** We don't verify the chain up to a trusted root (we're
-  passive, with no trust store), so a well-formed attacker certificate with valid dates and a
-  matching SAN passes the certificate checks. Validity dates prove nothing, since anyone can mint
-  any window. `certificate_was_not_freshly_issued` is the weak substitute signal. A TLS-intercepting
-  proxy (mitmproxy) passes every per-flow check; only the session check `certificates_not_minted_on_the_fly`
-  catches it, and only once 3+ new hosts are seen more than 1.5 s apart. Possible
-  future work: validate the chain against a bundled root store, which would add
-  outside knowledge to a detector that otherwise only compares a flow with itself.
+- **Certificate chain validation and its limits.** `certificate_chains_to_trusted_root` follows the
+  server's chain, signature by signature, to the public root list (the `certifi` package). A
+  TLS-intercepting proxy (mitmproxy, corporate inspection) or a forged certificate fails it on a
+  single flow. What it does not prove, and where it is wrong:
+  - The root list is today's, not the capture day's. A failure on a capture more than a year from
+    the list's date is not judged, so such captures get no chain verdict at all (a chain that does
+    reach a trusted root passes at any age).
+  - Within that year, a root removed from the list after the capture was taken alerts falsely. So
+    does an honest but misconfigured site that leaves out its intermediate certificate (browsers
+    often hide that by fetching or caching it; a passive tool fetches nothing).
+  - An interceptor whose certificate authority is in the public list, or who holds a mis-issued
+    certificate from one, is not caught.
+  - Corporate TLS inspection and antivirus HTTPS scanning alert. That is interception, and it is
+    reported as such.
+  - Two machines with different `certifi` versions can disagree about one capture. The version used
+    is recorded on every judged flow and printed in the report.
+  - No revocation checking, no name constraints, no certificate transparency.
+  - SHA-1 signatures and explicit-parameter EC keys cannot be verified by the library and are not
+    judged (so the "curveball" sample is not flagged by this check). A self-signed leaf is left to
+    `certificate_is_trustworthy`.
+  - TLS 1.3 and QUIC without a key log: the chain is not visible, so nothing is judged.
 - Fingerprint validation (FoxIO reference outputs, `tests/test_foxio_vectors.py`):
   JA4/JA4Q, JA4S (TCP+QUIC), JA4T, JA4X and JA4H (HTTP/1.1 and HTTP/2) are confirmed. Not
   covered by any official vector: JA4H for HTTP/3 (FoxIO publishes none; we use version
