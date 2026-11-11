@@ -69,6 +69,7 @@ from changeling.fingerprinting.tls_records import (
     record_runs,
 )
 from changeling.fingerprinting.tcp_stream import reassemble_stream
+from changeling.fingerprinting.x509_fingerprint import read_certificate_entries
 from changeling.models.flow import Direction, Flow
 
 EXT_ALPN = 0x0010
@@ -534,6 +535,7 @@ class DecryptedTLS:
     server: DirectionPlaintext
     alpn_selected: Optional[str] = None
     leaf_certificate_der: Optional[bytes] = None
+    certificate_chain_der: Optional[list[bytes]] = None   # whole list, leaf first; None if not complete
 
     @property
     def ok(self) -> bool:
@@ -625,6 +627,36 @@ def tls13_leaf_certificate_from_messages(messages: list[HandshakeMessage]) -> Op
     return None
 
 
+def _tls13_certificate_list(body: bytes) -> Optional[list[bytes]]:
+    """Every certificate of a TLS 1.3 Certificate message body (context,
+    then the 3-byte-length list; each entry's extensions are skipped). All
+    or nothing, like x509_fingerprint.read_certificate_entries."""
+    if not body:
+        return None
+    pos = 1 + body[0]
+    if pos + 3 > len(body):
+        return None
+    list_len = int.from_bytes(body[pos:pos + 3], "big")
+    if list_len != len(body) - pos - 3:
+        return None
+    return read_certificate_entries(body[pos + 3:], entry_extensions=True)
+
+
+def tls13_certificate_list_from_messages(messages: list[HandshakeMessage]) -> Optional[list[bytes]]:
+    """The server's whole certificate list (leaf first, wire order) from its
+    encrypted TLS 1.3 handshake messages: a plain Certificate (11) or a
+    CompressedCertificate (25). None when there is none, or when the message
+    is malformed or cut off anywhere -- never a partial list (a partial list
+    would read as an incomplete chain and alert on a capture defect)."""
+    for message in messages:
+        if message.msg_type == HS_CERTIFICATE:
+            return _tls13_certificate_list(message.body)
+        if message.msg_type == HS_COMPRESSED_CERTIFICATE:
+            plain = _decompress_certificate(message.body)
+            return _tls13_certificate_list(plain) if plain is not None else None
+    return None
+
+
 def _hello_pair(flow: Flow) -> tuple[Optional[ClientHello], Optional[ServerHello]]:
     ch_msg = find_handshake_message(flow, Direction.ORIGINATOR, HS_CLIENT_HELLO)
     sh_msg = find_server_hello_message(flow)  # the real one, after any HelloRetryRequest
@@ -667,6 +699,7 @@ def decrypt_flow(flow: Flow, keylog: Optional[KeyLog]) -> Optional[DecryptedTLS]
             if message.msg_type == HS_ENCRYPTED_EXTENSIONS and result.alpn_selected is None:
                 result.alpn_selected = _parse_encrypted_extensions_alpn(message.body)
         result.leaf_certificate_der = tls13_leaf_certificate_from_messages(server.handshake)
+        result.certificate_chain_der = tls13_certificate_list_from_messages(server.handshake)
         return result
 
     suite = TLS12_SUITES.get(suite_id)

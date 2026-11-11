@@ -98,6 +98,73 @@ def extract_leaf_certificate_der(raw: bytes) -> Optional[bytes]:
     return first_cert_der
 
 
+def read_certificate_entries(data: bytes, entry_extensions: bool) -> Optional[list[bytes]]:
+    """Walk a certificate_list body: repeated {3-byte length, DER} entries,
+    each followed by a 2-byte-length extensions block when `entry_extensions`
+    (TLS 1.3, RFC 8446 4.4.2). `data` must be EXACTLY the list.
+
+    All or nothing: any length that runs past the buffer, a zero-length
+    certificate, trailing bytes or an empty list gives None -- never the
+    certificates read so far. A partial list would later look like a server
+    that "forgot" its intermediate and be reported as an incomplete chain,
+    i.e. a capture defect would become an alert."""
+    entries: list[bytes] = []
+    pos = 0
+    while pos < len(data):
+        if pos + 3 > len(data):
+            return None
+        length = int.from_bytes(data[pos:pos + 3], "big")
+        pos += 3
+        if length == 0 or pos + length > len(data):
+            return None
+        entries.append(data[pos:pos + length])
+        pos += length
+        if entry_extensions:
+            if pos + 2 > len(data):
+                return None
+            pos += 2 + int.from_bytes(data[pos:pos + 2], "big")
+            if pos > len(data):
+                return None
+    return entries or None
+
+
+def extract_certificate_list_der(raw: bytes) -> Optional[list[bytes]]:
+    """Every certificate of a TLS 1.2 Certificate handshake message (same
+    wire shape as extract_leaf_certificate_der), in wire order: the leaf
+    first, then whatever the server chose to send (usually its
+    intermediates, sometimes the root, not always in order).
+
+    Stricter than the leaf function on purpose: the record, the handshake
+    message and the list must all be complete and their lengths must agree,
+    otherwise the result is None for the WHOLE list (see
+    read_certificate_entries for why a partial list is worse than none). The
+    leaf function keeps its own, more tolerant reading, so a flow whose
+    chain is cut off after the leaf still gets its JA4X and leaf checks; it
+    just gets no chain verdict."""
+    if len(raw) < 5 or raw[0] != TLS_HANDSHAKE_CONTENT_TYPE:
+        return None
+    record_len = int.from_bytes(raw[3:5], "big")
+    handshake = raw[5:5 + record_len]
+    if len(handshake) != record_len or len(handshake) < 4 or handshake[0] != TLS_CERTIFICATE_TYPE:
+        return None
+    hs_len = int.from_bytes(handshake[1:4], "big")
+    body = handshake[4:4 + hs_len]
+    if len(body) != hs_len or len(body) < 3:
+        return None
+    list_len = int.from_bytes(body[0:3], "big")
+    if list_len != len(body) - 3:
+        return None
+    return read_certificate_entries(body[3:], entry_extensions=False)
+
+
+def parse_certificate_chain_der(flow: Flow) -> Optional[list[bytes]]:
+    """The DER of every certificate in the flow's plaintext (TLS 1.2 and
+    earlier) Certificate message, leaf first; None when there is no such
+    message or it is not complete."""
+    raw = find_certificate_message_bytes(flow)
+    return extract_certificate_list_der(raw) if raw is not None else None
+
+
 def parse_leaf_certificate(flow: Flow) -> Optional[x509.Certificate]:
     """Locate and parse the flow's leaf server certificate. Returns None if
     no plaintext Certificate message was found (most commonly: this is a

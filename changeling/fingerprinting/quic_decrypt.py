@@ -61,6 +61,7 @@ from changeling.fingerprinting.tls_decrypt import (
     KeyLog,
     _parse_encrypted_extensions_alpn,
     hkdf_expand_label,
+    tls13_certificate_list_from_messages,
     tls13_leaf_certificate_from_messages,
 )
 from changeling.fingerprinting.tls_records import HS_ENCRYPTED_EXTENSIONS, frame_handshake_messages
@@ -375,6 +376,7 @@ class DecryptedQUIC:
     server: QuicDirectionPlaintext
     alpn_selected: Optional[str] = None
     leaf_certificate_der: Optional[bytes] = None
+    certificate_chain_der: Optional[list[bytes]] = None   # whole list, leaf first; None if not complete
 
     @property
     def ok(self) -> bool:
@@ -507,6 +509,7 @@ def decrypt_quic_flow(flow: Flow, keylog: Optional[KeyLog]) -> Optional[Decrypte
         if message.msg_type == HS_ENCRYPTED_EXTENSIONS and result.alpn_selected is None:
             result.alpn_selected = _parse_encrypted_extensions_alpn(message.body)
     result.leaf_certificate_der = tls13_leaf_certificate_from_messages(messages)
+    result.certificate_chain_der = tls13_certificate_list_from_messages(messages)
     return result
 
 
