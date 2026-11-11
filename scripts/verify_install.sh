@@ -45,9 +45,9 @@ grep -q "\[ok\] Python" "$WORK/last.log" || fail "setup output"
 grep -q "$HOME/.local/share/changeling" "$WORK/last.log" || fail "setup does not report the per-user data folder"
 sed 's/^/   /' "$WORK/last.log"
 
-step "changeling demo (expects TP=11 FP=0 TN=7 FN=0)"
+step "changeling demo (expects TP=12 FP=0 TN=8 FN=0)"
 "$APP" demo >"$WORK/last.log" 2>&1 || fail "demo"
-grep -q "TP=11 FP=0 TN=7 FN=0" "$WORK/last.log" || fail "demo metrics"
+grep -q "TP=12 FP=0 TN=8 FN=0" "$WORK/last.log" || fail "demo metrics"
 [ ! -e "$HOME/.local/share/changeling/results.db" ] || fail "demo must not store into the results database"
 
 if [ -n "$SAMPLE" ]; then
