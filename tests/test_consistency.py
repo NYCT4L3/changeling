@@ -214,6 +214,7 @@ def test_run_all_checks_returns_one_result_per_registered_check():
         "client_os_consistent_across_layers",
         "tcp_options_match_ttl",
         "certificate_was_not_freshly_issued",
+        "certificate_chains_to_trusted_root",
     }
     assert all(r.layers for r in results)   # every check says which layers it compared
 

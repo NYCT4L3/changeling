@@ -36,6 +36,7 @@ Each check returns a CheckResult with:
                  reading it later understands exactly what was compared.
 """
 
+import datetime
 import ipaddress
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -313,6 +314,115 @@ def check_certificate_was_not_freshly_issued(bundle: FlowFingerprint) -> CheckRe
                   f"(threshold {FRESH_CERTIFICATE_SECONDS // 3600} h).")
     return CheckResult(name, applicable=True, passed=passed, severity="minor", detail=detail,
                         evidence={"age_seconds": age, "threshold_seconds": FRESH_CERTIFICATE_SECONDS})
+
+
+# A chain FAILURE is judged only when the capture is within this many days of
+# the root list's date (the user's decision, 2026-11-10). The list is today's:
+# a probe over FoxIO's 2022-2023 samples found most of them "failing" only
+# because their roots (Baltimore CyberTrust, DigiCert Global Root CA) have
+# since been retired. A chain that reaches a trusted root passes at any age.
+ROOT_LIST_WINDOW_DAYS = 365
+
+_CHAIN_FAILURE_WORDS = {
+    "unknown_root": "Certificate chain ends at {end}, a self-signed certificate authority that is not a trusted root.",
+    "incomplete": ("Certificate chain is incomplete: no certificate was sent for issuer {end}, "
+                   "and it is not a trusted root."),
+    "bad_signature": ("Certificate chain is broken: a certificate names {end} as its issuer, "
+                      "but that issuer's key did not make its signature."),
+    "expired_chain": ("Certificate chain reaches a trusted root only through {end}, "
+                      "which was not valid at the time of the connection."),
+}
+
+
+def check_certificate_chains_to_trusted_root(bundle: FlowFingerprint) -> CheckResult:
+    """Does the server's certificate chain, signature by signature, reach a
+    root the public trusts? A TLS-intercepting proxy (mitmproxy, corporate
+    inspection, antivirus HTTPS scanning) or a forger can mint a leaf with
+    the right name and valid dates, and every leaf-only check passes it; what
+    it cannot do is get that leaf signed by a public certificate authority.
+
+    This check only READS the result stored on the flow record. The path
+    search itself (real signature verification, never name matching) is
+    fingerprinting/cert_chain.py, and the root list is
+    fingerprinting/root_store.py (the `certifi` package): outside knowledge,
+    like os_stack_table, entering in that one module. Because it reads stored
+    fields only, the verdict can be reproduced from the database alone.
+
+    Judged or not:
+      - no result (no visible certificate list -- TLS 1.3 needs a key log --
+        a self-signed leaf, a damaged list, no root store): not judged.
+      - "unverifiable" (SHA-1 or explicit-parameter EC signatures the library
+        cannot check): not judged. Never treated as a bad signature.
+      - "trusted": passes, at any capture age.
+      - any failure: fails ONLY within ROOT_LIST_WINDOW_DAYS of the root
+        list's date. Further away, or when that date is unknown, the list
+        cannot speak for the capture and the flow is not judged (the evidence
+        says so).
+
+    Moderate (the user's decision): alone it makes a session SUSPICIOUS,
+    never FLAGGED. With the cross-flow mint check it reaches FLAGGED, which
+    is two independent signs of interception.
+
+    False alarms: a root retired from the list after the capture (inside the
+    window); an honest server that forgets its intermediate ("incomplete" --
+    browsers often paper over this, we cannot fetch anything); corporate TLS
+    inspection (which IS interception, reported as such). Different certifi
+    versions can disagree, hence the recorded version.
+    Evasions: an interceptor whose CA is in the public list or who holds a
+    mis-issued certificate; TLS 1.3 without a key log (nothing visible); a
+    self-signed leaf (left to certificate_is_trustworthy, minor); SHA-1
+    chains. No revocation, name constraints or certificate transparency.
+    """
+    name = "certificate_chains_to_trusted_root"
+    status = bundle.cert_chain_status
+    if status is None:
+        return CheckResult(name, applicable=False, passed=True, severity="moderate",
+                            detail="No certificate chain result for this flow.")
+
+    evidence: dict[str, Any] = {
+        "status": status, "end": bundle.cert_chain_end, "certificates_sent": bundle.cert_chain_sent,
+        "root_store_version": bundle.root_store_version, "root_store_date": bundle.root_store_date,
+    }
+    root_date = None
+    if isinstance(bundle.root_store_date, str):
+        try:
+            root_date = datetime.date.fromisoformat(bundle.root_store_date)
+        except ValueError:
+            root_date = None
+    days = None
+    if root_date is not None:
+        captured = bundle.captured_at
+        if captured.tzinfo is None:
+            captured = captured.replace(tzinfo=datetime.timezone.utc)
+        days = (captured.astimezone(datetime.timezone.utc).date() - root_date).days
+    evidence["days_from_root_list"] = days
+    listing = f"root list certifi {bundle.root_store_version}"
+
+    if status == "trusted":
+        return CheckResult(name, applicable=True, passed=True, severity="moderate", evidence=evidence,
+                            detail=f"Certificate chain verifies up to a trusted root ({listing}).")
+    if status == "unverifiable":
+        return CheckResult(name, applicable=False, passed=True, severity="moderate", evidence=evidence,
+                            detail=f"Certificate chain uses a signature that cannot be verified here "
+                                   f"(issuer {bundle.cert_chain_end}); not judged.")
+    template = _CHAIN_FAILURE_WORDS.get(status)
+    if template is None:
+        return CheckResult(name, applicable=False, passed=True, severity="moderate", evidence=evidence,
+                            detail=f"Unrecognised certificate chain status {status!r}; not judged.")
+    finding = template.format(end=bundle.cert_chain_end)
+    if days is None:
+        evidence["root_list_date_unknown"] = True
+        return CheckResult(name, applicable=False, passed=True, severity="moderate", evidence=evidence,
+                            detail=f"{finding} The root list's date is unknown, so it cannot be said to "
+                                   f"describe this capture's time: not judged.")
+    if abs(days) > ROOT_LIST_WINDOW_DAYS:
+        evidence["root_list_too_far"] = True
+        return CheckResult(name, applicable=False, passed=True, severity="moderate", evidence=evidence,
+                            detail=f"{finding} But the capture is {abs(days)} days from the root list's date "
+                                   f"({bundle.root_store_date}), more than {ROOT_LIST_WINDOW_DAYS}: roots change "
+                                   f"over time, so this is not judged.")
+    return CheckResult(name, applicable=True, passed=False, severity="moderate", evidence=evidence,
+                        detail=f"{finding} (Server sent {bundle.cert_chain_sent} certificate(s); {listing}.)")
 
 
 # ---------------------------------------------------------------------------
@@ -651,6 +761,7 @@ ALL_CHECKS = (
     check_client_os_consistent_across_layers,
     check_tcp_options_match_ttl,
     check_certificate_was_not_freshly_issued,
+    check_certificate_chains_to_trusted_root,
 )
 
 # Layers each check compares. Names match the per-layer weight keys in
@@ -669,6 +780,7 @@ CHECK_LAYERS: dict[str, tuple[str, ...]] = {
     "client_os_consistent_across_layers": ("tcp", "tls", "http"),
     "tcp_options_match_ttl": ("tcp",),
     "certificate_was_not_freshly_issued": ("certificate",),
+    "certificate_chains_to_trusted_root": ("certificate",),
 }
 
 

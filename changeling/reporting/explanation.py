@@ -55,6 +55,12 @@ WHY_IT_MATTERS = {
         "The server's certificate was issued within the last day (or isn't valid yet). Established sites "
         "rarely present brand-new certificates; throwaway attack infrastructure and interception proxies "
         "often do. A weak signal: every real site is in its first day right after a renewal.",
+    "certificate_chains_to_trusted_root":
+        "The server's certificate could not be traced, signature by signature, to a certificate authority "
+        "the public trusts. That's what a TLS-intercepting proxy or a forged certificate looks like: the "
+        "name and dates can be copied, a public authority's signature cannot. Corporate TLS inspection and "
+        "antivirus HTTPS scanning cause this too (they are interception), and so does a misconfigured "
+        "server that leaves out its intermediate certificate.",
     "certificates_not_minted_on_the_fly":
         "Several different certificates from one issuer were all exactly the same age when presented, so "
         "each was created at the moment the client connected. That's what a TLS-intercepting proxy does "
