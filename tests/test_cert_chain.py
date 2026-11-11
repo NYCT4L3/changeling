@@ -151,3 +151,96 @@ def test_path_builder_is_pure():
     explanation, and no certifi (the root list is passed in)."""
     imported = import_scan.imported_modules(cert_chain.__file__)
     assert not [m for m in imported if m.startswith("changeling") or m.startswith("certifi")]
+
+
+# ---------------------------------------------------------------------------
+# Final-review findings
+# ---------------------------------------------------------------------------
+
+def test_a_non_ca_certificate_cannot_issue(h, roots):
+    """Anyone can get a genuine leaf for their own domain. Its key must not
+    be able to vouch for other names: only a certificate marked as a CA
+    (BasicConstraints ca=True) is followed as an issuer."""
+    forged, _ = issue("bank.example", (h.leaf, h.leaf_key), ca=False)
+    result = build_chain(forged, [h.leaf, h.intermediate], roots, NOW)
+    assert result.status == "incomplete" and result.end == h.leaf.subject.rfc4514_string()
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+    from tests.chain_fixtures import name
+
+    bare = (x509.CertificateBuilder().subject_name(name("No Constraints")).issuer_name(h.root.subject)
+            .public_key(h.leaf_key.public_key()).serial_number(7)
+            .not_valid_before(NOW - YEAR).not_valid_after(NOW + YEAR).sign(h.root_key, hashes.SHA256()))
+    leaf, _ = issue("bank.example", (bare, h.leaf_key), ca=False)
+    assert build_chain(leaf, [bare], roots, NOW).status == "incomplete"      # no BasicConstraints at all
+
+
+def test_a_decoy_certificate_cannot_turn_incomplete_into_unverifiable(h, roots):
+    """The interceptor omits its CA (incomplete = alert) and adds a decoy
+    carrying the CA's name with a key of another type, which the library
+    cannot use to check the leaf. A candidate that cannot be verified counts
+    only when it is itself anchored to a trusted root."""
+    from cryptography.hazmat.primitives.asymmetric import ed25519, rsa
+
+    assert build_chain(h.leaf, [], roots, NOW).status == "incomplete"
+    for key in (rsa.generate_private_key(65537, 2048), ed25519.Ed25519PrivateKey.generate()):
+        algorithm = None if isinstance(key, rsa.RSAPrivateKey) else False
+        decoy = _self_signed("Test Intermediate", key)
+        assert build_chain(h.leaf, [decoy], roots, NOW).status == "incomplete"
+
+
+def _self_signed(common_name, key):
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from tests.chain_fixtures import name
+
+    return (x509.CertificateBuilder().subject_name(name(common_name)).issuer_name(name(common_name))
+            .public_key(key.public_key()).serial_number(9)
+            .not_valid_before(NOW - YEAR).not_valid_after(NOW + YEAR)
+            .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+            .sign(key, hashes.SHA256() if isinstance(key, rsa.RSAPrivateKey) else None))
+
+
+def test_an_unverifiable_link_below_a_trusted_root_is_still_unverifiable(h, roots, monkeypatch):
+    """The honest old-capture case must survive the decoy fix: leaf ->
+    intermediate cannot be verified, but the intermediate IS anchored."""
+    from cryptography.exceptions import UnsupportedAlgorithm
+
+    real = cert_chain._verify
+
+    def sha1_leaf(cert, issuer):
+        if cert == h.leaf:
+            raise UnsupportedAlgorithm("sha1")
+        return real(cert, issuer)
+
+    monkeypatch.setattr(cert_chain, "_verify", sha1_leaf)
+    assert build_chain(h.leaf, [h.intermediate], roots, NOW).status == "unverifiable"
+
+
+def test_a_hostile_certificate_list_cannot_stall_the_analysis(roots):
+    """Two names, several certificates each, every A issued by B and every B
+    by A: without a memo the search grows about 12x per added certificate
+    (10 certificates took 2.6 s; 20 would run for days)."""
+    import time
+
+    a_key, b_key = issue("A")[1], issue("B")[1]
+    fake_b = issue("B", key=b_key)
+    fake_a = issue("A", key=a_key)
+    sent = []
+    for _ in range(12):
+        sent.append(issue("A", (fake_b[0], b_key), key=a_key)[0])
+        sent.append(issue("B", (fake_a[0], a_key), key=b_key)[0])
+    leaf, _ = issue("stall.example", (fake_a[0], a_key), ca=False)
+    started = time.monotonic()
+    result = build_chain(leaf, sent, roots, NOW)
+    assert time.monotonic() - started < 2.0
+    assert result.status == "incomplete"
+
+
+def test_only_the_first_certificates_of_an_absurd_list_are_considered(h, roots):
+    junk = [issue(f"Junk {index}")[0] for index in range(cert_chain.MAX_SENT_CONSIDERED)]
+    assert build_chain(h.leaf, [h.intermediate] + junk, roots, NOW).status == "trusted"
+    late = build_chain(h.leaf, junk + [h.intermediate], roots, NOW)
+    assert late.status == "incomplete" and late.sent_count == len(junk) + 2

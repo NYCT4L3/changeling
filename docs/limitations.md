@@ -48,6 +48,14 @@ What this detector does not do, and where its results should not be over-read.
     judged (so the "curveball" sample is not flagged by this check). A self-signed leaf is left to
     `certificate_is_trustworthy`.
   - TLS 1.3 and QUIC without a key log: the chain is not visible, so nothing is judged.
+  - Of a certificate authority's properties only the CA flag is enforced (a non-CA certificate cannot
+    issue). "Self-signed leaf" is decided by the names alone (issuer equals subject): such a leaf gets
+    no chain verdict and only the minor `certificate_is_trustworthy` finding.
+  - "Cannot be verified" is not judged, and an attacker can aim for it by signing with SHA-1 and
+    naming a real root as issuer. Modern clients refuse such certificates themselves.
+  - A distribution-patched `certifi` (Debian/Ubuntu's system package) reads the system certificate
+    store instead of its own list: locally added authorities then count as trusted, and the version is
+    no longer the list's date. A pipx or virtual-environment install uses the real `certifi` list.
 - Fingerprint validation (FoxIO reference outputs, `tests/test_foxio_vectors.py`):
   JA4/JA4Q, JA4S (TCP+QUIC), JA4T, JA4X and JA4H (HTTP/1.1 and HTTP/2) are confirmed. Not
   covered by any official vector: JA4H for HTTP/3 (FoxIO publishes none; we use version
