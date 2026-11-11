@@ -207,7 +207,7 @@ def test_run_screen_resumes_a_running_job(tmp_path, monkeypatch):
 @pytest.mark.skipif(shutil.which("chromium") is None, reason="chromium not installed")
 @pytest.mark.parametrize("route,expect", [
     ("#/sessions", "Layers of the worst flow"), ("#/flows", "Export CSV"), ("#/flows?verdict=FLAGGED", "of"),
-    ("#/history", "History"), ("#/evaluation?tab=synthetic", "TP 11"), ("#/audit?log=hostile.jsonl", "Verify chain")])
+    ("#/history", "History"), ("#/evaluation?tab=synthetic", "TP 12"), ("#/audit?log=hostile.jsonl", "Verify chain")])
 def test_every_screen_renders_hostile_run_as_text(live_server_after_hostile_run, tmp_path, route, expect):
     console = []
     dom = _dump_dom(f"{live_server_after_hostile_run}/{route}", tmp_path, console)
