@@ -46,3 +46,6 @@ build/
 # the author's working notes (machine, budget and session details): never published
 CLAUDE.md
 docs/superpowers/
+
+# Obsidian vault settings (local only)
+.obsidian/

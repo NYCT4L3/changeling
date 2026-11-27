@@ -90,7 +90,7 @@ See `docs/architecture.md` for the full diagram and rules.
 Requires Python 3.10 or newer.
 
 ```bash
-pipx install git+https://github.com/<your-account>/<repository>.git    # or, from a clone:  pipx install .
+pipx install git+https://github.com/NYCT4L3/changeling.git    # or, from a clone:  pipx install .
 changeling setup                                                        # shows what works here and how to fix the rest
 ```
 
